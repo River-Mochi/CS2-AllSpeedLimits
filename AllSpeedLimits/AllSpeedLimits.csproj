@@ -18,11 +18,11 @@
         <PublishConfigScript>$(MSBuildProjectDirectory)\Scripts\Update-PublishConfig.ps1</PublishConfigScript>
 
         <!-- Versioning: single source of truth -->
-        <Version>1.3.2</Version>
+        <Version>1.3.3</Version>
         <AssemblyVersion>$(Version).0</AssemblyVersion>
         <FileVersion>$(Version).0</FileVersion>
 
-        <GameVersion>1.6.*</GameVersion>
+        <GameVersion>1.7.*</GameVersion>
         <!-- Assembly DLL name and default namespace -->
         <RootNamespace>RoadRailSpeeds</RootNamespace>
         <AssemblyName>RoadRailSpeeds</AssemblyName>
