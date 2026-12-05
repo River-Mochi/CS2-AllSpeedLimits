@@ -75,7 +75,7 @@ namespace RoadRailSpeeds.Systems
             m_GlobalPathProcessedBinding.Value = 0;
             m_GlobalPathTotalBinding.Value = 0;
             m_GlobalPathSpeedSystem.ScheduleApply(
-                m_Settings.GlobalPathSpeedPercent, nextPercent);
+                m_Settings.GlobalPathSpeedPercent, nextPercent, reportPedestrianPaths: true);
             LogUtils.Info(() =>
                 $"{Mod.ModTag} Global pedestrian-only path speed requested: {nextPercent}%.");
             RequestUpdate();

@@ -83,6 +83,12 @@ namespace RoadRailSpeeds.Systems
 
         public void ScheduleApply(int bikePercent, int pedestrianPercent)
         {
+            ScheduleApply(bikePercent, pedestrianPercent, reportPedestrianPaths: false);
+        }
+
+        internal void ScheduleApply(int bikePercent, int pedestrianPercent, bool reportPedestrianPaths)
+        {
+            m_ReportPedestrianPaths = reportPedestrianPaths;
             m_PendingPercent = math.clamp(bikePercent, SpeedLimitsSetting.kMinPathSpeedPercent, SpeedLimitsSetting.kMaxPathSpeedPercent);
             m_PendingPedestrianPercent = math.clamp(pedestrianPercent, SpeedLimitsSetting.kMinPathSpeedPercent, SpeedLimitsSetting.kMaxPathSpeedPercent);
             DisposeBatch();
@@ -101,8 +107,12 @@ namespace RoadRailSpeeds.Systems
                     m_CompositionsChanged = 0;
                     m_LanesChanged = 0;
                     m_CustomEdgesSkipped = 0;
+                    Dictionary<Entity, Entity>? samples = m_ReportPedestrianPaths
+                        ? new Dictionary<Entity, Entity>() : null;
+                    BeginBatch(samples);
+                    LogPedestrianSamples(samples, "before");
                     ApplyPrefabSpeeds();
-                    BeginBatch();
+                    LogPedestrianSamples(samples, "after");
                 }
 
                 if (m_PathEdges.IsCreated)
@@ -292,12 +302,12 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
-        private void BeginBatch()
+        private void BeginBatch(Dictionary<Entity, Entity>? samples)
         {
             ComponentLookup<PathwayData> pathways =
                 SystemAPI.GetComponentLookup<PathwayData>(true);
             using NativeList<Entity> edges = new NativeList<Entity>(Allocator.Temp);
-            Dictionary<Entity, bool> eligiblePrefabs = new Dictionary<Entity, bool>();
+            Dictionary<Entity, PathCategory> categories = new Dictionary<Entity, PathCategory>();
 
             foreach ((RefRO<PrefabRef> prefab, DynamicBuffer<Game.Net.SubLane> lanes, Entity edge) in
                 SystemAPI.Query<RefRO<PrefabRef>, DynamicBuffer<Game.Net.SubLane>>()
@@ -311,16 +321,24 @@ namespace RoadRailSpeeds.Systems
                     continue;
                 }
 
-                if (!eligiblePrefabs.TryGetValue(prefabEntity, out bool eligible))
+                if (!categories.TryGetValue(prefabEntity, out PathCategory category))
                 {
-                    eligible = TryGetBaseSpeed(prefabEntity, out _, out PathCategory category) &&
-                        category == PathCategory.Bike;
-                    eligiblePrefabs.Add(prefabEntity, eligible);
+                    if (!TryGetBaseSpeed(prefabEntity, out _, out category))
+                    {
+                        category = PathCategory.None;
+                    }
+
+                    categories.Add(prefabEntity, category);
                 }
 
-                if (eligible)
+                if (category == PathCategory.Bike)
                 {
                     edges.Add(edge);
+                }
+                else if (category == PathCategory.Pedestrian && samples != null &&
+                    samples.Count < kMaxPedestrianSamples && !samples.ContainsKey(prefabEntity))
+                {
+                    samples.Add(prefabEntity, edge);
                 }
             }
 
