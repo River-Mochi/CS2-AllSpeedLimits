@@ -53,75 +53,31 @@
 
     <!-- Game / Colossal / Unity refs (toolchain resolves these via $(ManagedPath) + AssemblySearchPaths). -->
     <ItemGroup>
-        <Reference Include="Game">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.Core">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.Logging">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.IO.AssetDatabase">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.Localization">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.PSI.Common">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.Collections">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.Mathematics">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.UI">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Colossal.UI.Binding">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Newtonsoft.Json">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="UnityEngine.CoreModule">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="UnityEngine.InputLegacyModule">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="UnityEngine.UI">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.TextMeshPro">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.Burst">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.Collections">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.Entities">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.Mathematics">
-            <Private>false</Private>
-        </Reference>
+        <Reference Include="Game" Private="false" />
+        <Reference Include="Colossal.Core" Private="false" />
+        <Reference Include="Colossal.Logging" Private="false" />
+        <Reference Include="Colossal.IO.AssetDatabase" Private="false" />
+        <Reference Include="Colossal.Localization" Private="false" />
+        <Reference Include="Colossal.PSI.Common" Private="false" />
+        <Reference Include="Colossal.Collections" Private="false" />
+        <Reference Include="Colossal.Mathematics" Private="false" />
+        <Reference Include="Colossal.UI" Private="false" />
+        <Reference Include="Colossal.UI.Binding" Private="false" />
+        <Reference Include="Newtonsoft.Json" Private="false" />
+        <Reference Include="UnityEngine.CoreModule" Private="false" />
+        <Reference Include="UnityEngine.InputLegacyModule" Private="false" />
+        <Reference Include="UnityEngine.UI" Private="false" />
+        <Reference Include="Unity.TextMeshPro" Private="false" />
+        <Reference Include="Unity.Burst" Private="false" />
+        <Reference Include="Unity.Collections" Private="false" />
+        <Reference Include="Unity.Entities" Private="false" />
+        <Reference Include="Unity.Mathematics" Private="false" />
     </ItemGroup>
 
     <ItemGroup>
-        <Reference Update="System">
-            <Private>false</Private>
-        </Reference>
-        <Reference Update="System.Core">
-            <Private>false</Private>
-        </Reference>
-        <Reference Update="System.Data">
-            <Private>false</Private>
-        </Reference>
+        <Reference Update="System" Private="false" />
+        <Reference Update="System.Core" Private="false" />
+        <Reference Update="System.Data" Private="false" />
     </ItemGroup>
 
     <!-- Convenience link of CS2 toolchain files in Properties/ for easy viewing in VS. -->
