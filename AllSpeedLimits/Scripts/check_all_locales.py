@@ -7,11 +7,12 @@
 # ================= </copyright> ======================
 
 # File: src/Scripts/check_all_locales.py
-# Version: 0.2.0
+# Version: 0.3.2
 # Purpose:
 #   Run both localization checkers:
 #   - check_locales.py   for C# Locale*.cs files
 #   - check_lang_json.py for JSON lang/*.json files
+#     (skipped when no JSON lang files are found)
 #
 # Works fine from Git Bash because it is just Python running Python.
 
@@ -19,6 +20,27 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+
+
+def find_json_lang_dir(script_dir: Path, baseline: str = "en-US.json"):
+    """The JSON lang folder check_lang_json.py would use, or None if there is none.
+
+    Mods in this family come in two shapes: some keep translations in JSON
+    under lang/, others only in C# Locale*.cs files. This asks check_lang_json
+    itself where it would look, rather than repeating that search here, so the
+    skip below can never disagree with what the checker would have found.
+    """
+    sys.path.insert(0, str(script_dir))
+    try:
+        import check_lang_json
+    finally:
+        sys.path.pop(0)
+
+    repo_root = check_lang_json.find_repo_root(script_dir)
+    if repo_root is None:
+        return None
+
+    return check_lang_json.resolve_lang_dir(repo_root, baseline, "auto")
 
 
 def run_check(label: str, script_path: Path, extra_args: list[str]) -> int:
@@ -69,7 +91,11 @@ def main() -> int:
         json_args.append("--fix-bom")
 
     rc_locales = run_check("C# locale check", locales_script, locale_args)
-    rc_json = run_check("JSON lang check", json_script, json_args)
+    if find_json_lang_dir(script_dir) is not None:
+        rc_json = run_check("JSON lang check", json_script, json_args)
+    else:
+        print("\nJSON SKIPPED: no JSON lang files found.")
+        rc_json = 0
 
     overall_rc = max(rc_locales, rc_json)
 

@@ -7,9 +7,10 @@
 # ================= </copyright> ======================
 
 # File: Shared Lib Scripts/check_locales.py
-# Version: 0.4.2
+# Version: 0.5.0
 # Checks C# Locale*.cs dictionaries against LocaleEN.cs.
 # Supports either Locale/ or Localization/ folders.
+# Resolves its default project root from this file, not the working directory.
 
 from __future__ import annotations
 
@@ -487,6 +488,29 @@ def _is_skipped_path(path: Path) -> bool:
     return any(part in SKIP_DIRS for part in path.parts)
 
 
+def default_repo_root() -> Path:
+    """Project root to scan when --repo was not given.
+
+    Resolved from this file rather than the shell's current directory, so the
+    checker behaves the same whether it is run from the project root, from
+    Scripts/, or from a build step with an unrelated working directory.
+    """
+    script_dir = Path(__file__).resolve().parent
+
+    # Nearest ancestor that actually holds a locale folder, e.g. Code/.
+    for candidate in [script_dir, *script_dir.parents]:
+        for folder_name in LOCALE_FOLDER_NAMES:
+            if (candidate / folder_name).is_dir():
+                return candidate
+
+    # Otherwise the repository root, so discovery can search the whole tree.
+    for candidate in [script_dir, *script_dir.parents]:
+        if (candidate / ".git").exists():
+            return candidate
+
+    return script_dir.parent
+
+
 def find_localization_dir(repo: Path, baseline: str) -> Path:
     """Find the locale folder beneath repo. Supports both Locale/ and Localization/."""
     for folder_name in LOCALE_FOLDER_NAMES:
@@ -579,8 +603,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--repo",
         type=Path,
-        default=Path.cwd(),
-        help="Repository root to scan (default: current directory).",
+        default=None,
+        help="Repository root to scan (default: resolved from this script's location).",
     )
     parser.add_argument(
         "--localization",
@@ -609,7 +633,11 @@ def main() -> int:
     args = parse_args()
 
     try:
-        repo = args.repo.resolve()
+        repo = (
+            args.repo.resolve()
+            if args.repo is not None
+            else default_repo_root()
+        )
         localization = (
             args.localization.resolve()
             if args.localization is not None

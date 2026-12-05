@@ -110,13 +110,6 @@
         <Reference Include="Unity.Mathematics">
             <Private>false</Private>
         </Reference>
-        <!-- Required by HighlightColorGuardSystem to keep the vanilla-style outline visible while RRS is active. -->
-        <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime">
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="Unity.RenderPipelines.HighDefinition.Config.Runtime">
-            <Private>false</Private>
-        </Reference>
     </ItemGroup>
 
     <ItemGroup>
