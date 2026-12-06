@@ -7,24 +7,23 @@
 // ================= </copyright> ======================
 
 // Read-only reports adapted from MIT-licensed CS2-Bikes-Paths.
+using System;
+using System.Collections.Generic;
 using System.Text;
+using Colossal.Serialization.Entities;
+using CS2Shared.RiverMochi;
+using Game;
+using Game.Common;
+using Game.Objects;
+using Game.Prefabs;
+using Game.Tools;
+using Game.Vehicles;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
 
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-    using System.Collections.Generic;
-    using Colossal.Serialization.Entities;
-    using CS2Shared.RiverMochi;
-    using Game;
-    using Game.Common;
-    using Game.Objects;
-    using Game.Prefabs;
-    using Game.Tools;
-    using Game.Vehicles;
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Mathematics;
-
     public partial class BicycleSpeedSystem
     {
         public void LogPersonalVehicleDiagnostics()
