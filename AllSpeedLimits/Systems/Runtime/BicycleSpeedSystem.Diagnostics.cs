@@ -9,19 +9,20 @@
 // Read-only reports adapted from MIT-licensed CS2-Bikes-Paths.
 namespace RoadRailSpeeds.Systems
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
     using Colossal.Serialization.Entities;
     using CS2Shared.RiverMochi;
     using Game;
     using Game.Common;
+    using Game.Objects;
     using Game.Prefabs;
     using Game.Tools;
-    using Unity.Entities;
-    using Unity.Mathematics;
-    using System;
-    using System.Collections.Generic;
-    using Game.Objects;
     using Game.Vehicles;
     using Unity.Collections;
+    using Unity.Entities;
+    using Unity.Mathematics;
 
     public partial class BicycleSpeedSystem
     {
@@ -193,7 +194,7 @@ namespace RoadRailSpeeds.Systems
 
             LogUtils.Info(( ) =>
             {
-                var sb = new System.Text.StringBuilder();
+                StringBuilder sb = new System.Text.StringBuilder();
 
                 sb.AppendLine($"[ASL] Trailers: Total={trailerTotal}, Unspawned={trailerUnspawned}");
                 sb.AppendLine($"[ASL] CarGroup AllLive: Total={allLiveTotal}, Parked={parked}, Active={active}, Pending={pending}");
@@ -360,7 +361,7 @@ namespace RoadRailSpeeds.Systems
 
             LogUtils.Info(( ) =>
             {
-                var sb = new System.Text.StringBuilder();
+                StringBuilder sb = new System.Text.StringBuilder();
 
                 sb.AppendLine($"[ASL] Bicycle-group prefabs: Count={groupPrefabCount}, MissingPrefabBase={missingPrefabBase}");
                 sb.AppendLine($"[ASL] BikeGroup: Total={total}, Active={active}, Parked={parked}, Other={other}");
@@ -473,9 +474,9 @@ namespace RoadRailSpeeds.Systems
             int bothPresent = 0;
             int bothEnabled = 0;
 
-            var sampleBikeEnabled = new List<Entity>(kMaxSamples);
-            var sampleCarEnabled = new List<Entity>(kMaxSamples);
-            var sampleBothEnabled = new List<Entity>(kMaxSamples);
+            List<Entity> sampleBikeEnabled = new List<Entity>(kMaxSamples);
+            List<Entity> sampleCarEnabled = new List<Entity>(kMaxSamples);
+            List<Entity> sampleBothEnabled = new List<Entity>(kMaxSamples);
 
             EntityQuery q = SystemAPI.QueryBuilder()
                 .WithAll<Game.Citizens.Citizen>()
@@ -550,7 +551,7 @@ namespace RoadRailSpeeds.Systems
 
             LogUtils.Info(( ) =>
             {
-                var sb = new System.Text.StringBuilder();
+                StringBuilder sb = new System.Text.StringBuilder();
 
                 sb.AppendLine($"[ASL] Citizens: Total={citizenTotal}");
 
