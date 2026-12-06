@@ -85,19 +85,13 @@ namespace RoadRailSpeeds.Systems
                     return;
                 }
 
-                if (HasLegacyBikesAndPaths())
-                {
-                    // Do not restore over an older B+P that still owns tuning.
-                    m_OwnedValues.Clear();
-                    LogUtils.Info(() => $"{Mod.ModTag} Bicycle tuning skipped: remove legacy Bikes + Paths when using ASL.");
-                    return;
-                }
-
                 if (!TuningEnabled)
                 {
                     RestoreOwnedValues();
                     return;
                 }
+
+                WarnIfLegacyBikesAndPaths();
 
                 int percent = Mod.Settings?.BicycleSpeedPercent ?? 100;
                 float speedScalar = math.clamp(percent, 30, 1000) / 100f;
@@ -268,11 +262,7 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
-            if (HasLegacyBikesAndPaths())
-            {
-                LogUtils.Info(() => $"{Mod.ModTag} Bicycle report: legacy Bikes + Paths owns vehicle tuning. Remove B+P when using ASL.");
-                return;
-            }
+            WarnIfLegacyBikesAndPaths();
 
             int percent = Mod.Settings?.BicycleSpeedPercent ?? 100;
             float speedScalar = math.clamp(percent, 30, 1000) / 100f;
@@ -340,20 +330,21 @@ namespace RoadRailSpeeds.Systems
                 math.abs(data.m_Braking - braking) <= 0.0001f;
         }
 
-        private bool HasLegacyBikesAndPaths()
+        private void WarnIfLegacyBikesAndPaths()
         {
-            // Older B+P releases do not relinquish writes. Do not fight their vehicle tuning.
+            // Older B+P releases also write on demand. Warn without blocking ASL:
+            // the last writer wins, and ASL never continuously reapplies its values.
             foreach (ComponentSystemBase system in World.Systems)
             {
                 System.Type type = system.GetType();
                 if (type.FullName == "BikesAndPaths.BikesAndPathsSystem" &&
                     type.Assembly.GetType("BikesAndPaths.AslOwnership") == null)
                 {
-                    return true;
+                    LogUtils.WarnOnce("LegacyBikesAndPathsTuning",
+                        () => $"{Mod.ModTag} Legacy Bikes + Paths detected: bicycle tuning will apply, but the last mod to write the prefab wins. Remove or update B+P to avoid conflicting settings.");
+                    return;
                 }
             }
-
-            return false;
         }
     }
 }

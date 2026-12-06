@@ -1219,7 +1219,7 @@ export const SpeedToolWindow = () => {
                                         total={0}
                                         max={1000}
                                         disabled={!pendingBicycleEnabled}
-                                        canApply={pendingBicycleEnabled !== savedBicycleEnabled || pendingBicyclePercent !== savedBicyclePercent}
+                                        canApply={pendingBicycleEnabled || pendingBicycleEnabled !== savedBicycleEnabled || pendingBicyclePercent !== savedBicyclePercent}
                                         canReset={pendingBicyclePercent !== 100 || savedBicyclePercent !== 100}
                                         focusKey={FOCUS_DISABLED}
                                         text={{ description: TEXT.panel.bicycle.description, apply: TEXT.panel.allPaths.apply, reset: TEXT.panel.allPaths.reset, working: TEXT.panel.allPaths.working }}
