@@ -91,7 +91,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 ### 使用须知
 
 - 如已安装旧模组 Road Speed Adjuster（RSA），请先卸载（去年已停止维护）。
-- 如已安装旧版 Bikes + Paths 模组，请先卸载，无需重置。
+- 如已安装 Bikes + Paths 模组（已停止维护），请先卸载，无需重置。
 - 车辆实际速度仍受车型最高速度限制。
 - **可安全卸载。** 已修改的路段限速会保留。如需恢复原版限速，请使用重置按钮并保存城市。
 - **轻量高效：** 统计仅在面板打开时运行，路径限速调整完成后即休眠。
