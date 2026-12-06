@@ -7,11 +7,12 @@
 // ================= </copyright> ======================
 
 // Read-only reports adapted from MIT-licensed CS2-Bikes-Paths.
+using System.Text;
+
 namespace RoadRailSpeeds.Systems
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Colossal.Serialization.Entities;
     using CS2Shared.RiverMochi;
     using Game;
