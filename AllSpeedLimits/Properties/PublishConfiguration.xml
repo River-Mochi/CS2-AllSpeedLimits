@@ -132,7 +132,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 - Updated for game version 1.7.0
 - Minor internal refactor.
 - Improved UI and removed pedestrian path slider, vanilla route overrides it.
-- Moved bicycle and scooter speed controls into the in-city Bikes tab (bicycle icon).
+- Moved bicycle/scooter speed slider into the in-city panel, see the new Bikes tab (bicycle icon).
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
