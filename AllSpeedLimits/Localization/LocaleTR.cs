@@ -42,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Görüntü seçenekleri" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Kısayollar" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Bisiklet ve elektrikli scooter" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Kişisel araç durumu" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Oyun varsayılanlarına dön" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Kullanım" },
@@ -102,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Bisiklet ve scooter hızını ayarla" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**KAPALI** = ASL bu araçların hızına dokunmaz.\n" +
-                    "**AÇIK** = Azami hız, ivme ve frenlemeyi ayarlar.\n" +
-                    "Başka bir mod bu hızları ayarlıyorsa kapalı tut." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Azami araç hızı" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**%100 = oyun varsayılanı.**\n" +
-                    "Bisiklet ve elektrikli scooterların azami hızını değiştirir. Hızlanma ve frenleme otomatik ayarlanır.\n" +
-                    "Yol hız sınırları geçerliliğini korur.\n" +
-                    "ASL kullanıyorsan Bikes + Paths modunu kaldır. ASL tüm özelliklerini içerir. Eski sürümler çakışabilir." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Oyun varsayılanına dön" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Bisiklet ve scooter hızını, hızlanmasını ve frenlemesini **%100 oyun varsayılanına** döndürür." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Bisiklet grubu" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Bisikletler ve elektrikli scooterlar.\n" +

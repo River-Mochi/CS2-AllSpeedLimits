@@ -154,6 +154,17 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
                 topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 24);
             }
             content = renderTooltipBlock("", [text.tooltips.draggable]);
+        } else if (panelTooltip === "bikesTab") {
+            content = renderTooltipBlock(text.panel.allPathsTab, []);
+        } else if (panelTooltip === "bicycleTuning") {
+            maxWidth = "240rem";
+            content = renderTooltipBlock("", text.panel.bicycle.tuningTooltip.split("\n"));
+        } else if (panelTooltip === "bicycleSlider") {
+            maxWidth = "240rem";
+            content = renderTooltipBlock("", text.panel.bicycle.sliderTooltip.split("\n"));
+        } else if (panelTooltip === "bicycleReset") {
+            maxWidth = "240rem";
+            content = renderTooltipBlock("", text.panel.bicycle.resetTooltip.split("\n"));
         } else if (panelTooltip === "pathSlider") {
             maxWidth = "240rem";
             content = renderTooltipBlock("", [text.panel.allPaths.sliderTooltip]);

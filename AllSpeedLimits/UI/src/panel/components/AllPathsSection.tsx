@@ -21,13 +21,19 @@ type Props = {
     total: number;
     focusKey: unknown;
     text: {
-        heading: string;
+        heading?: string;
         description: string;
         apply: string;
         reset: string;
         working: string;
     };
-    wholeCityLabel: string;
+    wholeCityLabel?: string;
+    min?: number;
+    max?: number;
+    disabled?: boolean;
+    canApply?: boolean;
+    canReset?: boolean;
+    tooltipKinds?: { slider: PanelTooltipKind; apply: PanelTooltipKind; reset: PanelTooltipKind };
     onChange: (percent: number) => void;
     onApply: () => void;
     onReset: () => void;
@@ -37,7 +43,11 @@ type Props = {
 
 export const AllPathsSection = (props: Props) => {
     const { percent, savedPercent, busy, processed, total, focusKey, text,
-        wholeCityLabel, onChange, onApply, onReset, onShowTip, onHideTip } = props;
+        wholeCityLabel, min = 30, max = 300, disabled = false,
+        canApply = percent !== savedPercent, canReset = percent !== 100 || savedPercent !== 100,
+        tooltipKinds = { slider: "pathSlider", apply: "pathApply", reset: "pathReset" },
+        onChange, onApply, onReset, onShowTip, onHideTip } = props;
+    const locked = busy || disabled;
 
     return (
         <div style={{
@@ -46,29 +56,29 @@ export const AllPathsSection = (props: Props) => {
             color: "rgba(235, 244, 250, 0.94)",
             fontSize: "12rem"
         }}>
-            <div style={{ fontSize: "13rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>
-            <div style={{
+            {wholeCityLabel && <div style={{ fontSize: "13rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>}
+            {text.heading && <div style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 fontWeight: 700, fontSize: "13rem", marginBottom: "6rem"
             }}>
-                <span onMouseEnter={() => onShowTip("pathSlider")} onMouseLeave={onHideTip}
+                <span onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}
                     style={{ flex: 1, minWidth: "0" }}>{text.heading}</span>
-            </div>
+            </div>}
             <div style={{ display: "flex", alignItems: "center", marginBottom: "8rem" }}>
                 <div style={{ flex: 1, minWidth: "0", marginRight: "8rem" }}
-                    onMouseEnter={() => onShowTip("pathSlider")} onMouseLeave={onHideTip}>
-                    <Slider start={30} end={300} step={10} value={percent}
-                        onChange={(value: number) => { if (!busy) onChange(value); }} />
+                    onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
+                    <Slider start={min} end={max} step={10} value={percent} disabled={locked}
+                        onChange={(value: number) => { if (!locked) onChange(value); }} />
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11rem",
                         color: "rgba(255,255,255,0.78)", marginTop: "3rem" }}>
-                        <span>30%</span><span>300%</span>
+                        <span>{min}%</span><span>{max}%</span>
                     </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
                     width: "112rem", minWidth: "112rem", flexShrink: 0, position: "relative", top: "-4rem" }}
-                    onMouseEnter={() => onShowTip("pathSlider")} onMouseLeave={onHideTip}>
-                    <Button focusKey={focusKey} variant="neutral" disabled={busy || percent <= 30}
-                        onSelect={() => onChange(Math.max(30, percent - 10))}
+                    onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
+                    <Button focusKey={focusKey} variant="neutral" disabled={locked || percent <= min}
+                        onSelect={() => onChange(Math.max(min, percent - 10))}
                         style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
                         −
                     </Button>
@@ -78,8 +88,8 @@ export const AllPathsSection = (props: Props) => {
                         borderColor: "rgba(78,195,240,0.48)", borderRadius: "3rem" }}>
                         <span>{percent}%</span>
                     </div>
-                    <Button focusKey={focusKey} variant="neutral" disabled={busy || percent >= 300}
-                        onSelect={() => onChange(Math.min(300, percent + 10))}
+                    <Button focusKey={focusKey} variant="neutral" disabled={locked || percent >= max}
+                        onSelect={() => onChange(Math.min(max, percent + 10))}
                         style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
                         +
                     </Button>
@@ -87,14 +97,14 @@ export const AllPathsSection = (props: Props) => {
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <div style={{ display: "flex", alignItems: "center", minWidth: "112rem", justifyContent: "flex-end" }}>
-                    <div onMouseEnter={() => onShowTip("pathApply")} onMouseLeave={onHideTip} style={{ marginRight: "6rem" }}>
-                        <Button focusKey={focusKey} disabled={busy || percent === savedPercent}
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ marginRight: "6rem" }}>
+                        <Button focusKey={focusKey} disabled={busy || !canApply}
                             onSelect={onApply} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
                             {text.apply}
                         </Button>
                     </div>
-                    <div onMouseEnter={() => onShowTip("pathReset")} onMouseLeave={onHideTip}>
-                        <Button focusKey={focusKey} variant="neutral" disabled={busy || (percent === 100 && savedPercent === 100)}
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip}>
+                        <Button focusKey={focusKey} variant="neutral" disabled={busy || !canReset}
                             onSelect={onReset} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
                             {text.reset}
                         </Button>

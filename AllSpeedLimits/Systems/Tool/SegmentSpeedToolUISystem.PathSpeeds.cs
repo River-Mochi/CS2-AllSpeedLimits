@@ -31,6 +31,34 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void SyncBicycleSpeedBindings()
+        {
+            bool enabled = m_Settings?.EnableBicycleSpeedTuning ?? false;
+            int percent = m_Settings?.BicycleSpeedPercent ?? 100;
+            if (m_BicycleTuningEnabledBinding.Value != enabled)
+            {
+                m_BicycleTuningEnabledBinding.Value = enabled;
+            }
+
+            if (m_BicycleSpeedPercentBinding.Value != percent)
+            {
+                m_BicycleSpeedPercentBinding.Value = percent;
+            }
+        }
+
+        private void HandleApplyBicycleSpeed(bool enabled, int percent)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || !m_SegmentSpeedTool.IsActive)
+            {
+                return;
+            }
+
+            m_Settings.SetBicycleSpeedTuning(enabled, percent);
+            SyncBicycleSpeedBindings();
+            RequestUpdate();
+        }
+
         private void HandleApplyGlobalPathPercent(int percent)
         {
             m_Settings ??= Mod.Settings;

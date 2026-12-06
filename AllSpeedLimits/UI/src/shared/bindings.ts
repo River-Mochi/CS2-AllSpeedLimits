@@ -23,6 +23,13 @@ export function OpenAllPaths() {
 export function CloseAllPaths() {
   trigger(MOD_ID, "TRIGGER:CLOSE_ALL_PATHS");
 }
+export const BICYCLE_TUNING_ENABLED = bindValue<boolean>(MOD_ID, "BINDING:BICYCLE_TUNING_ENABLED");
+export const BICYCLE_SPEED_PERCENT = bindValue<number>(MOD_ID, "BINDING:BICYCLE_SPEED_PERCENT");
+
+export function ApplyBicycleSpeed(enabled: boolean, percent: number) {
+  trigger(MOD_ID, "TRIGGER:APPLY_BICYCLE_SPEED", enabled, Math.round(percent));
+}
+
 export const GLOBAL_PATH_PERCENT = bindValue<number>(MOD_ID, "BINDING:GLOBAL_PATH_PERCENT");
 export const GLOBAL_PATH_BUSY = bindValue<boolean>(MOD_ID, "BINDING:GLOBAL_PATH_BUSY");
 export const GLOBAL_PATH_PROCESSED = bindValue<number>(MOD_ID, "BINDING:GLOBAL_PATH_PROCESSED");

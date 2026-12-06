@@ -57,6 +57,8 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<bool> m_SelectRailsBinding = null!;
         private ValueBindingHelper<bool> m_SelectWaterBinding = null!;
         private ValueBindingHelper<bool> m_OpenAllPathsBinding = null!;
+        private ValueBindingHelper<bool> m_BicycleTuningEnabledBinding = null!;
+        private ValueBindingHelper<int> m_BicycleSpeedPercentBinding = null!;
         private ValueBindingHelper<int> m_GlobalPathPercentBinding = null!;
         private ValueBindingHelper<bool> m_GlobalPathBusyBinding = null!;
         private ValueBindingHelper<int> m_GlobalPathProcessedBinding = null!;
@@ -184,6 +186,8 @@ namespace RoadRailSpeeds.Systems
             m_SelectRailsBinding = CreateBinding("SELECT_RAILS", true);
             m_SelectWaterBinding = CreateBinding("SELECT_WATER", true);
             m_OpenAllPathsBinding = CreateBinding("OPEN_ALL_PATHS", false);
+            m_BicycleTuningEnabledBinding = CreateBinding("BICYCLE_TUNING_ENABLED", m_Settings?.EnableBicycleSpeedTuning ?? false);
+            m_BicycleSpeedPercentBinding = CreateBinding("BICYCLE_SPEED_PERCENT", m_Settings?.BicycleSpeedPercent ?? 100);
             m_GlobalPathPercentBinding = CreateBinding("GLOBAL_PATH_PERCENT", m_Settings?.GlobalPathSpeedPercent ?? 100);
             m_GlobalPathBusyBinding = CreateBinding("GLOBAL_PATH_BUSY", false);
             m_GlobalPathProcessedBinding = CreateBinding("GLOBAL_PATH_PROCESSED", 0);
@@ -216,6 +220,7 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("SET_SELECT_WATER", HandleSetSelectWater);
             CreateTrigger<int, int>("SET_TOOL_PANEL_POSITION", HandleSetToolPanelPosition);
             CreateTrigger<int>("APPLY_GLOBAL_PATH_PERCENT", HandleApplyGlobalPathPercent);
+            CreateTrigger<bool, int>("APPLY_BICYCLE_SPEED", HandleApplyBicycleSpeed);
             CreateTrigger("OPEN_ALL_PATHS", HandleOpenAllPaths);
             CreateTrigger("CLOSE_ALL_PATHS", HandleCloseAllPaths);
 
@@ -262,6 +267,7 @@ namespace RoadRailSpeeds.Systems
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
             m_StatsExpandedBinding.Value = m_Settings?.StatsExpanded ?? true;
             m_OpenAllPathsBinding.Value = false;
+            SyncBicycleSpeedBindings();
             m_GlobalPathPercentBinding.Value = m_Settings?.GlobalPathSpeedPercent ?? 100;
             m_GlobalPathBusyBinding.Value = m_GlobalPathSpeedSystem.IsApplying;
             m_GlobalPathProcessedBinding.Value = m_GlobalPathSpeedSystem.ProcessedEdges;
@@ -377,6 +383,8 @@ namespace RoadRailSpeeds.Systems
             base.OnUpdate();
 
             m_Settings ??= Mod.Settings;
+
+            SyncBicycleSpeedBindings();
 
             // Sync global pathway work progress only while the batch is active.
             bool pathBusy = m_GlobalPathSpeedSystem.IsApplying;

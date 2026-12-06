@@ -131,6 +131,15 @@ namespace RoadRailSpeeds.Systems
                     }
 
                     GetTarget(prefab, speedScalar, accelBrake, out float maxSpeed, out float acceleration, out float braking);
+                    // Other mods can alter the managed prefab too. Never write non-finite tuning
+                    // values into simulation data, and keep processing the other eligible prefabs.
+                    if (!math.all(math.isfinite(new float3(maxSpeed, acceleration, braking))))
+                    {
+                        LogUtils.WarnOnce("InvalidBicycleTuningTarget:" + prefab.name,
+                            () => $"{Mod.ModTag} Bicycle tuning skipped for {prefab.name}: non-finite speed, acceleration or braking.");
+                        continue;
+                    }
+
                     if (!Matches(current, maxSpeed, acceleration, braking))
                     {
                         data.ValueRW.m_MaxSpeed = maxSpeed;

@@ -13,6 +13,7 @@ import { Button, Tooltip } from "cs2/ui";
 import type { Dispatch, MouseEvent, SetStateAction } from "react";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 import speedLimitIcon from "../../images/icon-speedlimit30-classic1.svg";
+import bicycleTabIcon from "../../images/asl-bicycle-tab.svg";
 import advisorInfoIcon from "../../images/AdvisorInfoViewWhite.svg";
 
 type SpeedToolHeaderProps = {
@@ -38,6 +39,7 @@ type SpeedToolHeaderProps = {
     onClose: () => void;
     onToggleMarkers: () => void;
     hidePanelTooltip: () => void;
+    showBikesTooltip: () => void;
 };
 
 export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
@@ -63,7 +65,8 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
         onMouseDown,
         onClose,
         onToggleMarkers,
-        hidePanelTooltip
+        hidePanelTooltip,
+        showBikesTooltip
     } = props;
 
     const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
@@ -112,10 +115,16 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                             role="tab"
                             aria-selected={activeView === view}
                             title={label}
+                            aria-label={label}
                             onMouseDown={(event: MouseEvent) => event.stopPropagation()}
-                            onClick={() => onViewChange(view)}
+                            onClick={() => { hidePanelTooltip(); onViewChange(view); }}
+                            onMouseEnter={view === "paths" ? showBikesTooltip : undefined}
+                            onMouseLeave={view === "paths" ? hidePanelTooltip : undefined}
                             style={{
                                 color: activeView === view ? "#EFFAFF" : "rgba(218, 235, 244, 0.77)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                                 fontSize: "12rem",
                                 fontWeight: activeView === view ? 700 : 550,
                                 backgroundColor: activeView === view
@@ -142,7 +151,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: "pointer"
                             }}
                         >
-                            {label}
+                            {view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: "23rem", height: "19rem", flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",

@@ -71,6 +71,9 @@ import {
     SetWholeCityExpanded,
     SetStatsExpanded,
     SetToolActive,
+    BICYCLE_TUNING_ENABLED,
+    BICYCLE_SPEED_PERCENT,
+    ApplyBicycleSpeed,
     GLOBAL_PATH_PERCENT,
     GLOBAL_PATH_BUSY,
     GLOBAL_PATH_PROCESSED,
@@ -109,6 +112,14 @@ export const SpeedToolWindow = () => {
     const toolActive = useSafeBinding(TOOL_ACTIVE, false);
     const allPathsOpen = useSafeBinding(OPEN_ALL_PATHS, false);
     const mainPanelOpen = useSafeBinding(MAIN_PANEL_OPEN, false);
+    const savedBicycleEnabled = useSafeBinding(BICYCLE_TUNING_ENABLED, false);
+    const savedBicyclePercent = useSafeBinding(BICYCLE_SPEED_PERCENT, 100);
+    const [pendingBicycleEnabled, setPendingBicycleEnabled] = useState(savedBicycleEnabled);
+    const [pendingBicyclePercent, setPendingBicyclePercent] = useState(savedBicyclePercent);
+    useEffect(() => {
+        setPendingBicycleEnabled(savedBicycleEnabled);
+        setPendingBicyclePercent(savedBicyclePercent);
+    }, [savedBicycleEnabled, savedBicyclePercent, toolActive]);
     const savedPathPercent = useSafeBinding(GLOBAL_PATH_PERCENT, 100);
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
@@ -843,6 +854,7 @@ export const SpeedToolWindow = () => {
                             onClose={handleClose}
                             onToggleMarkers={() => SetHideSpeedMarkers(!hideSpeedMarkers)}
                             hidePanelTooltip={hidePanelTooltip}
+                            showBikesTooltip={() => showPanelTooltip("bikesTab")}
                         />
                     }
                     className={PanelTheme.panel}
@@ -1165,26 +1177,67 @@ export const SpeedToolWindow = () => {
                         />
                             </>
                         ) : (
-                            <AllPathsSection
-                                percent={pendingPathPercent}
-                                savedPercent={savedPathPercent}
-                                busy={globalPathBusy}
-                                processed={globalPathProcessed}
-                                total={globalPathTotal}
-                                focusKey={FOCUS_DISABLED}
-                                text={TEXT.panel.allPaths}
-                                wholeCityLabel={TEXT.panel.wholeCity}
-                                onShowTip={showPanelTooltip}
-                                onHideTip={hidePanelTooltip}
-                                onChange={setPendingPathPercent}
-                                onApply={() => ApplyGlobalPathPercent(pendingPathPercent)}
-                                onReset={() => {
-                                    setPendingPathPercent(100);
-                                    if (savedPathPercent !== 100) {
-                                        ApplyGlobalPathPercent(100);
-                                    }
-                                }}
-                            />
+                            <>
+                                <AllPathsSection
+                                    percent={pendingPathPercent}
+                                    savedPercent={savedPathPercent}
+                                    busy={globalPathBusy}
+                                    processed={globalPathProcessed}
+                                    total={globalPathTotal}
+                                    focusKey={FOCUS_DISABLED}
+                                    text={TEXT.panel.allPaths}
+                                    wholeCityLabel={TEXT.panel.wholeCity}
+                                    onShowTip={showPanelTooltip}
+                                    onHideTip={hidePanelTooltip}
+                                    onChange={setPendingPathPercent}
+                                    onApply={() => ApplyGlobalPathPercent(pendingPathPercent)}
+                                    onReset={() => {
+                                        setPendingPathPercent(100);
+                                        if (savedPathPercent !== 100) {
+                                            ApplyGlobalPathPercent(100);
+                                        }
+                                    }}
+                                />
+                                <div style={{ borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(226,236,241,0.22)", marginTop: "5rem", paddingTop: "8rem" }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "5rem" }}>
+                                        <span style={{ fontSize: "13rem", fontWeight: 700, color: "rgba(235,244,250,0.94)", flex: 1, minWidth: "0" }}
+                                            onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}>
+                                            {TEXT.panel.bicycle.heading}
+                                        </span>
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled}
+                                            onSelect={() => setPendingBicycleEnabled(value => !value)}
+                                            onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
+                                            style={{ minWidth: "48rem", minHeight: "24rem", marginLeft: "6rem" }}>
+                                            {pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
+                                        </Button>
+                                    </div>
+                                    <AllPathsSection
+                                        percent={pendingBicyclePercent}
+                                        savedPercent={savedBicyclePercent}
+                                        busy={false}
+                                        processed={0}
+                                        total={0}
+                                        max={1000}
+                                        disabled={!pendingBicycleEnabled}
+                                        canApply={pendingBicycleEnabled !== savedBicycleEnabled || pendingBicyclePercent !== savedBicyclePercent}
+                                        canReset={pendingBicyclePercent !== 100 || savedBicyclePercent !== 100}
+                                        focusKey={FOCUS_DISABLED}
+                                        text={{ description: TEXT.panel.bicycle.description, apply: TEXT.panel.allPaths.apply, reset: TEXT.panel.allPaths.reset, working: TEXT.panel.allPaths.working }}
+                                        tooltipKinds={{ slider: "bicycleSlider", apply: "bicycleTuning", reset: "bicycleReset" }}
+                                        onShowTip={showPanelTooltip}
+                                        onHideTip={hidePanelTooltip}
+                                        onChange={setPendingBicyclePercent}
+                                        onApply={() => ApplyBicycleSpeed(pendingBicycleEnabled, pendingBicyclePercent)}
+                                        onReset={() => {
+                                            setPendingBicyclePercent(100);
+                                            if (savedBicyclePercent !== 100) {
+                                                ApplyBicycleSpeed(savedBicycleEnabled, 100);
+                                            }
+                                            setPendingBicycleEnabled(savedBicycleEnabled);
+                                        }}
+                                    />
+                                </div>
+                            </>
                         )}
                         <div onMouseDown={handleMouseDown}
                             onMouseEnter={() => {

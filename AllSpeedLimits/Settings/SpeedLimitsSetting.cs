@@ -26,8 +26,8 @@ namespace RoadRailSpeeds
 {
     [FileLocation("ModsSettings/AllSpeedLimits/AllSpeedLimits")]
     [SettingsUITabOrder(kMainTab, kBicycleTab, kAboutTab)]
-    [SettingsUIGroupOrder(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kBicycleGroup, kPersonalStatusGroup, kAboutInfoGroup, kAboutLinksGroup, kAboutDebugGroup)]
-    [SettingsUIShowGroupName(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kBicycleGroup, kPersonalStatusGroup, kAboutDebugGroup)]
+    [SettingsUIGroupOrder(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kPersonalStatusGroup, kAboutInfoGroup, kAboutLinksGroup, kAboutDebugGroup)]
+    [SettingsUIShowGroupName(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kPersonalStatusGroup, kAboutDebugGroup)]
     [SettingsUIKeyboardAction(Mod.kToggleInvisibleActionName, ActionType.Button, usages: new[] { "Game" })]
     public class SpeedLimitsSetting : ModSetting
     {
@@ -37,7 +37,6 @@ namespace RoadRailSpeeds
 
         public const string kDisplayGroup = "Display";
         public const string kKeybindsGroup = "Keybinds";
-        public const string kBicycleGroup = "BicycleSpeed";
         public const string kPersonalStatusGroup = "PersonalVehicleStatus";
         public const string kResetGroup = "ResetGameDefaults";
         public const string kUsageGroup = "Usage";
@@ -118,7 +117,8 @@ namespace RoadRailSpeeds
         private bool m_EnableBicycleSpeedTuning;
         private int m_BicycleSpeedPercent = 100;
 
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
+        // Preserve the original serialized keys; the controls now live in the city panel.
+        [SettingsUIHidden]
         public bool EnableBicycleSpeedTuning
         {
             get => m_EnableBicycleSpeedTuning;
@@ -132,9 +132,7 @@ namespace RoadRailSpeeds
             }
         }
 
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
-        [SettingsUISlider(min = 30f, max = 1000f, step = 10f, unit = Unit.kPercentage)]
-        [SettingsUIHideByCondition(typeof(SpeedLimitsSetting), nameof(EnableBicycleSpeedTuning), true)]
+        [SettingsUIHidden]
         public int BicycleSpeedPercent
         {
             get => m_BicycleSpeedPercent;
@@ -149,20 +147,13 @@ namespace RoadRailSpeeds
             }
         }
 
-        [SettingsUIButton]
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
-        [SettingsUIHideByCondition(typeof(SpeedLimitsSetting), nameof(EnableBicycleSpeedTuning), true)]
-        public bool ResetBicycleSpeed
+        // Commit the two settings together so applying a draft queues only one update.
+        internal void SetBicycleSpeedTuning(bool enabled, int percent)
         {
-            set
-            {
-                if (value && EnableBicycleSpeedTuning)
-                {
-                    BicycleSpeedPercent = 100;
-                    ApplyAndSave();
-                    RequestBicycleSpeedApply();
-                }
-            }
+            m_EnableBicycleSpeedTuning = enabled;
+            m_BicycleSpeedPercent = Math.Max(30, Math.Min(1000, percent));
+            RequestBicycleSpeedApply();
+            ApplyAndSave();
         }
 
         [Exclude]

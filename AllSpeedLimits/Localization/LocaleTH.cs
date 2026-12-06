@@ -42,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "ตัวเลือกการแสดงผล" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "ปุ่มลัด" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "จักรยานและสกู๊ตเตอร์ไฟฟ้า" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "สถานะยานพาหนะส่วนบุคคล" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "คืนค่าเริ่มต้นของเกม" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "วิธีใช้" },
@@ -102,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "ปรับความเร็วจักรยานและสกู๊ตเตอร์" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**ปิด** = ASL ไม่ปรับความเร็วยานพาหนะเหล่านี้\n" +
-                    "**เปิด** = ปรับความเร็วสูงสุด การเร่งและการเบรก\n" +
-                    "ปิดไว้หากม็อดอื่นควบคุมความเร็วจักรยาน" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "ความเร็วสูงสุดของยานพาหนะ" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = ค่าเริ่มต้นของเกม**\n" +
-                    "ปรับความเร็วสูงสุดของจักรยานและสกู๊ตเตอร์ไฟฟ้า การเร่งและเบรกปรับอัตโนมัติ\n" +
-                    "ยังคงใช้ขีดจำกัดความเร็วของเส้นทาง\n" +
-                    "ถอนการติดตั้ง Bikes + Paths เมื่อใช้ ASL เพราะ ASL มีครบทุกฟังก์ชัน รุ่นเก่าอาจขัดแย้งกัน" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "คืนค่าเริ่มต้นของเกม" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "คืนความเร็ว การเร่ง และการเบรกของจักรยานและสกู๊ตเตอร์ไฟฟ้าเป็น **100% ค่าเริ่มต้นของเกม**" },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "กลุ่มจักรยาน" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "จักรยานและสกู๊ตเตอร์ไฟฟ้า\n" +
