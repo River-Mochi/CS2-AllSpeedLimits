@@ -31,7 +31,7 @@ Open ASL, then click a road or any network to open the full panel.
 
 ### Bonus Features
 
-- **Paths tab:** Adjust bicycle and pedestrian path limits citywide. Individual bike path edits override the citywide slider. Due to the game's lane structure, pedestrian-only paths can only be adjusted citywide.
+- **Paths tab:** Adjust bicycle speed limits citywide on bike-only and mixed paths. Individual bike path edits override the citywide slider.
 - **Options menu:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
@@ -84,14 +84,14 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 
 ### 附加功能
 
-- **路径标签页：** 全城调整自行车道和人行道限速。自行车道单独设置的限速优先于全城滑块。受游戏路网机制限制，纯人行道仅支持全城调整。
+- **路径标签页：** 调整全城自行车道和人行与自行车共用道上的自行车限速。单独设置的路段限速优先。
 - **游戏选项菜单（ESC）：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
 - **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
 
 ### 使用须知
 
 - 如已安装旧模组 Road Speed Adjuster（RSA），请先卸载（去年已停止维护）。
-- 如已安装 Bikes + Paths 模组，请卸载，所有功能已整合至 ASL。
+- 如已安装旧版 Bikes + Paths 模组，请先卸载，无需重置。
 - 车辆实际速度仍受车型最高速度限制。
 - **可安全卸载。** 已修改的路段限速会保留。如需恢复原版限速，请使用重置按钮并保存城市。
 - **轻量高效：** 统计仅在面板打开时运行，路径限速调整完成后即休眠。

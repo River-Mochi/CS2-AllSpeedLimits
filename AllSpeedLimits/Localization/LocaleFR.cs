@@ -195,8 +195,8 @@ namespace RoadRailSpeeds
                     "<Toute la ville>\n" +
                     "▪ Choisissez un groupe de routes et appliquez la nouvelle vitesse.\n" +
                     "▪ <Boutons rouges> : routes, rails, eau, chemins ou Tout effacent les vitesses personnalisées correspondantes.\n" +
-                    "▪ <Chemins> : réglages vélo et piéton pour toute la ville. 100% = jeu par défaut ; 200% double la limite.\n" +
-                    "▪ Les <pistes cyclables personnalisées> gardent leur vitesse. Les chemins piétons seuls se règlent à l'échelle de la ville.\n" +
+                    "▪ <Chemins> : Réglez la vitesse des vélos sur les pistes cyclables et les chemins partagés de toute la ville. 100% = jeu par défaut ; 200% double la limite.\n" +
+                    "▪ Les <pistes cyclables personnalisées> gardent leur vitesse.\n" +
                     "▪ <Sauvegardez la ville> pour conserver les changements au chargement."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

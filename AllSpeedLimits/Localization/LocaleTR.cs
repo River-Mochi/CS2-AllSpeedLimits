@@ -194,8 +194,8 @@ namespace RoadRailSpeeds
                     "<Tüm şehir>\n" +
                     "▪ Yol grubunu seçin ve yeni hızı uygulayın.\n" +
                     "▪ <Kırmızı sıfırlama düğmeleri>: yollar, raylar, su, patikalar veya tümü ilgili özel hızları temizler.\n" +
-                    "▪ <Yollar>: bisiklet ve yaya ölçekleri şehir genelinde geçerli. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
-                    "▪ <Tekil bisiklet yolu ayarları> önceliklidir. Yalnız yaya yolları şehir genelinde ayarlanır.\n" +
+                    "▪ <Yollar>: Şehirdeki bisiklet yollarında ve ortak yollarda bisiklet hız sınırını ayarlayın. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
+                    "▪ <Tekil bisiklet yolu ayarları> önceliklidir.\n" +
                     "▪ Yüklemede değişiklikleri korumak için <şehri kaydedin>."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

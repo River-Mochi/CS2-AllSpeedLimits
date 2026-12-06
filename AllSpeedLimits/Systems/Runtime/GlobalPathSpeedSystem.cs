@@ -10,8 +10,7 @@
 // Attribution in THIRD_PARTY_NOTICES.md.
 //
 // One-time global pathway speed changes, never a background citywide scan.
-// Bike-only and mixed paths use the bike scale; pedestrian-only paths use the
-// separate pedestrian scale. Vehicle roads are excluded from both.
+// Applies to bike-only and mixed paths that have no car-capable lanes.
 // Individual ASL CustomSpeed edges always take precedence.
 namespace RoadRailSpeeds.Systems
 {
@@ -32,18 +31,10 @@ namespace RoadRailSpeeds.Systems
     {
         private const int kEdgesPerUpdate = 4096;
 
-        private enum PathCategory
-        {
-            None,
-            Bike,
-            Pedestrian
-        }
-
         private PrefabSystem m_PrefabSystem = null!;
         private NativeArray<Entity> m_PathEdges;
         private int m_EdgeIndex;
         private int m_PendingPercent = 100;
-        private int m_PendingPedestrianPercent = 100;
         private bool m_Pending;
         private int m_PrefabsChanged;
         private int m_CompositionsChanged;
@@ -73,18 +64,13 @@ namespace RoadRailSpeeds.Systems
             DisposeBatch();
             if (mode == GameMode.Game && Mod.Settings != null)
             {
-                // Reconcile both categories, including 100%, so an older
-                // combined slider cannot leave pedestrian prefabs scaled.
-                ScheduleApply(
-                    Mod.Settings.GlobalPathSpeedPercent,
-                    Mod.Settings.GlobalPedPathSpeedPercent);
+                ScheduleApply(Mod.Settings.GlobalPathSpeedPercent);
             }
         }
 
-        public void ScheduleApply(int bikePercent, int pedestrianPercent)
+        public void ScheduleApply(int bikePercent)
         {
             m_PendingPercent = math.clamp(bikePercent, SpeedLimitsSetting.kMinPathSpeedPercent, SpeedLimitsSetting.kMaxPathSpeedPercent);
-            m_PendingPedestrianPercent = math.clamp(pedestrianPercent, SpeedLimitsSetting.kMinPathSpeedPercent, SpeedLimitsSetting.kMaxPathSpeedPercent);
             DisposeBatch();
             m_Pending = true;
             Enabled = true;
@@ -113,7 +99,7 @@ namespace RoadRailSpeeds.Systems
                 if (!m_Pending && !m_PathEdges.IsCreated)
                 {
                     LogUtils.Info(() =>
-                        $"{Mod.ModTag} Global paths bike={m_PendingPercent}% pedestrian={m_PendingPedestrianPercent}%: " +
+                        $"{Mod.ModTag} Global bike paths {m_PendingPercent}%: " +
                         $"prefabs={m_PrefabsChanged} compositions={m_CompositionsChanged} " +
                         $"bikeLanes={m_LanesChanged} customEdgesPreserved={m_CustomEdgesSkipped}.");
                     Enabled = false;
@@ -131,22 +117,14 @@ namespace RoadRailSpeeds.Systems
 
         private bool TryGetBaseSpeed(Entity prefabEntity, out float vanillaSpeedMs)
         {
-            return TryGetBaseSpeed(prefabEntity, out vanillaSpeedMs, out _);
-        }
-
-        private bool TryGetBaseSpeed(
-            Entity prefabEntity, out float vanillaSpeedMs, out PathCategory category)
-        {
             vanillaSpeedMs = 0f;
-            category = PathCategory.None;
             if (!m_PrefabSystem.TryGetPrefab(prefabEntity, out PrefabBase prefab) ||
                 !(prefab is PathwayPrefab pathPrefab))
             {
                 return false;
             }
 
-            category = GetPathCategory(prefabEntity);
-            if (category == PathCategory.None)
+            if (!IsBikePath(prefabEntity))
             {
                 return false;
             }
@@ -155,44 +133,30 @@ namespace RoadRailSpeeds.Systems
             return vanillaSpeedMs > 0f;
         }
 
-        private float GetPathScale(PathCategory category)
-        {
-            return (category == PathCategory.Bike
-                ? m_PendingPercent : m_PendingPedestrianPercent) / 100f;
-        }
-
-        // A mixed bike/pedestrian path belongs to Bike. Pure pedestrian paths
-        // belong to Pedestrian. Any car-capable network fails closed.
-        private PathCategory GetPathCategory(Entity prefabEntity)
+        private bool IsBikePath(Entity prefabEntity)
         {
             if (!EntityManager.HasBuffer<NetGeometrySection>(prefabEntity))
             {
-                return PathCategory.None;
+                return false;
             }
 
             bool hasBicycle = false;
-            bool hasPedestrian = false;
             DynamicBuffer<NetGeometrySection> sections =
                 EntityManager.GetBuffer<NetGeometrySection>(prefabEntity);
             for (int i = 0; i < sections.Length; i++)
             {
                 if (HasVehicleLaneInSection(
-                    sections[i].m_Section, ref hasBicycle, ref hasPedestrian, 0))
+                    sections[i].m_Section, ref hasBicycle, 0))
                 {
-                    return PathCategory.None;
+                    return false;
                 }
             }
 
-            if (hasBicycle)
-            {
-                return PathCategory.Bike;
-            }
-
-            return hasPedestrian ? PathCategory.Pedestrian : PathCategory.None;
+            return hasBicycle;
         }
 
         private bool HasVehicleLaneInSection(
-            Entity sectionEntity, ref bool hasBicycle, ref bool hasPedestrian, int depth)
+            Entity sectionEntity, ref bool hasBicycle, int depth)
         {
             // Fail closed if a third-party asset contains unexpected recursion.
             if (depth > 8 || sectionEntity == Entity.Null)
@@ -231,10 +195,6 @@ namespace RoadRailSpeeds.Systems
                                 hasBicycle = true;
                             }
                         }
-                        else if (EntityManager.HasComponent<PedestrianLaneData>(lanePrefab))
-                        {
-                            hasPedestrian = true;
-                        }
                     }
                 }
             }
@@ -246,7 +206,7 @@ namespace RoadRailSpeeds.Systems
                 for (int i = 0; i < sections.Length; i++)
                 {
                     if (HasVehicleLaneInSection(
-                        sections[i].m_SubSection, ref hasBicycle, ref hasPedestrian, depth + 1))
+                        sections[i].m_SubSection, ref hasBicycle, depth + 1))
                     {
                         return true;
                     }
@@ -264,9 +224,9 @@ namespace RoadRailSpeeds.Systems
                     .WithNone<Deleted, Temp, Overridden>()
                     .WithEntityAccess())
             {
-                if (TryGetBaseSpeed(prefabEntity, out float baseMs, out PathCategory category))
+                if (TryGetBaseSpeed(prefabEntity, out float baseMs))
                 {
-                    float speedMs = baseMs * GetPathScale(category);
+                    float speedMs = baseMs * (m_PendingPercent / 100f);
                     if (math.abs(data.ValueRO.m_SpeedLimit - speedMs) > 0.0001f)
                     {
                         data.ValueRW.m_SpeedLimit = speedMs;
@@ -280,9 +240,9 @@ namespace RoadRailSpeeds.Systems
                     .WithAll<NetCompositionData>()
                     .WithNone<Deleted, Temp, Overridden>())
             {
-                if (TryGetBaseSpeed(reference.ValueRO.m_Prefab, out float baseMs, out PathCategory category))
+                if (TryGetBaseSpeed(reference.ValueRO.m_Prefab, out float baseMs))
                 {
-                    float speedMs = baseMs * GetPathScale(category);
+                    float speedMs = baseMs * (m_PendingPercent / 100f);
                     if (math.abs(data.ValueRO.m_SpeedLimit - speedMs) > 0.0001f)
                     {
                         data.ValueRW.m_SpeedLimit = speedMs;
@@ -313,8 +273,7 @@ namespace RoadRailSpeeds.Systems
 
                 if (!eligiblePrefabs.TryGetValue(prefabEntity, out bool eligible))
                 {
-                    eligible = TryGetBaseSpeed(prefabEntity, out _, out PathCategory category) &&
-                        category == PathCategory.Bike;
+                    eligible = TryGetBaseSpeed(prefabEntity, out _);
                     eligiblePrefabs.Add(prefabEntity, eligible);
                 }
 

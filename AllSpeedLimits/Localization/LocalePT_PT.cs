@@ -194,8 +194,8 @@ namespace RoadRailSpeeds
                     "<Cidade inteira>\n" +
                     "▪ Escolha um grupo de vias e aplique a nova velocidade.\n" +
                     "▪ <Botões vermelhos>: vias, carris, água, caminhos ou Todos limpam os ajustes correspondentes.\n" +
-                    "▪ <Caminhos>: controlos de bicicleta e peões para toda a cidade. 100% = padrão do jogo; 200% duplica o limite.\n" +
-                    "▪ <Ajustes individuais> nas ciclovias têm prioridade. Caminhos só pedonais são globais.\n" +
+                    "▪ <Caminhos>: Ajuste a velocidade das bicicletas nas ciclovias e vias partilhadas de toda a cidade. 100% = padrão do jogo; 200% duplica o limite.\n" +
+                    "▪ <Ajustes individuais> nas ciclovias têm prioridade.\n" +
                     "▪ <Guarde a cidade> para manter as alterações ao carregar."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

@@ -103,25 +103,16 @@ namespace RoadRailSpeeds
         [SettingsUIHidden]
         public bool StatsExpanded { get; set; } = true;
 
-        // Stored in Options for persistence. GlobalPathSpeedPercent keeps existing
-        // bike/mixed values from older versions; pedestrian-only is independent.
+        // Keep the saved bike/mixed path scale across upgrades.
         internal const int kMinPathSpeedPercent = 30;
         internal const int kMaxPathSpeedPercent = 300;
         private int m_GlobalPathSpeedPercent = 100;
-        private int m_GlobalPedPathSpeedPercent = 100;
 
         [SettingsUIHidden]
         public int GlobalPathSpeedPercent
         {
             get => m_GlobalPathSpeedPercent;
             set => m_GlobalPathSpeedPercent = Math.Max(kMinPathSpeedPercent, Math.Min(kMaxPathSpeedPercent, value));
-        }
-
-        [SettingsUIHidden]
-        public int GlobalPedPathSpeedPercent
-        {
-            get => m_GlobalPedPathSpeedPercent;
-            set => m_GlobalPedPathSpeedPercent = Math.Max(kMinPathSpeedPercent, Math.Min(kMaxPathSpeedPercent, value));
         }
 
         private bool m_EnableBicycleSpeedTuning;
@@ -364,7 +355,6 @@ namespace RoadRailSpeeds
             WholeCityExpanded = true;
             StatsExpanded = true;
             GlobalPathSpeedPercent = 100;
-            GlobalPedPathSpeedPercent = 100;
             EnableBicycleSpeedTuning = false;
             BicycleSpeedPercent = 100;
             ShowUsage = false;

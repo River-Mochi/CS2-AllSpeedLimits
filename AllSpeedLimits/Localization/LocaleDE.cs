@@ -195,8 +195,8 @@ namespace RoadRailSpeeds
                     "<Ganze Stadt>\n" +
                     "▪ Straßengruppe wählen und neues Tempo anwenden.\n" +
                     "▪ <Rote Reset-Tasten>: Straßen, Schienen, Wasser, Wege oder Alle löschen zugehörige Tempolimits.\n" +
-                    "▪ <Wege>: Rad- und Fußwegregler gelten stadtweit. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
-                    "▪ <Einzelne Radwege> behalten ihr eigenes Tempo. Reine Fußwege sind nur stadtweit einstellbar.\n" +
+                    "▪ <Wege>: Das Fahrradtempo auf Radwegen und gemeinsamen Geh- und Radwegen stadtweit einstellen. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
+                    "▪ <Einzelne Radwege> behalten ihr eigenes Tempo.\n" +
                     "▪ <Stadt speichern>, damit Änderungen beim Laden erhalten bleiben."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

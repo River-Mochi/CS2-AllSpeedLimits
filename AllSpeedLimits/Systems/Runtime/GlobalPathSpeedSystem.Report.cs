@@ -30,17 +30,12 @@ namespace RoadRailSpeeds.Systems
             int prefabs = 0;
             int matchingPrefabs = 0;
             int mismatchedPrefabs = 0;
-            int bikePrefabs = 0;
-            int pedestrianPrefabs = 0;
             int compositions = 0;
             int matchingCompositions = 0;
             int mismatchedCompositions = 0;
-            int bikeCompositions = 0;
-            int pedestrianCompositions = 0;
             int bikePathEdges = 0;
-            int pedestrianPathEdges = 0;
             int excludedPathEdges = 0;
-            int excludedUnknownEdges = 0;
+            int excludedEdgesWithoutCarLanes = 0;
             int excludedCarLanes = 0;
             int customEdges = 0;
             int cars = 0;
@@ -53,28 +48,24 @@ namespace RoadRailSpeeds.Systems
             int pedestrian = 0;
             int samples = 0;
             int bikePercent = Mod.Settings?.GlobalPathSpeedPercent ?? 100;
-            int pedestrianPercent = Mod.Settings?.GlobalPedPathSpeedPercent ?? 100;
             const float toleranceMs = 0.001f;
             LogUtils.Info(() =>
                 $"{Mod.ModTag} Path speed report BEGIN bikePercent={bikePercent} " +
-                $"pedestrianPercent={pedestrianPercent} busy={IsApplying} " +
-                "expectedPathwayMs=vanillaPrefabKmh/3.6*categoryPercent/100; " +
+                $"busy={IsApplying} " +
+                "expectedPathwayMs=vanillaPrefabKmh/3.6*bikePercent/100; " +
                 "CarLane m/s, ASL labels use x1.8.");
 
             foreach ((RefRO<PathwayData> data, Entity entity) in
                 SystemAPI.Query<RefRO<PathwayData>>()
                     .WithAll<PrefabData>().WithNone<Deleted, Temp, Overridden>().WithEntityAccess())
             {
-                if (!TryGetBaseSpeed(entity, out float vanillaMs, out PathCategory category))
+                if (!TryGetBaseSpeed(entity, out float vanillaMs))
                 {
                     continue;
                 }
 
                 prefabs++;
-                if (category == PathCategory.Bike) bikePrefabs++;
-                else pedestrianPrefabs++;
-                float expectedMs = vanillaMs *
-                    (category == PathCategory.Bike ? bikePercent : pedestrianPercent) / 100f;
+                float expectedMs = vanillaMs * bikePercent / 100f;
                 float actualMs = data.ValueRO.m_SpeedLimit;
                 if (System.Math.Abs(actualMs - expectedMs) <= toleranceMs)
                 {
@@ -93,7 +84,7 @@ namespace RoadRailSpeeds.Systems
                     string prefabName = m_PrefabSystem.TryGetPrefab(entity, out PrefabBase pathPrefab)
                         ? pathPrefab.name : "Unknown";
                     LogUtils.Info(() =>
-                        $"{Mod.ModTag} Path prefab sample: category={category} name={prefabName} " +
+                        $"{Mod.ModTag} Path prefab sample: name={prefabName} " +
                         $"entity={entity.Index}:{entity.Version} " +
                         $"vanillaKmh={vanilla:0.##} expectedKmh={expected:0.##} actualKmh={current:0.##} " +
                         $"ratioPercent={actualMs / vanillaMs * 100f:0.#}.");
@@ -106,16 +97,13 @@ namespace RoadRailSpeeds.Systems
                     .WithAll<NetCompositionData>()
                     .WithNone<Deleted, Temp, Overridden>())
             {
-                if (!TryGetBaseSpeed(reference.ValueRO.m_Prefab, out float vanillaMs, out PathCategory category))
+                if (!TryGetBaseSpeed(reference.ValueRO.m_Prefab, out float vanillaMs))
                 {
                     continue;
                 }
 
                 compositions++;
-                if (category == PathCategory.Bike) bikeCompositions++;
-                else pedestrianCompositions++;
-                float expectedMs = vanillaMs *
-                    (category == PathCategory.Bike ? bikePercent : pedestrianPercent) / 100f;
+                float expectedMs = vanillaMs * bikePercent / 100f;
                 if (System.Math.Abs(composition.ValueRO.m_SpeedLimit - expectedMs) <= toleranceMs)
                 {
                     matchingCompositions++;
@@ -141,10 +129,10 @@ namespace RoadRailSpeeds.Systems
                     continue;
                 }
 
-                if (!TryGetBaseSpeed(reference.ValueRO.m_Prefab, out _, out PathCategory category))
+                if (!TryGetBaseSpeed(reference.ValueRO.m_Prefab, out _))
                 {
-                    // Exclude vehicle roads and unsupported geometry from both
-                    // global sliders, preserving their original lane speeds.
+                    // Exclude vehicle roads and unsupported geometry from the
+                    // bike slider, preserving their original lane speeds.
                     excludedPathEdges++;
                     bool containsCarLane = false;
                     for (int i = 0; i < lanes.Length; i++)
@@ -166,20 +154,18 @@ namespace RoadRailSpeeds.Systems
                     }
                     if (!containsCarLane)
                     {
-                        excludedUnknownEdges++;
+                        excludedEdgesWithoutCarLanes++;
                     }
                     continue;
                 }
 
-                if (category == PathCategory.Bike) bikePathEdges++;
-                else pedestrianPathEdges++;
+                bikePathEdges++;
                 bool custom = EntityManager.HasComponent<CustomSpeed>(edge);
                 if (custom) customEdges++;
                 for (int i = 0; i < lanes.Length; i++)
                 {
                     Entity laneEntity = lanes[i].m_SubLane;
-                    if (category == PathCategory.Bike &&
-                        carLanes.TryGetComponent(laneEntity, out Game.Net.CarLane lane))
+                    if (carLanes.TryGetComponent(laneEntity, out Game.Net.CarLane lane))
                     {
                         cars++;
                         float expectedSpeed = pathData[reference.ValueRO.m_Prefab].m_SpeedLimit;
@@ -263,13 +249,11 @@ namespace RoadRailSpeeds.Systems
 
             LogUtils.Info(() =>
                 $"{Mod.ModTag} Path speed report END prefabs={prefabs} " +
-                $"bikePrefabs={bikePrefabs} pedestrianPrefabs={pedestrianPrefabs} " +
                 $"prefabMatches={matchingPrefabs} prefabMismatches={mismatchedPrefabs} " +
-                $"compositions={compositions} bikeCompositions={bikeCompositions} " +
-                $"pedestrianCompositions={pedestrianCompositions} " +
+                $"compositions={compositions} " +
                 $"compositionMatches={matchingCompositions} compositionMismatches={mismatchedCompositions} " +
-                $"bikePathEdges={bikePathEdges} pedestrianPathEdges={pedestrianPathEdges} " +
-                $"excludedPathEdges={excludedPathEdges} excludedUnknownEdges={excludedUnknownEdges} " +
+                $"bikePathEdges={bikePathEdges} " +
+                $"excludedPathEdges={excludedPathEdges} excludedEdgesWithoutCarLanes={excludedEdgesWithoutCarLanes} " +
                 $"excludedVehicleLanesPreserved={excludedCarLanes} " +
                 $"customEdges={customEdges} bikeCapableLanes={cars} " +
                 $"nonCustomLaneMatches={matchingCarLanes} nonCustomLaneMismatches={mismatchedCarLanes} " +

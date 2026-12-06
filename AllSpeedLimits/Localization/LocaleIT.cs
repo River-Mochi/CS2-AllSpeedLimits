@@ -195,8 +195,8 @@ namespace RoadRailSpeeds
                     "<Intera città>\n" +
                     "▪ Scegli un gruppo stradale e applica la nuova velocità.\n" +
                     "▪ <Pulsanti rossi>: strade, binari, acqua, percorsi o Tutti cancellano i relativi limiti personalizzati.\n" +
-                    "▪ <Percorsi>: cursori bici e pedoni per tutta la città. 100% = valore del gioco; 200% raddoppia il limite.\n" +
-                    "▪ I <tratti ciclabili personalizzati> mantengono la velocità. I percorsi solo pedonali si regolano in tutta la città.\n" +
+                    "▪ <Percorsi>: Regola la velocità delle bici su piste ciclabili e percorsi condivisi in tutta la città. 100% = valore del gioco; 200% raddoppia il limite.\n" +
+                    "▪ I <tratti ciclabili personalizzati> mantengono la velocità.\n" +
                     "▪ <Salva la città> per mantenere le modifiche al caricamento."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

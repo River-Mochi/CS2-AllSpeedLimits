@@ -194,8 +194,8 @@ namespace RoadRailSpeeds
                     "<Toàn thành phố>\n" +
                     "▪ Chọn nhóm đường rồi áp dụng tốc độ mới.\n" +
                     "▪ <Nút đặt lại màu đỏ>: đường bộ, đường sắt, đường thủy, lối đi hoặc tất cả xóa tốc độ tùy chỉnh tương ứng.\n" +
-                    "▪ <Đường đi>: thanh trượt xe đạp và đi bộ áp dụng toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
-                    "▪ <Chỉnh riêng đường xe đạp> được ưu tiên. Đường chỉ dành cho người đi bộ chỉ chỉnh toàn thành phố.\n" +
+                    "▪ <Đường đi>: Đặt giới hạn tốc độ xe đạp trên đường xe đạp và đường dùng chung trong toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
+                    "▪ <Chỉnh riêng đường xe đạp> được ưu tiên.\n" +
                     "▪ <Lưu thành phố> để giữ thay đổi khi tải lại."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

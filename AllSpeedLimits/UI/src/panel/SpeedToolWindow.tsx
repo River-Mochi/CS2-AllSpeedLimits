@@ -72,12 +72,10 @@ import {
     SetStatsExpanded,
     SetToolActive,
     GLOBAL_PATH_PERCENT,
-    GLOBAL_PED_PATH_PERCENT,
     GLOBAL_PATH_BUSY,
     GLOBAL_PATH_PROCESSED,
     GLOBAL_PATH_TOTAL,
     ApplyGlobalPathPercent,
-    ApplyGlobalPedPathPercent,
     OPEN_ALL_PATHS,
     MAIN_PANEL_OPEN,
     OpenAllPaths,
@@ -112,19 +110,14 @@ export const SpeedToolWindow = () => {
     const allPathsOpen = useSafeBinding(OPEN_ALL_PATHS, false);
     const mainPanelOpen = useSafeBinding(MAIN_PANEL_OPEN, false);
     const savedPathPercent = useSafeBinding(GLOBAL_PATH_PERCENT, 100);
-    const savedPedPathPercent = useSafeBinding(GLOBAL_PED_PATH_PERCENT, 100);
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
     const globalPathTotal = useSafeBinding(GLOBAL_PATH_TOTAL, 0);
     const [activeView, setActiveView] = useState<"limits" | "paths">("limits");
     const [pendingPathPercent, setPendingPathPercent] = useState(100);
-    const [pendingPedPathPercent, setPendingPedPathPercent] = useState(100);
     useEffect(() => {
         setPendingPathPercent(savedPathPercent);
     }, [savedPathPercent]);
-    useEffect(() => {
-        setPendingPedPathPercent(savedPedPathPercent);
-    }, [savedPedPathPercent]);
 
     useEffect(() => {
         if (!toolActive) {
@@ -1175,14 +1168,11 @@ export const SpeedToolWindow = () => {
                             <AllPathsSection
                                 percent={pendingPathPercent}
                                 savedPercent={savedPathPercent}
-                                pedPercent={pendingPedPathPercent}
-                                pedSavedPercent={savedPedPathPercent}
                                 busy={globalPathBusy}
                                 processed={globalPathProcessed}
                                 total={globalPathTotal}
                                 focusKey={FOCUS_DISABLED}
                                 text={TEXT.panel.allPaths}
-                                pedText={TEXT.panel.pedPaths}
                                 wholeCityLabel={TEXT.panel.wholeCity}
                                 onShowTip={showPanelTooltip}
                                 onHideTip={hidePanelTooltip}
@@ -1192,14 +1182,6 @@ export const SpeedToolWindow = () => {
                                     setPendingPathPercent(100);
                                     if (savedPathPercent !== 100) {
                                         ApplyGlobalPathPercent(100);
-                                    }
-                                }}
-                                onPedChange={setPendingPedPathPercent}
-                                onPedApply={() => ApplyGlobalPedPathPercent(pendingPedPathPercent)}
-                                onPedReset={() => {
-                                    setPendingPedPathPercent(100);
-                                    if (savedPedPathPercent !== 100) {
-                                        ApplyGlobalPedPathPercent(100);
                                     }
                                 }}
                             />

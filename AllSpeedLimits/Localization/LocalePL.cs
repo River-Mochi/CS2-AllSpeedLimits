@@ -194,8 +194,8 @@ namespace RoadRailSpeeds
                     "<Całe miasto>\n" +
                     "▪ Wybierz grupę dróg i zastosuj nową prędkość.\n" +
                     "▪ <Czerwone przyciski resetu>: drogi, tory, woda, ścieżki lub Wszystko usuwają odpowiednie zmiany.\n" +
-                    "▪ <Ścieżki>: suwaki rowerowe i piesze dla całego miasta. 100% = ustawienie gry; 200% podwaja limit.\n" +
-                    "▪ <Indywidualne zmiany> rowerowe mają priorytet. Ścieżki piesze tylko globalnie.\n" +
+                    "▪ <Ścieżki>: Ustaw limity prędkości rowerów na drogach rowerowych i ciągach pieszo-rowerowych w całym mieście. 100% = ustawienie gry; 200% podwaja limit.\n" +
+                    "▪ <Indywidualne zmiany> rowerowe mają priorytet.\n" +
                     "▪ <Zapisz miasto>, aby zachować zmiany po wczytaniu."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },
