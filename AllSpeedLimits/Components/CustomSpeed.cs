@@ -9,11 +9,12 @@
 // File: Components/CustomSpeed.cs
 // Purpose: Stores a player-set speed on a network segment so it survives saves and appears on markers.
 
+using System;
+using Colossal.Serialization.Entities;
+using Unity.Entities;
+
 namespace RoadRailSpeeds.Components
 {
-    using System;
-    using Colossal.Serialization.Entities;
-    using Unity.Entities;
 
     public struct CustomSpeed : IComponentData, IQueryTypeParameter, IEquatable<CustomSpeed>, ISerializable
     {

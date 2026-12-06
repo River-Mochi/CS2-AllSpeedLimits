@@ -9,24 +9,25 @@
 // File: Systems/Rendering/SpeedLimitMarkerRenderSystem.Render.cs
 // Purpose: Render pass, marker placement, screen hit bounds, and hover state.
 
+using System;
+using System.Collections.Generic;
+using Colossal.Mathematics;
+using CS2Shared.RiverMochi;
+using Game.City;
+using Game.Input;
+using Game.Net;
+using Game.Rendering;
+using Game.UI;
+using RoadRailSpeeds.Components;
+using TMPro;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-    using System.Collections.Generic;
-    using Colossal.Mathematics;
-    using CS2Shared.RiverMochi;
-    using Game.City;
-    using Game.Input;
-    using Game.Net;
-    using Game.Rendering;
-    using Game.UI;
-    using RoadRailSpeeds.Components;
-    using TMPro;
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Mathematics;
-    using UnityEngine;
-    using UnityEngine.Rendering;
 
     public partial class SpeedLimitMarkerRenderSystem
     {
@@ -388,7 +389,6 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
-
         private float GetMarkerHeight(
             Entity edge,
             MarkerRenderIdentity identity,
@@ -420,7 +420,6 @@ namespace RoadRailSpeeds.Systems
                 s_SurfaceMarkerHeightFar,
                 normalizedZoom);
         }
-
 
         private static bool ShouldDrawProximityMarker(
             Camera camera,
@@ -558,7 +557,6 @@ namespace RoadRailSpeeds.Systems
         }
 #endif
 
-
         private static float ApplyReadableScreenScale(
             Camera camera,
             Vector3 markerPosition,
@@ -622,7 +620,6 @@ namespace RoadRailSpeeds.Systems
             float readableScale = targetPixelHeight / (localTextHeight * pixelsPerWorldUnit);
             return Mathf.Max(textScaleMultiplier, readableScale);
         }
-
 
         // Cap hidden-network labels in actual screen pixels; perspective can otherwise
         // make a nearby invisible-road number much larger than the road signs beside it.

@@ -9,11 +9,11 @@
 // File: Localization/LocaleZH_HANS.cs
 // Purpose: Simplified Chinese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
-
 
     public sealed class LocaleZH_HANS : IDictionarySource
     {

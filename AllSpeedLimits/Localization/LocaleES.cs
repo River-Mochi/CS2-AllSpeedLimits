@@ -9,10 +9,11 @@
 // File: Localization/LocaleES.cs
 // Purpose: Spanish locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleES : IDictionarySource
     {

@@ -6,10 +6,11 @@
 // This notice MUST be kept with copies or substantial portions of this code.
 // ================= </copyright> ======================
 
+using CS2Shared.RiverMochi;
+using Unity.Mathematics;
+
 namespace RoadRailSpeeds.Systems
 {
-    using CS2Shared.RiverMochi;
-    using Unity.Mathematics;
 
     public partial class SegmentSpeedToolUISystem
     {

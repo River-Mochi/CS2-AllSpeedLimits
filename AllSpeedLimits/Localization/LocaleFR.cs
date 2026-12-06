@@ -9,10 +9,11 @@
 // File: Localization/LocaleFR.cs
 // Purpose: French locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleFR : IDictionarySource
     {

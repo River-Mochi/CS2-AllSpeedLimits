@@ -9,10 +9,11 @@
 // File: Localization/LocaleTH.cs
 // Purpose: Thai locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleTH : IDictionarySource
     {

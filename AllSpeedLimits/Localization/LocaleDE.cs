@@ -9,10 +9,11 @@
 // File: Localization/LocaleDE.cs
 // Purpose: German locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleDE : IDictionarySource
     {

@@ -9,10 +9,11 @@
 // File: Localization/LocaleKO.cs
 // Purpose: Korean locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleKO : IDictionarySource
     {

@@ -9,18 +9,19 @@
 // File: Systems/Tool/SegmentSpeedToolSystem.Select.cs
 // Purpose: Segment raycast, drag selection, path-fill, and highlights.
 
+using System.Collections.Generic;
+using Colossal.Collections;
+using Game.Common;
+using Game.Net;
+using Game.Prefabs;
+using Game.Tools;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Jobs;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;
-    using Colossal.Collections;
-    using Game.Common;
-    using Game.Net;
-    using Game.Prefabs;
-    using Game.Tools;
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Jobs;
-    using UnityEngine.Scripting;
 
     public partial class SegmentSpeedToolSystem
     {

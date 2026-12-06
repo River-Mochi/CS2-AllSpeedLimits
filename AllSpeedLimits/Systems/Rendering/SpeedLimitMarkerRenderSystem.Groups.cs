@@ -9,25 +9,26 @@
 // File: Systems/Rendering/SpeedLimitMarkerRenderSystem.Groups.cs
 // Purpose: Marker grouping, connected-segment representative selection, and duplicate suppression.
 
+using System;
+using System.Collections.Generic;
+using Colossal.Mathematics;
+using CS2Shared.RiverMochi;
+using Game;
+using Game.City;
+using Game.Input;
+using Game.Net;
+using Game.UI;
+using RoadRailSpeeds.Components;
+using TMPro;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-    using System.Collections.Generic;
-    using Colossal.Mathematics;
-    using CS2Shared.RiverMochi;
-    using Game;
-    using Game.City;
-    using Game.Input;
-    using Game.Net;
-    using Game.UI;
-    using RoadRailSpeeds.Components;
-    using TMPro;
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Mathematics;
-    using UnityEngine;
-    using UnityEngine.Rendering;
-    using UnityEngine.Scripting;
 
     public partial class SpeedLimitMarkerRenderSystem
     {
@@ -261,7 +262,6 @@ namespace RoadRailSpeeds.Systems
 
             return bestEdge;
         }
-
 
         private bool ShouldSkipNearbyDuplicateMarker(
             MarkerGroupKey groupKey,

@@ -9,10 +9,11 @@
 // File: Localization/LocaleZH_HANT.cs
 // Purpose: Traditional Chinese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleZH_HANT : IDictionarySource
     {

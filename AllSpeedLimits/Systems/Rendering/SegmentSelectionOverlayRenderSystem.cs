@@ -9,18 +9,19 @@
 // File: Systems/Rendering/SegmentSelectionOverlayRenderSystem.cs
 // Purpose: Draws waterway-only selection overlays; road/rail use the game's Highlighted outline.
 
+using System.Collections.Generic;       // IReadOnlyCollection, IReadOnlyList
+using Colossal.Mathematics;             // Bezier4x3
+using Game;                             // GameSystemBase
+using Game.Net;                         // Curve, Edge, Waterway
+using Game.Rendering;                   // OverlayRenderSystem, RenderingSystem
+using Unity.Collections;                // Allocator, NativeArray, NativeList
+using Unity.Entities;                   // Entity
+using Unity.Jobs;                       // IJob, JobHandle
+using UnityEngine;                      // Color
+using UnityEngine.Scripting;            // Preserve
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;       // IReadOnlyCollection, IReadOnlyList
-    using Colossal.Mathematics;             // Bezier4x3
-    using Game;                             // GameSystemBase
-    using Game.Net;                         // Curve, Edge, Waterway
-    using Game.Rendering;                   // OverlayRenderSystem, RenderingSystem
-    using Unity.Collections;                // Allocator, NativeArray, NativeList
-    using Unity.Entities;                   // Entity
-    using Unity.Jobs;                       // IJob, JobHandle
-    using UnityEngine;                      // Color
-    using UnityEngine.Scripting;            // Preserve
 
     /// <summary>
     /// Adds visible RRS-owned overlays for waterways.

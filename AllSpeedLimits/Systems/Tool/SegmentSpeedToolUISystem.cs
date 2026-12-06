@@ -9,19 +9,20 @@
 // File: Systems/Tool/SegmentSpeedToolUISystem.cs
 // Purpose: C# bridge between React bindings and the segment speed tool panel.
 
+using System.Collections.Generic;      // List
+using Colossal.UI.Binding;            // IJsonWriter
+using Game.Common;                     // Deleted, Destroyed
+using Game.Input;                      // InputManager
+using Game.Net;                        // Edge, Curve, Road, tracks
+using Game.Prefabs;                    // PrefabRef
+using RoadRailSpeeds.Extensions;       // ExtendedInfoSectionBase, ValueBindingHelper
+using Unity.Entities;                  // Entity, EntityQuery
+using UnityEngine;                     // Screen, Vector3
+using Temp = Game.Tools.Temp;          // Temp alias
+using SubLane = Game.Net.SubLane;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;      // List
-    using Colossal.UI.Binding;            // IJsonWriter
-    using Game.Common;                     // Deleted, Destroyed
-    using Game.Input;                      // InputManager
-    using Game.Net;                        // Edge, Curve, Road, tracks
-    using Game.Prefabs;                    // PrefabRef
-    using RoadRailSpeeds.Extensions;       // ExtendedInfoSectionBase, ValueBindingHelper
-    using Unity.Entities;                  // Entity, EntityQuery
-    using UnityEngine;                     // Screen, Vector3
-    using Temp = Game.Tools.Temp;          // Temp alias
-    using SubLane = Game.Net.SubLane;
 
     public partial class SegmentSpeedToolUISystem : ExtendedInfoSectionBase
     {

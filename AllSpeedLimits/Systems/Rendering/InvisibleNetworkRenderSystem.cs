@@ -8,19 +8,21 @@
 
 // Native rendering draws the dashed blue/green markers. Only selected and hovered
 // speed-editable invisible edges need an ASL overlay: never scan the entire city.
+
+using System.Collections.Generic;
+using Colossal.Mathematics;
+using Game;
+using Game.Net;
+using Game.Rendering;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;
-    using Colossal.Mathematics;
-    using Game;
-    using Game.Net;
-    using Game.Rendering;
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Jobs;
-    using Unity.Mathematics;
-    using UnityEngine;
-    using UnityEngine.Scripting;
 
     [Preserve]
     public partial class InvisibleNetworkRenderSystem : GameSystemBase

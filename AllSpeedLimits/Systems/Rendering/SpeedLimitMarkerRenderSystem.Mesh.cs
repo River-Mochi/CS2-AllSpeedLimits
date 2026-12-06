@@ -9,18 +9,18 @@
 // File: Systems/Rendering/SpeedLimitMarkerRenderSystem.Mesh.cs
 // Purpose: TextMeshPro marker mesh creation, cache keys, map theme, and cache cleanup.
 
+using System;
+using CS2Shared.RiverMochi;
+using Game.Net;
+using Game.Prefabs;
+using RoadRailSpeeds.Components;
+using TMPro;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.Rendering;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-
-    using CS2Shared.RiverMochi;
-    using Game.Net;
-    using Game.Prefabs;
-    using RoadRailSpeeds.Components;
-    using TMPro;
-    using Unity.Entities;
-    using UnityEngine;
-    using UnityEngine.Rendering;
 
     public partial class SpeedLimitMarkerRenderSystem
     {
@@ -186,7 +186,6 @@ namespace RoadRailSpeeds.Systems
                 textMesh.SetText(prevText);
             }
         }
-
 
         private static Color GetMarkerTextColor(MarkerVisualKind visualKind)
         {

@@ -9,18 +9,19 @@
 // File: Systems/Citywide/ClearCustomSpeedsSystem.cs
 // Purpose: Restores selected network types to their original speeds without freezing large cities.
 
+using System.Collections.Generic;
+using CS2Shared.RiverMochi;
+using Game;
+using Game.Net;
+using RoadRailSpeeds.Components;
+using RoadRailSpeeds.Data;
+using Unity.Collections;
+using Unity.Entities;
+using UnityEngine.Scripting;
+using Temp = Game.Tools.Temp;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;
-    using CS2Shared.RiverMochi;
-    using Game;
-    using Game.Net;
-    using RoadRailSpeeds.Components;
-    using RoadRailSpeeds.Data;
-    using Unity.Collections;
-    using Unity.Entities;
-    using UnityEngine.Scripting;
-    using Temp = Game.Tools.Temp;
 
     public partial class ClearCustomSpeedsSystem : GameSystemBase
     {

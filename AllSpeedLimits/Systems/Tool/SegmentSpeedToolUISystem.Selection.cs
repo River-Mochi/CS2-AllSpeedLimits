@@ -9,28 +9,29 @@
 // File: Systems/Tool/SegmentSpeedToolUISystem.Selection.cs
 // Purpose: Selection speed reads, apply/reset logic, and lane-speed writes for the tool panel.
 
+using System.Collections.Generic;      // IReadOnlyList
+using System.Linq;                    // Average
+using Game.Net;                      // Edge, Lane data
+using RoadRailSpeeds.Components;      // CustomSpeed
+using RoadRailSpeeds.Data;            // SpeedLimitDataManager
+using Unity.Collections;              // NativeList, Allocator
+using Unity.Entities;                 // Entity
+using Unity.Mathematics;              // math
+using CarLane = Game.Net.CarLane;     // car lane speed
+using CarLaneFlags = Game.Net.CarLaneFlags; // lane flags
+using PrefabBase = Game.Prefabs.PrefabBase; // prefab base
+using PrefabRef = Game.Prefabs.PrefabRef; // edge prefab ref
+using PrefabSystem = Game.Prefabs.PrefabSystem; // prefab lookup
+using RoadPrefab = Game.Prefabs.RoadPrefab; // road speed prefab
+using SubLane = Game.Net.SubLane;     // edge sublanes
+using Temp = Game.Tools.Temp;         // temp selection
+using TrackLane = Game.Net.TrackLane; // track lane speed
+using TrackPrefab = Game.Prefabs.TrackPrefab; // rail speed prefab
+using Waterway = Game.Net.Waterway;   // waterway type checks
+using WaterwayPrefab = Game.Prefabs.WaterwayPrefab; // waterway speed prefab
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;      // IReadOnlyList
-    using System.Linq;                    // Average
-    using Game.Net;                      // Edge, Lane data
-    using RoadRailSpeeds.Components;      // CustomSpeed
-    using RoadRailSpeeds.Data;            // SpeedLimitDataManager
-    using Unity.Collections;              // NativeList, Allocator
-    using Unity.Entities;                 // Entity
-    using Unity.Mathematics;              // math
-    using CarLane = Game.Net.CarLane;     // car lane speed
-    using CarLaneFlags = Game.Net.CarLaneFlags; // lane flags
-    using PrefabBase = Game.Prefabs.PrefabBase; // prefab base
-    using PrefabRef = Game.Prefabs.PrefabRef; // edge prefab ref
-    using PrefabSystem = Game.Prefabs.PrefabSystem; // prefab lookup
-    using RoadPrefab = Game.Prefabs.RoadPrefab; // road speed prefab
-    using SubLane = Game.Net.SubLane;     // edge sublanes
-    using Temp = Game.Tools.Temp;         // temp selection
-    using TrackLane = Game.Net.TrackLane; // track lane speed
-    using TrackPrefab = Game.Prefabs.TrackPrefab; // rail speed prefab
-    using Waterway = Game.Net.Waterway;   // waterway type checks
-    using WaterwayPrefab = Game.Prefabs.WaterwayPrefab; // waterway speed prefab
 
     public partial class SegmentSpeedToolUISystem
     {

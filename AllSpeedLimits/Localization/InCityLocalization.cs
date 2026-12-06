@@ -9,18 +9,19 @@
 // File: Localization/InCityLocalization.cs
 // Purpose: Loads embedded in-city UI JSON translations into the game localization manager.
 
+using System;                    // Exception, StringComparison
+using System.Collections.Generic; // Dictionary, KeyValuePair
+using System.IO;                 // Stream, StreamReader
+using System.Linq;               // OrderBy
+using System.Reflection;         // Assembly
+using Colossal.Json;             // JSON, Variant
+using Colossal.Localization;     // LocalizationManager, MemorySource
+using Colossal.Logging;          // ILog
+using CS2Shared.RiverMochi;      // LogUtils
+using Game.SceneFlow;            // GameManager
+
 namespace RoadRailSpeeds
 {
-    using System;                    // Exception, StringComparison
-    using System.Collections.Generic; // Dictionary, KeyValuePair
-    using System.IO;                 // Stream, StreamReader
-    using System.Linq;               // OrderBy
-    using System.Reflection;         // Assembly
-    using Colossal.Json;             // JSON, Variant
-    using Colossal.Localization;     // LocalizationManager, MemorySource
-    using Colossal.Logging;          // ILog
-    using CS2Shared.RiverMochi;      // LogUtils
-    using Game.SceneFlow;            // GameManager
 
     internal static class InCityLocalization
     {

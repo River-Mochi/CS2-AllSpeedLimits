@@ -9,10 +9,11 @@
 // File: Localization/LocalePT_PT.cs
 // Purpose: European Portuguese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocalePT_PT : IDictionarySource
     {

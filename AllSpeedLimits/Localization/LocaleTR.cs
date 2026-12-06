@@ -9,10 +9,11 @@
 // File: Localization/LocaleTR.cs
 // Purpose: Turkish locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleTR : IDictionarySource
     {

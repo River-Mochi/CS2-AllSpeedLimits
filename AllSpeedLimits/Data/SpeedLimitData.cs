@@ -9,10 +9,11 @@
 // File: Data/SpeedLimitData.cs
 // Purpose: Serializable JSON data models for persistent speed-limit backup storage.
 
+using System;
+using System.Collections.Generic;
+
 namespace RoadRailSpeeds.Data
 {
-    using System;
-    using System.Collections.Generic;
 
     [Serializable]
     public sealed class SpeedLimitEntry
