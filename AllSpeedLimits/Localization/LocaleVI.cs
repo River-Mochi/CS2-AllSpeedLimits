@@ -9,10 +9,11 @@
 // File: Localization/LocaleVI.cs
 // Purpose: Vietnamese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleVI : IDictionarySource
     {
@@ -41,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Tùy chọn hiển thị" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Phím tắt" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Xe đạp và xe scooter điện" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Trạng thái xe cá nhân" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Khôi phục mặc định game" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Cách dùng" },
@@ -101,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Chỉnh tốc độ xe đạp và xe điện" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**TẮT** = ASL không chỉnh tốc độ các xe này.\n" +
-                    "**BẬT** = Chỉnh tốc độ tối đa, tăng tốc và phanh.\n" +
-                    "Để tắt nếu mod khác chỉnh tốc độ xe đạp." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Tốc độ tối đa của xe" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = mặc định của game.**\n" +
-                    "Đổi tốc độ tối đa của xe đạp và xe scooter điện. Tăng tốc và phanh tự điều chỉnh.\n" +
-                    "Giới hạn tốc độ đường đi vẫn có hiệu lực.\n" +
-                    "Hãy gỡ Bikes + Paths khi dùng ASL. ASL có đầy đủ tính năng của mod này. Bản cũ có thể gây xung đột." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Khôi phục mặc định của game" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Khôi phục tốc độ, tăng tốc và phanh của xe đạp và scooter về **100% mặc định của game**." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Nhóm xe đạp" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Xe đạp và scooter điện.\n" +
@@ -194,8 +180,8 @@ namespace RoadRailSpeeds
                     "<Toàn thành phố>\n" +
                     "▪ Chọn nhóm đường rồi áp dụng tốc độ mới.\n" +
                     "▪ <Nút đặt lại màu đỏ>: đường bộ, đường sắt, đường thủy, lối đi hoặc tất cả xóa tốc độ tùy chỉnh tương ứng.\n" +
-                    "▪ <Đường đi>: thanh trượt xe đạp và đi bộ áp dụng toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
-                    "▪ <Chỉnh riêng đường xe đạp> được ưu tiên. Đường chỉ dành cho người đi bộ chỉ chỉnh toàn thành phố.\n" +
+                    "▪ <Đường đi>: Đặt giới hạn tốc độ xe đạp trên đường xe đạp và đường dùng chung trong toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
+                    "▪ <Chỉnh riêng đường xe đạp> được ưu tiên.\n" +
                     "▪ <Lưu thành phố> để giữ thay đổi khi tải lại."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

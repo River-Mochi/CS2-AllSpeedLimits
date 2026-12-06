@@ -9,10 +9,11 @@
 // File: Localization/LocaleEN.cs
 // Purpose: English locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleEN : IDictionarySource
     {
@@ -42,7 +43,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Display Options" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Keybinds" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Bicycles + electric scooters" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Status personal vehicles" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Reset Game Defaults" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Usage" },
@@ -101,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Adjust bicycle and scooter speeds" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**OFF** = ASL leaves bicycle and scooter speeds alone.\n" +
-                    "**ON** = Adjust maximum speed, acceleration and braking.\n" +
-                    "Keep OFF if another mod controls bicycle speeds." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Maximum vehicle speed" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = Game defaults.**\n" +
-                    "Changes the maximum speed of bicycles and electric scooters. Acceleration and braking adjust automatically.\n" +
-                    "Path speed limits still apply; this does not change path limits.\n" +
-                    "Remove Bikes + Paths when using ASL. ASL replaces all its features. Older versions can conflict with ASL." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Reset to game defaults" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Restore bicycle and electric scooter speed, acceleration and braking to **100% game defaults**." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Bike group" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Bikes and electric scooters.\n" +
@@ -193,8 +179,8 @@ namespace RoadRailSpeeds
                     "<Whole City>\n" +
                     "▪ Choose a road group, then apply New speed to that group.\n" +
                     "▪ <Red reset buttons>: Roads, Rails, Water, Paths or All clear related custom speeds.\n" +
-                    "▪ <Paths Tab>: Bike and Pedestrian sliders apply citywide. 100% = game default; 200% doubles the limit.\n" +
-                    "▪ <Custom Bike edits>: individual bike segments keep their own speed, overriding the global slider. Pedestrian-only paths are citywide only.\n" +
+                    "▪ <Paths Tab>: Set bike speed limits citywide on bike and mixed paths. 100% = game default; 200% doubles the limit.\n" +
+                    "▪ <Custom Bike edits>: individual bike segments keep their own speed, overriding the global slider.\n" +
                     "▪ <Save city> after changes to keep them when reloading."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

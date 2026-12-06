@@ -31,8 +31,8 @@ Open ASL, then click a road or any network to open the full panel.
 
 ### Bonus Features
 
-- **Paths tab:** Adjust bicycle and pedestrian path limits citywide. Individual bike path edits override the citywide slider. Due to the game's lane structure, pedestrian-only paths can only be adjusted citywide.
-- **Options menu:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
+- **Bikes tab (bicycle icon):** Adjust bicycle speed limits citywide on bike-only and mixed paths. Individual bike path edits override the citywide slider.
+- **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
 ## Important
@@ -41,7 +41,7 @@ Open ASL, then click a road or any network to open the full panel.
 * Existing custom speeds should remain and can be edited/reset per segment in new mod.
 * Path limits do not change citizen walking speed.
 * Remove Bikes + Paths mod (retired) when using ASL; no reset is required.
-* Vehicles are limited by their model type max speeds as well. This mod is for the Networks themselves, but in Options you can adjust Bicycle vehicles.
+* Vehicles are limited by their model type max speeds as well. This mod is for the Networks themselves, but the Bikes tab also lets you adjust bicycle and scooter vehicles.
 * **Safe to uninstall:** Customized network speed limits remain. To restore game defaults, use the Reset buttons and save your city before uninstalling.
 * Lightweight: stats only run while ASL is open. Citywide path changes apply on request or city load, then go idle.
 * ICE-3 trains have a real top speed of 320km/h, so the rail slider allows up to 400km/h (800km/h with doubled display).
@@ -84,14 +84,14 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 
 ### 附加功能
 
-- **路径标签页：** 全城调整自行车道和人行道限速。自行车道单独设置的限速优先于全城滑块。受游戏路网机制限制，纯人行道仅支持全城调整。
-- **游戏选项菜单（ESC）：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
+- **自行车标签页（自行车图标）：** 调整全城自行车道和人行与自行车共用道上的自行车限速。单独设置的路段限速优先。
+- **自行车标签页：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
 - **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
 
 ### 使用须知
 
 - 如已安装旧模组 Road Speed Adjuster（RSA），请先卸载（去年已停止维护）。
-- 如已安装 Bikes + Paths 模组，请卸载，所有功能已整合至 ASL。
+- 如已安装旧版 Bikes + Paths 模组，请先卸载，无需重置。
 - 车辆实际速度仍受车型最高速度限制。
 - **可安全卸载。** 已修改的路段限速会保留。如需恢复原版限速，请使用重置按钮并保存城市。
 - **轻量高效：** 统计仅在面板打开时运行，路径限速调整完成后即休眠。
@@ -130,6 +130,9 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - Updated for game version 1.7.0
+- Minor internal refactor.
+- Improved UI and removed pedestrian path slider, vanilla route overrides it.
+- Moved bicycle/scooter speed slider into the in-city panel, see the new Bikes tab (bicycle icon).
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

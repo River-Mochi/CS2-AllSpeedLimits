@@ -9,10 +9,11 @@
 // File: Localization/LocalePT_BR.cs
 // Purpose: Brazilian Portuguese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocalePT_BR : IDictionarySource
     {
@@ -41,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Opções de exibição" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Teclas de atalho" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Bicicletas e patinetes elétricos" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Status dos veículos pessoais" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Restaurar padrões do jogo" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Uso" },
@@ -101,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Ajustar velocidade de bikes e patinetes" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**OFF** = ASL não altera essas velocidades.\n" +
-                    "**ON** = Ajusta velocidade máxima, aceleração e frenagem.\n" +
-                    "Deixe desligado se outro mod controlar essas velocidades." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Velocidade máxima dos veículos" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = padrão do jogo.**\n" +
-                    "Altera a velocidade máxima de bicicletas e patinetes elétricos. Aceleração e frenagem são ajustadas automaticamente.\n" +
-                    "Os limites dos caminhos continuam valendo.\n" +
-                    "Remova Bikes + Paths ao usar ASL. O ASL substitui todos os seus recursos. Versões antigas podem causar conflitos." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Restaurar padrão do jogo" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Restaura velocidade, aceleração e frenagem de bicicletas e patinetes ao **100% padrão do jogo**." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Grupo das bikes" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Bicicletas e scooters elétricos.\n" +
@@ -194,8 +180,8 @@ namespace RoadRailSpeeds
                     "<Cidade inteira>\n" +
                     "▪ Escolha um grupo de vias e aplique a nova velocidade.\n" +
                     "▪ <Botões vermelhos>: vias, trilhos, água, caminhos ou Todos limpam os ajustes correspondentes.\n" +
-                    "▪ <Caminhos>: controles de bicicleta e pedestres para toda a cidade. 100% = padrão do jogo; 200% dobra o limite.\n" +
-                    "▪ <Ajustes individuais> nas ciclovias têm prioridade. Caminhos só de pedestres são globais.\n" +
+                    "▪ <Caminhos>: Ajuste a velocidade das bicicletas nas ciclovias e vias compartilhadas de toda a cidade. 100% = padrão do jogo; 200% dobra o limite.\n" +
+                    "▪ <Ajustes individuais> nas ciclovias têm prioridade.\n" +
                     "▪ <Salve a cidade> para manter as alterações ao carregar."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

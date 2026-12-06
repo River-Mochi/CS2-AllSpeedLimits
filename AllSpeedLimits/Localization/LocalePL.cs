@@ -9,10 +9,11 @@
 // File: Localization/LocalePL.cs
 // Purpose: Polish locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocalePL : IDictionarySource
     {
@@ -41,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Opcje wyświetlania" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Skróty klawiszowe" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Rowery i hulajnogi elektryczne" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Status pojazdów osobistych" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Przywróć wartości domyślne gry" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Użycie" },
@@ -101,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Zmień prędkość rowerów i hulajnóg" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**WYŁ.** = ASL nie zmienia tych prędkości.\n" +
-                    "**WŁ.** = Zmienia prędkość maks., przyspieszenie i hamowanie.\n" +
-                    "Wyłącz, jeśli inny mod steruje tymi prędkościami." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Maksymalna prędkość pojazdów" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = ustawienia gry.**\n" +
-                    "Zmienia maksymalną prędkość rowerów i hulajnóg elektrycznych. Przyspieszenie i hamowanie są dostosowane automatycznie.\n" +
-                    "Limity ścieżek nadal obowiązują.\n" +
-                    "Usuń Bikes + Paths, jeśli używasz ASL. ASL zastępuje wszystkie jego funkcje. Starsze wersje mogą powodować konflikty." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Przywróć ustawienia gry" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Przywraca prędkość, przyspieszenie i hamowanie rowerów oraz hulajnóg do **100% ustawień gry**." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Grupa rowerów" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Rowery i hulajnogi elektryczne.\n" +
@@ -194,8 +180,8 @@ namespace RoadRailSpeeds
                     "<Całe miasto>\n" +
                     "▪ Wybierz grupę dróg i zastosuj nową prędkość.\n" +
                     "▪ <Czerwone przyciski resetu>: drogi, tory, woda, ścieżki lub Wszystko usuwają odpowiednie zmiany.\n" +
-                    "▪ <Ścieżki>: suwaki rowerowe i piesze dla całego miasta. 100% = ustawienie gry; 200% podwaja limit.\n" +
-                    "▪ <Indywidualne zmiany> rowerowe mają priorytet. Ścieżki piesze tylko globalnie.\n" +
+                    "▪ <Ścieżki>: Ustaw limity prędkości rowerów na drogach rowerowych i ciągach pieszo-rowerowych w całym mieście. 100% = ustawienie gry; 200% podwaja limit.\n" +
+                    "▪ <Indywidualne zmiany> rowerowe mają priorytet.\n" +
                     "▪ <Zapisz miasto>, aby zachować zmiany po wczytaniu."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

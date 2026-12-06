@@ -9,21 +9,22 @@
 // File: Systems/Rendering/SpeedLimitMarkerRenderSystem.cs
 // Purpose: Renders floating speed numbers above changed segments while the tool is active.
 
+using System;
+using System.Collections.Generic;
+using CS2Shared.RiverMochi;
+using Game;
+using Game.City;
+using Game.Net;
+using Game.Prefabs;
+using Game.Rendering;
+using RoadRailSpeeds.Components;
+using Unity.Collections;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-    using System.Collections.Generic;
-    using CS2Shared.RiverMochi;
-    using Game;
-    using Game.City;
-    using Game.Net;
-    using Game.Prefabs;
-    using Game.Rendering;
-    using RoadRailSpeeds.Components;
-    using Unity.Collections;
-    using Unity.Entities;
-    using UnityEngine;
-    using UnityEngine.Scripting;
 
     [Preserve]
     public partial class SpeedLimitMarkerRenderSystem : GameSystemBase
@@ -299,7 +300,6 @@ namespace RoadRailSpeeds.Systems
                 m_LastDoubleSpeedDisplay = currentDoubleDisplay;
             }
         }
-
 
         public bool TryGetMarkerTooltip(out string text, out float x, out float y)
         {

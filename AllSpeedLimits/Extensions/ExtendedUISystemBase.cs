@@ -10,11 +10,12 @@
 // Purpose: Keeps panel reads, button clicks, and setting changes connected to C# in one consistent way.
 // Derived from MIT-licensed CS2 helper code; see THIRD_PARTY_NOTICES.md.
 
+using System;
+using Colossal.UI.Binding;
+using Game.UI;
+
 namespace RoadRailSpeeds.Extensions
 {
-    using System;
-    using Colossal.UI.Binding;
-    using Game.UI;
 
     public abstract partial class ExtendedUISystemBase : UISystemBase
     {

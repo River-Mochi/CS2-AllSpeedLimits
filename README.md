@@ -14,8 +14,8 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 
 ## Bonus features
 
-- **Paths tab:** separate citywide speed limits for bicycle/mixed paths and pedestrian-only paths. Individual bike-path edits take priority.
-- **Options → Bicycles:** optional bicycle and electric scooter maximum speed, acceleration and braking. OFF by default to avoid conflicts with other vehicle-speed mods.
+- **Bikes tab (bicycle icon):** adjust bicycle speeds citywide on bike-only and mixed paths. Individual bike-path edits take priority.
+- **Bikes tab:** optional bicycle and electric scooter maximum speed, acceleration and braking. OFF by default. Leave OFF if another mod adjusts bicycle or scooter vehicle speeds; ASL does not continuously enforce its vehicle values.
 - Personal vehicle statistics, parked counts and a hidden-car diagnostic report in Options.
 
 ## Compatibility and saves
@@ -28,9 +28,9 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 
 ## Technical notes
 
-- Bike and pedestrian citywide scales: 30–300%. Bicycle/scooter vehicle scale: 30–1000% (100% = game default). Saved vehicle percentages are retained when tuning is disabled.
-- Mixed paths follow the Bike scale; pedestrian-only paths are not individually editable. Resetting an individual bike path returns it to the active Bike scale. The Paths tab resets each scale to 100%.
-- The citywide Paths sliders exclude hidden vehicle-only roads; edit supported ones individually. Legacy B+P changes to these roads may remain. If you prefer to restore all B+P values first, use Reset to Game Defaults with B+P alone and save before switching.
+- Citywide bike path scale: 30–300%. Bicycle/scooter vehicle scale: 30–1000% (100% = game default). Saved vehicle percentages are retained when tuning is disabled.
+- Resetting an individual bike path returns it to the active Bike scale. The Bikes tab resets the bike path scale to 100%.
+- The citywide Paths slider excludes hidden vehicle-only roads; edit supported ones individually. Legacy B+P changes to these roads may remain. If you prefer to restore all B+P values first, use Reset to Game Defaults with B+P alone and save before switching.
 - Speed changes are saved with the city. Backups in `ModsData/AllSpeedLimits`; old `ModsData/SpeedLimits` backups are migrated.
 - Whole-city actions are batched; path changes run on request or city load, even while paused, then go idle. In-city stats and speed overlays run only while the tool is open.
 

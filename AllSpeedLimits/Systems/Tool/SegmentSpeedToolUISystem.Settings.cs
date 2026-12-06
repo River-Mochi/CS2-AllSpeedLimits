@@ -9,11 +9,12 @@
 // File: Systems/Tool/SegmentSpeedToolUISystem.Settings.cs
 // Purpose: Settings, unit preference, panel layout, selection-filter, and activation handlers.
 
+using CS2Shared.RiverMochi;            // LogUtils
+using Game.Prefabs;                    // PrefabSystem, ThemePrefab
+using Unity.Entities;                  // Entity
+
 namespace RoadRailSpeeds.Systems
 {
-    using CS2Shared.RiverMochi;            // LogUtils
-    using Game.Prefabs;                    // PrefabSystem, ThemePrefab
-    using Unity.Entities;                  // Entity
 
     public partial class SegmentSpeedToolUISystem
     {
@@ -180,7 +181,6 @@ namespace RoadRailSpeeds.Systems
 
             return value > limit ? limit : value;
         }
-
 
         private bool ShouldShowMetric()
         {

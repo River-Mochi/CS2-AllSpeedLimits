@@ -9,25 +9,25 @@
 // File: Settings/SpeedLimitsSetting.cs
 // Purpose: Mod settings model and settings UI actions.
 
+using System;                    // Exception
+using Colossal.IO.AssetDatabase; // FileLocation
+using Colossal.Json;             // Exclude
+using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
+using Game;                      // GameMode
+using Game.Input;                // ActionType, BindingKeyboard, ProxyBinding
+using Game.Modding;              // IMod
+using Game.SceneFlow;            // GameManager
+using Game.Settings;             // ModSetting, settings attributes
+using Game.UI;                   // Unit
+using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
+using Unity.Entities;            // World
+
 namespace RoadRailSpeeds
 {
-    using System;                    // Exception
-    using Colossal.IO.AssetDatabase; // FileLocation
-    using Colossal.Json;             // Exclude
-    using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
-    using Game;                      // GameMode
-    using Game.SceneFlow;            // GameManager
-    using Game.Input;                // ActionType, BindingKeyboard, ProxyBinding
-    using Game.Modding;              // IMod
-    using Game.Settings;             // ModSetting, settings attributes
-    using Game.UI;                   // Unit
-    using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
-    using Unity.Entities;            // World
-
     [FileLocation("ModsSettings/AllSpeedLimits/AllSpeedLimits")]
     [SettingsUITabOrder(kMainTab, kBicycleTab, kAboutTab)]
-    [SettingsUIGroupOrder(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kBicycleGroup, kPersonalStatusGroup, kAboutInfoGroup, kAboutLinksGroup, kAboutDebugGroup)]
-    [SettingsUIShowGroupName(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kBicycleGroup, kPersonalStatusGroup, kAboutDebugGroup)]
+    [SettingsUIGroupOrder(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kPersonalStatusGroup, kAboutInfoGroup, kAboutLinksGroup, kAboutDebugGroup)]
+    [SettingsUIShowGroupName(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kPersonalStatusGroup, kAboutDebugGroup)]
     [SettingsUIKeyboardAction(Mod.kToggleInvisibleActionName, ActionType.Button, usages: new[] { "Game" })]
     public class SpeedLimitsSetting : ModSetting
     {
@@ -37,7 +37,6 @@ namespace RoadRailSpeeds
 
         public const string kDisplayGroup = "Display";
         public const string kKeybindsGroup = "Keybinds";
-        public const string kBicycleGroup = "BicycleSpeed";
         public const string kPersonalStatusGroup = "PersonalVehicleStatus";
         public const string kResetGroup = "ResetGameDefaults";
         public const string kUsageGroup = "Usage";
@@ -103,12 +102,10 @@ namespace RoadRailSpeeds
         [SettingsUIHidden]
         public bool StatsExpanded { get; set; } = true;
 
-        // Stored in Options for persistence. GlobalPathSpeedPercent keeps existing
-        // bike/mixed values from older versions; pedestrian-only is independent.
+        // Keep the saved bike/mixed path scale across upgrades.
         internal const int kMinPathSpeedPercent = 30;
         internal const int kMaxPathSpeedPercent = 300;
         private int m_GlobalPathSpeedPercent = 100;
-        private int m_GlobalPedPathSpeedPercent = 100;
 
         [SettingsUIHidden]
         public int GlobalPathSpeedPercent
@@ -117,17 +114,11 @@ namespace RoadRailSpeeds
             set => m_GlobalPathSpeedPercent = Math.Max(kMinPathSpeedPercent, Math.Min(kMaxPathSpeedPercent, value));
         }
 
-        [SettingsUIHidden]
-        public int GlobalPedPathSpeedPercent
-        {
-            get => m_GlobalPedPathSpeedPercent;
-            set => m_GlobalPedPathSpeedPercent = Math.Max(kMinPathSpeedPercent, Math.Min(kMaxPathSpeedPercent, value));
-        }
-
         private bool m_EnableBicycleSpeedTuning;
         private int m_BicycleSpeedPercent = 100;
 
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
+        // Preserve the original serialized keys; the controls now live in the city panel.
+        [SettingsUIHidden]
         public bool EnableBicycleSpeedTuning
         {
             get => m_EnableBicycleSpeedTuning;
@@ -141,9 +132,7 @@ namespace RoadRailSpeeds
             }
         }
 
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
-        [SettingsUISlider(min = 30f, max = 1000f, step = 10f, unit = Unit.kPercentage)]
-        [SettingsUIHideByCondition(typeof(SpeedLimitsSetting), nameof(EnableBicycleSpeedTuning), true)]
+        [SettingsUIHidden]
         public int BicycleSpeedPercent
         {
             get => m_BicycleSpeedPercent;
@@ -158,20 +147,13 @@ namespace RoadRailSpeeds
             }
         }
 
-        [SettingsUIButton]
-        [SettingsUISection(kBicycleTab, kBicycleGroup)]
-        [SettingsUIHideByCondition(typeof(SpeedLimitsSetting), nameof(EnableBicycleSpeedTuning), true)]
-        public bool ResetBicycleSpeed
+        // Commit the two settings together so applying a draft queues only one update.
+        internal void SetBicycleSpeedTuning(bool enabled, int percent)
         {
-            set
-            {
-                if (value && EnableBicycleSpeedTuning)
-                {
-                    BicycleSpeedPercent = 100;
-                    ApplyAndSave();
-                    RequestBicycleSpeedApply();
-                }
-            }
+            m_EnableBicycleSpeedTuning = enabled;
+            m_BicycleSpeedPercent = Math.Max(30, Math.Min(1000, percent));
+            RequestBicycleSpeedApply();
+            ApplyAndSave();
         }
 
         [Exclude]
@@ -364,7 +346,6 @@ namespace RoadRailSpeeds
             WholeCityExpanded = true;
             StatsExpanded = true;
             GlobalPathSpeedPercent = 100;
-            GlobalPedPathSpeedPercent = 100;
             EnableBicycleSpeedTuning = false;
             BicycleSpeedPercent = 100;
             ShowUsage = false;

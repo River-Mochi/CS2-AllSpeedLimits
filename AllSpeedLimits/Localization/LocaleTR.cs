@@ -9,10 +9,11 @@
 // File: Localization/LocaleTR.cs
 // Purpose: Turkish locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleTR : IDictionarySource
     {
@@ -41,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Görüntü seçenekleri" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Kısayollar" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Bisiklet ve elektrikli scooter" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Kişisel araç durumu" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Oyun varsayılanlarına dön" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Kullanım" },
@@ -101,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Bisiklet ve scooter hızını ayarla" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**KAPALI** = ASL bu araçların hızına dokunmaz.\n" +
-                    "**AÇIK** = Azami hız, ivme ve frenlemeyi ayarlar.\n" +
-                    "Başka bir mod bu hızları ayarlıyorsa kapalı tut." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Azami araç hızı" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**%100 = oyun varsayılanı.**\n" +
-                    "Bisiklet ve elektrikli scooterların azami hızını değiştirir. Hızlanma ve frenleme otomatik ayarlanır.\n" +
-                    "Yol hız sınırları geçerliliğini korur.\n" +
-                    "ASL kullanıyorsan Bikes + Paths modunu kaldır. ASL tüm özelliklerini içerir. Eski sürümler çakışabilir." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Oyun varsayılanına dön" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Bisiklet ve scooter hızını, hızlanmasını ve frenlemesini **%100 oyun varsayılanına** döndürür." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Bisiklet grubu" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Bisikletler ve elektrikli scooterlar.\n" +
@@ -194,8 +180,8 @@ namespace RoadRailSpeeds
                     "<Tüm şehir>\n" +
                     "▪ Yol grubunu seçin ve yeni hızı uygulayın.\n" +
                     "▪ <Kırmızı sıfırlama düğmeleri>: yollar, raylar, su, patikalar veya tümü ilgili özel hızları temizler.\n" +
-                    "▪ <Yollar>: bisiklet ve yaya ölçekleri şehir genelinde geçerli. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
-                    "▪ <Tekil bisiklet yolu ayarları> önceliklidir. Yalnız yaya yolları şehir genelinde ayarlanır.\n" +
+                    "▪ <Yollar>: Şehirdeki bisiklet yollarında ve ortak yollarda bisiklet hız sınırını ayarlayın. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
+                    "▪ <Tekil bisiklet yolu ayarları> önceliklidir.\n" +
                     "▪ Yüklemede değişiklikleri korumak için <şehri kaydedin>."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

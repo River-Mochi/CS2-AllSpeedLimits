@@ -9,11 +9,11 @@
 // File: Extensions/ReflectionExtensions.cs
 // Purpose: Finds UI helper values even when different helper versions expose them differently.
 
+using System.Reflection;
+using CS2Shared.RiverMochi;
+
 namespace RoadRailSpeeds.Extensions
 {
-    using System.Reflection;
-
-    using CS2Shared.RiverMochi;
 
     public static class ReflectionExtensions
     {

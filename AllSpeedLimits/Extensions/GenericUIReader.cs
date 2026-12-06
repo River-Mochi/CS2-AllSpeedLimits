@@ -10,16 +10,16 @@
 // Purpose: Turns values sent by the panel into the C# values used by tool actions and settings.
 // Derived from MIT-licensed CS2 helper code; see THIRD_PARTY_NOTICES.md.
 
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using Colossal.UI.Binding;
+using Unity.Entities;
+using UnityEngine;
 
 namespace RoadRailSpeeds.Extensions
 {
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Reflection;
-    using Colossal.UI.Binding;
-    using Unity.Entities;
-    using UnityEngine;
 
     public class GenericUIReader<T> : IReader<T>
     {

@@ -10,9 +10,10 @@
 // Purpose: Lets a numeric choice sent by the panel become the matching C# option.
 // Derived from MIT-licensed CS2 helper code; see THIRD_PARTY_NOTICES.md.
 
+using Colossal.UI.Binding;
+
 namespace Platter.Extensions
 {
-    using Colossal.UI.Binding;
 
     public class EnumReader<T> : IReader<T>
     {

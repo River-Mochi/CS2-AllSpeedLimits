@@ -6,10 +6,11 @@
 // This notice MUST be kept with copies or substantial portions of this code.
 // ================= </copyright> ======================
 
+using CS2Shared.RiverMochi;
+using Unity.Mathematics;
+
 namespace RoadRailSpeeds.Systems
 {
-    using CS2Shared.RiverMochi;
-    using Unity.Mathematics;
 
     public partial class SegmentSpeedToolUISystem
     {
@@ -27,6 +28,34 @@ namespace RoadRailSpeeds.Systems
         private void HandleCloseAllPaths()
         {
             m_OpenAllPathsBinding.Value = false;
+            RequestUpdate();
+        }
+
+        private void SyncBicycleSpeedBindings()
+        {
+            bool enabled = m_Settings?.EnableBicycleSpeedTuning ?? false;
+            int percent = m_Settings?.BicycleSpeedPercent ?? 100;
+            if (m_BicycleTuningEnabledBinding.Value != enabled)
+            {
+                m_BicycleTuningEnabledBinding.Value = enabled;
+            }
+
+            if (m_BicycleSpeedPercentBinding.Value != percent)
+            {
+                m_BicycleSpeedPercentBinding.Value = percent;
+            }
+        }
+
+        private void HandleApplyBicycleSpeed(bool enabled, int percent)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || !m_SegmentSpeedTool.IsActive)
+            {
+                return;
+            }
+
+            m_Settings.SetBicycleSpeedTuning(enabled, percent);
+            SyncBicycleSpeedBindings();
             RequestUpdate();
         }
 
@@ -50,34 +79,8 @@ namespace RoadRailSpeeds.Systems
             m_GlobalPathBusyBinding.Value = true;
             m_GlobalPathProcessedBinding.Value = 0;
             m_GlobalPathTotalBinding.Value = 0;
-            m_GlobalPathSpeedSystem.ScheduleApply(
-                nextPercent, m_Settings.GlobalPedPathSpeedPercent);
+            m_GlobalPathSpeedSystem.ScheduleApply(nextPercent);
             LogUtils.Info(() => $"{Mod.ModTag} Global bike path speed requested: {nextPercent}%.");
-            RequestUpdate();
-        }
-        private void HandleApplyGlobalPedPathPercent(int percent)
-        {
-            m_Settings ??= Mod.Settings;
-            if (m_Settings == null || m_GlobalPathSpeedSystem.IsApplying)
-            {
-                return;
-            }
-
-            int nextPercent = math.clamp(percent, SpeedLimitsSetting.kMinPathSpeedPercent, SpeedLimitsSetting.kMaxPathSpeedPercent);
-            if (m_Settings.GlobalPedPathSpeedPercent != nextPercent)
-            {
-                m_Settings.GlobalPedPathSpeedPercent = nextPercent;
-                m_Settings.ApplyAndSave();
-            }
-
-            m_GlobalPedPathPercentBinding.Value = nextPercent;
-            m_GlobalPathBusyBinding.Value = true;
-            m_GlobalPathProcessedBinding.Value = 0;
-            m_GlobalPathTotalBinding.Value = 0;
-            m_GlobalPathSpeedSystem.ScheduleApply(
-                m_Settings.GlobalPathSpeedPercent, nextPercent);
-            LogUtils.Info(() =>
-                $"{Mod.ModTag} Global pedestrian-only path speed requested: {nextPercent}%.");
             RequestUpdate();
         }
     }

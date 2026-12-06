@@ -9,19 +9,17 @@
 // File: Systems/Tool/SegmentSpeedToolUISystem.Stats.cs
 // Purpose: Lightweight city vehicle totals and stat-binding resets for the tool panel.
 
+using System.Collections.Generic;       // Dictionary, KeyValuePair
+using System.Linq;                      // OrderByDescending, ThenBy
+using CS2Shared.RiverMochi;             // LogUtils
+using Game.Common;                      // Deleted, Destroyed
+using Game.Prefabs;
+using Game.Tools;                       // Temp
+using Game.Vehicles;
+using Unity.Entities;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;       // Dictionary, KeyValuePair
-    using System.Linq;                      // OrderByDescending, ThenBy
-
-    using CS2Shared.RiverMochi;             // LogUtils
-
-    using Game.Common;                      // Deleted, Destroyed
-    using Game.Prefabs;
-    using Game.Tools;                       // Temp
-    using Game.Vehicles;
-
-    using Unity.Entities;
 
     public partial class SegmentSpeedToolUISystem
     {

@@ -9,23 +9,23 @@
 // File: Systems/Tool/SegmentSpeedToolUISystem.CityActions.cs
 // Purpose: Citywide actions, debug report helpers, and progress bindings for the tool panel.
 
+using System.Collections.Generic;       // Dictionary, KeyValuePair
+using System.Globalization;             // CultureInfo
+using System.Linq;                      // OrderByDescending
+using CS2Shared.RiverMochi;             // LogUtils
+using RoadRailSpeeds.Components;        // CustomSpeed
+using Unity.Collections;                // NativeArray
+using Unity.Entities;                   // Entity
+using PrefabBase = Game.Prefabs.PrefabBase;
+using PrefabRef = Game.Prefabs.PrefabRef;
+using PrefabSystem = Game.Prefabs.PrefabSystem;
+using RoadPrefab = Game.Prefabs.RoadPrefab;
+using TrackPrefab = Game.Prefabs.TrackPrefab;
+using UIObjectData = Game.Prefabs.UIObjectData;
+using WaterwayPrefab = Game.Prefabs.WaterwayPrefab;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;       // Dictionary, KeyValuePair
-    using System.Globalization;             // CultureInfo
-    using System.Linq;                      // OrderByDescending
-    using CS2Shared.RiverMochi;             // LogUtils
-    using RoadRailSpeeds.Components;        // CustomSpeed
-    using Unity.Collections;                // NativeArray
-    using Unity.Entities;                   // Entity
-
-    using PrefabBase = Game.Prefabs.PrefabBase;
-    using PrefabRef = Game.Prefabs.PrefabRef;
-    using PrefabSystem = Game.Prefabs.PrefabSystem;
-    using RoadPrefab = Game.Prefabs.RoadPrefab;
-    using TrackPrefab = Game.Prefabs.TrackPrefab;
-    using UIObjectData = Game.Prefabs.UIObjectData;
-    using WaterwayPrefab = Game.Prefabs.WaterwayPrefab;
 
     public partial class SegmentSpeedToolUISystem
     {

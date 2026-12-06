@@ -9,17 +9,17 @@
 // File: Systems/Runtime/PersistentSpeedLimitStorageSystem.cs
 // Purpose: Opens the correct city backup on load and finishes saving it before the city closes.
 
+using System;                            // Exception handling and fallback naming.
+using System.IO;                         // Invalid filename cleanup for JSON storage file names.
+using Colossal.Serialization.Entities;  // Purpose.
+using CS2Shared.RiverMochi;              // LogUtils for safe custom file logging.
+using Game;                              // GameSystemBase.
+using Game.SceneFlow;                    // GameManager, GameMode, and world-ready state.
+using RoadRailSpeeds.Data;               // PersistentSpeedLimitStorage JSON backup helper.
+using UnityEngine.Scripting;             // Preserve attributes for game systems.
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;                            // Exception handling and fallback naming.
-    using System.IO;                         // Invalid filename cleanup for JSON storage file names.
-    using Colossal.Serialization.Entities;  // Purpose.
-    using CS2Shared.RiverMochi;              // LogUtils for safe custom file logging.
-    using Game;                              // GameSystemBase.
-    using Game.SceneFlow;                    // GameManager, GameMode, and world-ready state.
-    using RoadRailSpeeds.Data;               // PersistentSpeedLimitStorage JSON backup helper.
-    using UnityEngine.Scripting;             // Preserve attributes for game systems.
-
     public partial class PersistentSpeedLimitStorageSystem : GameSystemBase
     {
         private GameManager? m_GameManager;

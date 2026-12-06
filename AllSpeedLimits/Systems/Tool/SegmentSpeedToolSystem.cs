@@ -9,16 +9,17 @@
 // File: Systems/Tool/SegmentSpeedToolSystem.cs
 // Purpose: Tool lifecycle and shared state for segment speed editing.
 
+using System.Collections.Generic;
+using Game.Common;
+using Game.Net;
+using Game.Prefabs;
+using Game.Rendering;
+using Game.Tools;
+using Unity.Entities;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using System.Collections.Generic;
-    using Game.Common;
-    using Game.Net;
-    using Game.Prefabs;
-    using Game.Rendering;
-    using Game.Tools;
-    using Unity.Entities;
-    using UnityEngine.Scripting;
 
     /// <summary>
     /// Selects road, rail, and waterway segments for speed editing.
@@ -268,7 +269,6 @@ namespace RoadRailSpeeds.Systems
         {
             return false;
         }
-
 
         public void DeactivateTool()
         {

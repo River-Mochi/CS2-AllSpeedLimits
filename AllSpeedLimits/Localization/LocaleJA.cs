@@ -9,10 +9,11 @@
 // File: Localization/LocaleJA.cs
 // Purpose: Japanese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleJA : IDictionarySource
     {
@@ -42,7 +43,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "表示オプション" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "キー割り当て" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "自転車・電動キックボード" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "個人車両ステータス" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "ゲーム既定に戻す" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "使い方" },
@@ -102,21 +102,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "自転車・キックボードの速度を調整" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**OFF** = ASL は車両速度を変更しません。\n" +
-                    "**ON** = 最高速度・加速・ブレーキを調整。\n" +
-                    "他の MOD が自転車の速度を変更する場合は OFF に。" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "車両の最高速度" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = ゲーム標準。**\n" +
-                    "自転車と電動キックボードの最高速度を変更。加速と制動も自動調整します。\n" +
-                    "経路の制限速度は引き続き適用されます。\n" +
-                    "ASL を使う場合は Bikes + Paths を削除してください。全機能は ASL に統合済みです。旧版は競合することがあります。" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "ゲーム標準に戻す" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "自転車と電動キックボードの速度・加速・制動を **100% のゲーム標準** に戻します。" },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "自転車グループ" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "自転車と電動スクーター。\n" +
@@ -195,8 +181,8 @@ namespace RoadRailSpeeds
                     "<市内全体>\n" +
                     "▪ 道路グループを選び、新しい速度を適用。\n" +
                     "▪ <赤いリセットボタン>：道路、線路、水路、経路、全ての個別設定を解除。\n" +
-                    "▪ <経路タブ>：自転車道と歩道の倍率は市内全体に適用。100% = ゲーム標準、200%で2倍。\n" +
-                    "▪ 自転車道の<個別設定>を優先。歩道専用は市内全体のみ。\n" +
+                    "▪ <経路タブ>：市内全体の自転車道と歩行者・自転車共用道で、自転車の制限速度を設定。100% = ゲーム標準、200%で2倍。\n" +
+                    "▪ 自転車道の<個別設定>を優先。\n" +
                     "▪ 変更後は<セーブ>して再ロード時に保持。"
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

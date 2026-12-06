@@ -10,11 +10,12 @@
 // Purpose: Gives info-panel sections one consistent way to exchange values and clicks with C#.
 // Derived from MIT-licensed CS2 helper code; see THIRD_PARTY_NOTICES.md.
 
+using System;
+using Colossal.UI.Binding;
+using Game.UI.InGame;
+
 namespace RoadRailSpeeds.Extensions
 {
-    using System;
-    using Colossal.UI.Binding;
-    using Game.UI.InGame;
 
     public abstract partial class ExtendedInfoSectionBase : InfoSectionBase
     {

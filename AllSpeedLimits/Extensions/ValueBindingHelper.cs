@@ -10,10 +10,11 @@
 // Purpose: Wraps a ValueBinding so C# can update React/COHTML values with simple property syntax.
 // Derived from MIT-licensed CS2 helper code; see THIRD_PARTY_NOTICES.md.
 
+using System;
+using Colossal.UI.Binding;
+
 namespace RoadRailSpeeds.Extensions
 {
-    using System;
-    using Colossal.UI.Binding;
 
     public sealed class ValueBindingHelper<T>
     {

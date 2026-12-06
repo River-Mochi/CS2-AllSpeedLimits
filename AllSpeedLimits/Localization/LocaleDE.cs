@@ -9,10 +9,11 @@
 // File: Localization/LocaleDE.cs
 // Purpose: German locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
 
     public sealed class LocaleDE : IDictionarySource
     {
@@ -42,7 +43,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "Anzeigeoptionen" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "Tastenkürzel" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "Fahrräder + E-Scooter" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "Status persönlicher Fahrzeuge" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "Spielstandards zurücksetzen" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "Nutzung" },
@@ -102,21 +102,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "Rad- und Rollertempo ändern" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**AUS** = ASL lässt die Geschwindigkeiten unverändert.\n" +
-                    "**AN** = Höchsttempo, Beschleunigung und Bremsen ändern.\n" +
-                    "Bei anderen Fahrradtempo-Mods ausgeschaltet lassen." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "Maximale Fahrzeuggeschwindigkeit" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = Spielstandard.**\n" +
-                    "Ändert die Höchstgeschwindigkeit von Fahrrädern und E-Scootern. Beschleunigung und Bremsen werden angepasst.\n" +
-                    "Weglimits gelten weiterhin.\n" +
-                    "Entferne Bikes + Paths, wenn du ASL nutzt. ASL ersetzt alle Funktionen. Ältere Versionen können Konflikte verursachen." },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Spielstandard wiederherstellen" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "Tempo, Beschleunigung und Bremsen von Fahrrädern und E-Scootern auf **100% Spielstandard** zurücksetzen." },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "Fahrradgruppe" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "Fahrräder und E-Scooter.\n" +
@@ -195,8 +181,8 @@ namespace RoadRailSpeeds
                     "<Ganze Stadt>\n" +
                     "▪ Straßengruppe wählen und neues Tempo anwenden.\n" +
                     "▪ <Rote Reset-Tasten>: Straßen, Schienen, Wasser, Wege oder Alle löschen zugehörige Tempolimits.\n" +
-                    "▪ <Wege>: Rad- und Fußwegregler gelten stadtweit. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
-                    "▪ <Einzelne Radwege> behalten ihr eigenes Tempo. Reine Fußwege sind nur stadtweit einstellbar.\n" +
+                    "▪ <Wege>: Das Fahrradtempo auf Radwegen und gemeinsamen Geh- und Radwegen stadtweit einstellen. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
+                    "▪ <Einzelne Radwege> behalten ihr eigenes Tempo.\n" +
                     "▪ <Stadt speichern>, damit Änderungen beim Laden erhalten bleiben."
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

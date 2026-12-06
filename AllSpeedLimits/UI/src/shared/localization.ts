@@ -66,12 +66,14 @@ const buildText = (lookup: TextLookup) => ({
             stats: text(lookup, "panel.stats"),
             speedLimitsTab: text(lookup, "panel.speedLimitsTab"),
             allPathsTab: text(lookup, "panel.allPathsTab"),
-            pedPaths: {
-                heading: text(lookup, "paths.pedHeading"),
-                description: text(lookup, "paths.pedDescription"),
-                sliderTooltip: text(lookup, "paths.pedSliderTooltip"),
-                resetTooltip: text(lookup, "paths.pedResetTooltip"),
-                applyTooltip: text(lookup, "paths.pedApplyTooltip")
+            bicycle: {
+                heading: text(lookup, "bicycle.heading"),
+                on: text(lookup, "bicycle.on"),
+                off: text(lookup, "bicycle.off"),
+                description: text(lookup, "bicycle.description"),
+                tuningTooltip: text(lookup, "bicycle.tuningTooltip"),
+                sliderTooltip: text(lookup, "bicycle.sliderTooltip"),
+                resetTooltip: text(lookup, "bicycle.resetTooltip")
             },
             allPaths: {
                 heading: text(lookup, "paths.heading"),

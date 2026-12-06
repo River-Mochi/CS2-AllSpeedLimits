@@ -10,15 +10,16 @@
 // Purpose: Converts C# values into JSON values that React/COHTML bindings can read.
 // Derived from MIT-licensed CS2 UI binding helper code; see THIRD_PARTY_NOTICES.md.
 
+using System; // Type, Enum, Convert, and Array handling.
+using System.Collections; // Non-generic IEnumerable used by UI binding values.
+using System.Collections.Generic; // Temporary list for enumerable JSON output.
+using System.Reflection; // Public fields/properties for object fallback writing.
+using Colossal.UI.Binding; // IWriter<T>, IJsonWriter, and IJsonWritable for COHTML bindings.
+using Unity.Entities; // Entity JSON support.
+using UnityEngine; // Color JSON support.
+
 namespace RoadRailSpeeds.Extensions
 {
-    using System; // Type, Enum, Convert, and Array handling.
-    using System.Collections; // Non-generic IEnumerable used by UI binding values.
-    using System.Collections.Generic; // Temporary list for enumerable JSON output.
-    using System.Reflection; // Public fields/properties for object fallback writing.
-    using Colossal.UI.Binding; // IWriter<T>, IJsonWriter, and IJsonWritable for COHTML bindings.
-    using Unity.Entities; // Entity JSON support.
-    using UnityEngine; // Color JSON support.
 
     public sealed class GenericUIWriter<T> : IWriter<T>
     {

@@ -9,17 +9,16 @@
 // File: Systems/Rendering/SpeedLimitMarkerRenderSystem.EdgeInfo.cs
 // Purpose: Marker identity, network-kind detection, and vanilla speed lookup.
 
+using CS2Shared.RiverMochi;
+using Game;
+using Game.Net;
+using Game.Prefabs;
+using RoadRailSpeeds.Components;
+using Unity.Entities;
+using UnityEngine;
+
 namespace RoadRailSpeeds.Systems
 {
-
-    using CS2Shared.RiverMochi;
-    using Game;
-
-    using Game.Net;
-    using Game.Prefabs;
-    using RoadRailSpeeds.Components;
-    using Unity.Entities;
-    using UnityEngine;
 
     public partial class SpeedLimitMarkerRenderSystem
     {
@@ -113,7 +112,6 @@ namespace RoadRailSpeeds.Systems
             return EntityManager.HasComponent<TrainTrack>(edge) ||
                 IsSubwayEdge(edge);
         }
-
 
         private bool IsDefaultSpeed(Entity edge, float speedKmh)
         {

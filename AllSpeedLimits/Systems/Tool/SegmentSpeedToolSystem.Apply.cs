@@ -9,22 +9,23 @@
 // File: Systems/Tool/SegmentSpeedToolSystem.Apply.cs
 // Purpose: Apply and reset segment speed values.
 
+using Game.Net;
+using Game.Tools;
+using RoadRailSpeeds.Components;
+using RoadRailSpeeds.Data;
+using Unity.Collections;
+using Unity.Entities;
+using CarLane = Game.Net.CarLane;
+using PrefabBase = Game.Prefabs.PrefabBase;
+using PrefabRef = Game.Prefabs.PrefabRef;
+using PrefabSystem = Game.Prefabs.PrefabSystem;
+using RoadPrefab = Game.Prefabs.RoadPrefab;
+using SubLane = Game.Net.SubLane;
+using TrackPrefab = Game.Prefabs.TrackPrefab;
+using WaterwayPrefab = Game.Prefabs.WaterwayPrefab;
+
 namespace RoadRailSpeeds.Systems
 {
-    using Game.Net;
-    using Game.Tools;
-    using RoadRailSpeeds.Components;
-    using RoadRailSpeeds.Data;
-    using Unity.Collections;
-    using Unity.Entities;
-    using CarLane = Game.Net.CarLane;
-    using PrefabBase = Game.Prefabs.PrefabBase;
-    using PrefabRef = Game.Prefabs.PrefabRef;
-    using PrefabSystem = Game.Prefabs.PrefabSystem;
-    using RoadPrefab = Game.Prefabs.RoadPrefab;
-    using SubLane = Game.Net.SubLane;
-    using TrackPrefab = Game.Prefabs.TrackPrefab;
-    using WaterwayPrefab = Game.Prefabs.WaterwayPrefab;
 
     public partial class SegmentSpeedToolSystem
     {

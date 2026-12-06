@@ -9,9 +9,10 @@
 // File: Data/SpeedLimitDataManager.cs
 // Purpose: In-memory cache for original and custom road/rail/waterway speeds.
 
+using System.Collections.Generic;
+
 namespace RoadRailSpeeds.Data
 {
-    using System.Collections.Generic;
 
     public static class SpeedLimitDataManager
     {

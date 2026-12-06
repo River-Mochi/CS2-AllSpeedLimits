@@ -12,12 +12,13 @@
 // File: PersonalVehicleLocale.cs
 // Version: 0.1.1
 
+using System;
+using System.Globalization;
+using Colossal.Localization;
+using Game.SceneFlow;
+
 namespace CS2Shared.RiverMochi
 {
-    using System;
-    using System.Globalization;
-    using Colossal.Localization;
-    using Game.SceneFlow;
 
     public static class PersonalVehicleLocale
     {

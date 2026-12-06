@@ -9,20 +9,21 @@
 // File: Mod.cs
 // Purpose: Mod entrypoint; registers settings, localization, systems, and the popup-safe mod log.
 
+using System;                    // Exception
+using System.Reflection;         // Assembly
+using Colossal.IO.AssetDatabase; // AssetDatabase
+using Colossal.Localization;     // LocalizationManager
+using Colossal.Logging;          // ILog, LogManager
+using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
+using Game;                      // UpdateSystem, SystemUpdatePhase
+using Game.Modding;              // IMod
+using Game.Pathfind;             // LaneDataSystem
+using Game.SceneFlow;            // GameManager
+using RoadRailSpeeds.Systems;    // Mod systems
+using Unity.Entities;            // World
+
 namespace RoadRailSpeeds
 {
-    using System;                    // Exception
-    using System.Reflection;         // Assembly
-    using Colossal.IO.AssetDatabase; // AssetDatabase
-    using Colossal.Localization;     // LocalizationManager
-    using Colossal.Logging;          // ILog, LogManager
-    using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
-    using Game;                      // UpdateSystem, SystemUpdatePhase
-    using Game.Modding;              // IMod
-    using Game.Pathfind;             // LaneDataSystem
-    using Game.SceneFlow;            // GameManager
-    using RoadRailSpeeds.Systems;    // Mod systems
-    using Unity.Entities;            // World
 
     public class Mod : IMod
     {

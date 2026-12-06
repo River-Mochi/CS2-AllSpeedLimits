@@ -6,13 +6,14 @@
 // This notice MUST be kept with copies or substantial portions of this code.
 // ================= </copyright> ======================
 
+using Game.Common;
+using Game.Net;
+using Game.Prefabs;
+using Game.Tools;
+using Unity.Entities;
+
 namespace RoadRailSpeeds.Systems
 {
-    using Game.Common;
-    using Game.Net;
-    using Game.Prefabs;
-    using Game.Tools;
-    using Unity.Entities;
 
     internal enum SpeedNetworkKind
     {

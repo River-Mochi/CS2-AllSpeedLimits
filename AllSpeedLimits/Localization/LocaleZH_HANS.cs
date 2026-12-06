@@ -9,11 +9,11 @@
 // File: Localization/LocaleZH_HANS.cs
 // Purpose: Simplified Chinese locale Options UI settings.
 
+using System.Collections.Generic;
+using Colossal;
+
 namespace RoadRailSpeeds
 {
-    using System.Collections.Generic;
-    using Colossal;
-
 
     public sealed class LocaleZH_HANS : IDictionarySource
     {
@@ -42,7 +42,6 @@ namespace RoadRailSpeeds
                 // Groups
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kDisplayGroup), "显示选项" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kKeybindsGroup), "快捷键" },
-                { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kBicycleGroup), "自行车和电动滑板车" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kPersonalStatusGroup),     "个人车辆状态" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kResetGroup), "恢复游戏默认值" },
                 { m_Setting.GetOptionGroupLocaleID(SpeedLimitsSetting.kUsageGroup), "使用方法" },
@@ -102,21 +101,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Metric), "KM/H" },
                 { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.SpeedUnit.Imperial), "MPH" },
 
-                // Clear all custom speeds
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)), "调整自行车和电动滑板车速度" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.EnableBicycleSpeedTuning)),
-                    "**关闭** = ASL 不修改这些车辆的速度。\n" +
-                    "**开启** = 调整最高速度、加速和刹车。\n" +
-                    "若其他模组控制自行车速度，请保持关闭。" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)), "车辆最高速度" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.BicycleSpeedPercent)),
-                    "**100% = 游戏默认值。**\n" +
-                    "调整自行车及电动滑板车的最高速度，加速和制动自动调整。\n" +
-                    "仍受路径限速约束，不会改变路径限速。\n" +
-                    "使用 ASL 时请卸载 Bikes + Paths。ASL 已整合其全部功能，旧版可能产生冲突。" },
-                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "恢复游戏默认值" },
-                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ResetBicycleSpeed)), "将自行车及电动滑板车的速度、加速和制动恢复至 **100% 游戏默认值**。" },
-
+                // Personal vehicle status
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)), "自行车组" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.StatusSummary1)),
                     "自行车和电动滑板车。\n" +
@@ -195,8 +180,8 @@ namespace RoadRailSpeeds
                     "<全城>\n" +
                     "▪ 选择道路组并应用新速度。\n" +
                     "▪ <红色重置按钮>：道路、轨道、水路、路径或全部，清除相应自定义限速。\n" +
-                    "▪ <路径选项卡>：自行车道及步行路径滑块全城生效。100% = 游戏默认；200% 限速翻倍。\n" +
-                    "▪ <自行车道路段单独修改>优先，保留自己的限速。纯步行路径仅支持全城调整。\n" +
+                    "▪ <路径选项卡>：调整全城自行车道和人行与自行车共用道上的自行车限速。100% = 游戏默认；200% 限速翻倍。\n" +
+                    "▪ <自行车道路段单独修改>优先，保留自己的限速。\n" +
                     "▪ <保存城市>，重新载入时保留修改。"
                 },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.UsageText)), string.Empty },

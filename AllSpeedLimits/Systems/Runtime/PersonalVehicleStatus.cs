@@ -12,20 +12,20 @@
 // File: Systems/Runtime/PersonalVehicleStatus.cs
 // Purpose: UI-facing cached status lines for Options UI.
 
+using System;
+using System.Diagnostics;
+using System.Reflection;
+using Colossal.UI.Binding;
+using CS2Shared.RiverMochi;   // PersonalVehicleLocale
+using Game;                   // IsGame()
+using Game.SceneFlow;         // GameManager
+using Game.Simulation;
+using Game.UI.InGame;
+using Game.UI.Menu;
+using Unity.Entities;         // World
+
 namespace RoadRailSpeeds.Systems
 {
-    using System;
-    using System.Reflection;
-    using System.Diagnostics;
-    using Game.Simulation;
-    using Colossal.UI.Binding;
-    using Game.UI.InGame;
-    using Game.UI.Menu;
-    using CS2Shared.RiverMochi;   // PersonalVehicleLocale
-    using Game;                   // IsGame()
-    using Game.SceneFlow;         // GameManager
-    using Unity.Entities;         // World
-
     public static class PersonalVehicleStatus
     {
         internal const string KeyStatusNotLoaded = "ASL_PERSONAL_STATUS_NOT_LOADED";
