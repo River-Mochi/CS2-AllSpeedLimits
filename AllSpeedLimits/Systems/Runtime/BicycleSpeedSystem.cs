@@ -8,23 +8,24 @@
 
 // Bicycle prefab tuning adapted from MIT-licensed CS2-Bikes-Paths.
 // Apply on demand or at city load; no ongoing vehicle-instance scan.
+
+using System;
+using System.Collections.Generic;
+using Colossal.Serialization.Entities;
+using CS2Shared.RiverMochi;
+using Game;
+using Game.Common;
+using Game.Objects;
+using Game.Prefabs;
+using Game.SceneFlow;
+using Game.Tools;
+using Game.Vehicles;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
 namespace RoadRailSpeeds.Systems
 {
-    using Colossal.Serialization.Entities;
-    using CS2Shared.RiverMochi;
-    using Game;
-    using Game.Common;
-    using Game.Prefabs;
-    using Game.SceneFlow;
-    using Game.Tools;
-    using Unity.Entities;
-    using Unity.Mathematics;
-    using System;
-    using System.Collections.Generic;
-    using Game.Objects;
-    using Game.Vehicles;
-    using Unity.Collections;
-
     public partial class BicycleSpeedSystem : GameSystemBase
     {
         private PrefabSystem m_PrefabSystem = null!;

@@ -6,19 +6,21 @@
 // This notice MUST be kept with copies or substantial portions of this code.
 // ================= </copyright> ======================
 
+using Game;
+using Game.Common;
+using Game.Net;
+using Game.Prefabs;
+using Game.Tools;
+using RoadRailSpeeds.Components;
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using Unity.Collections;
+using Unity.Entities;
+using UnityEngine.Scripting;
+
 namespace RoadRailSpeeds.Systems
 {
-    using Game;
-    using Game.Common;
-    using Game.Net;
-    using Game.Prefabs;
-    using Game.Tools;
-    using RoadRailSpeeds.Components;
-    using Unity.Burst;
-    using Unity.Burst.Intrinsics;
-    using Unity.Collections;
-    using Unity.Entities;
-    using UnityEngine.Scripting;
+
 
     // Global path tuning can write lanes without Updated/PathfindUpdated. Explicit ASL
     // segment choices win, without depending on or changing the other mod's settings.

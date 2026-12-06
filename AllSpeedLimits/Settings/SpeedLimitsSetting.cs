@@ -9,21 +9,21 @@
 // File: Settings/SpeedLimitsSetting.cs
 // Purpose: Mod settings model and settings UI actions.
 
+using System;                    // Exception
+using Colossal.IO.AssetDatabase; // FileLocation
+using Colossal.Json;             // Exclude
+using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
+using Game;                      // GameMode
+using Game.Input;                // ActionType, BindingKeyboard, ProxyBinding
+using Game.Modding;              // IMod
+using Game.SceneFlow;            // GameManager
+using Game.Settings;             // ModSetting, settings attributes
+using Game.UI;                   // Unit
+using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
+using Unity.Entities;            // World
+
 namespace RoadRailSpeeds
 {
-    using System;                    // Exception
-    using Colossal.IO.AssetDatabase; // FileLocation
-    using Colossal.Json;             // Exclude
-    using CS2Shared.RiverMochi;      // LogUtils, ShellOpen
-    using Game;                      // GameMode
-    using Game.SceneFlow;            // GameManager
-    using Game.Input;                // ActionType, BindingKeyboard, ProxyBinding
-    using Game.Modding;              // IMod
-    using Game.Settings;             // ModSetting, settings attributes
-    using Game.UI;                   // Unit
-    using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
-    using Unity.Entities;            // World
-
     [FileLocation("ModsSettings/AllSpeedLimits/AllSpeedLimits")]
     [SettingsUITabOrder(kMainTab, kBicycleTab, kAboutTab)]
     [SettingsUIGroupOrder(kKeybindsGroup, kDisplayGroup, kResetGroup, kUsageGroup, kBicycleGroup, kPersonalStatusGroup, kAboutInfoGroup, kAboutLinksGroup, kAboutDebugGroup)]
