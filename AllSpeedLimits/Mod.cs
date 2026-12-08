@@ -176,8 +176,6 @@ namespace RoadRailSpeeds
 
                 updateSystem.UpdateBefore<RoadMarkingVisibilitySystem, Game.Rendering.PreCullingSystem>(
                     SystemUpdatePhase.PreCulling);
-                updateSystem.UpdateBefore<RoadMarkingVisibilitySystem, Game.Rendering.BatchInstanceSystem>(
-                    SystemUpdatePhase.Rendering);
 
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);

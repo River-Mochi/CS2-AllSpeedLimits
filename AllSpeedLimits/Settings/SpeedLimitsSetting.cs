@@ -80,11 +80,51 @@ namespace RoadRailSpeeds
             set { }
         }
 
-        [SettingsUIHidden]
-        public bool HideSpeedPaint { get; set; }
+        private bool m_HideSpeedPaint;
+        private bool m_HideStreetNameSigns;
 
         [SettingsUIHidden]
-        public bool HideStreetNameSigns { get; set; }
+        public bool HideSpeedPaint
+        {
+            get => m_HideSpeedPaint;
+            set
+            {
+                if (m_HideSpeedPaint != value)
+                {
+                    m_HideSpeedPaint = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideStreetNameSigns
+        {
+            get => m_HideStreetNameSigns;
+            set
+            {
+                if (m_HideStreetNameSigns != value)
+                {
+                    m_HideStreetNameSigns = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        private void RequestMarkingVisibilityRefresh()
+        {
+            // Deserialization/default settings instances must not wake the live system.
+            if (!ReferenceEquals(Mod.Settings, this))
+            {
+                return;
+            }
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world != null && world.IsCreated)
+            {
+                world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>()?.RequestRefresh();
+            }
+        }
 
         // Toggled from the panel title bar. Hides the floating speed numbers over roads/rails/water.
         [SettingsUIHidden]
