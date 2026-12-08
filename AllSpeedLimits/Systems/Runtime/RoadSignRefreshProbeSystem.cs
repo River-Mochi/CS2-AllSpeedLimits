@@ -79,7 +79,7 @@ namespace RoadRailSpeeds.Systems
                 using NativeList<Entity> toMark = new NativeList<Entity>(m_Owners.Count, Allocator.Temp);
                 foreach (Entity owner in m_Owners)
                 {
-                    if (IsPlaced(owner) && EntityManager.HasBuffer<SubObject>(owner) &&
+                    if (IsPlaced(owner) && EntityManager.HasBuffer<Game.Objects.SubObject>(owner) &&
                         !EntityManager.HasComponent<Updated>(owner))
                     {
                         toMark.Add(owner);
@@ -167,16 +167,16 @@ namespace RoadRailSpeeds.Systems
 
         private void LogSigns(string stage, Entity owner)
         {
-            if (!IsPlaced(owner) || !EntityManager.HasBuffer<SubObject>(owner))
+            if (!IsPlaced(owner) || !EntityManager.HasBuffer<Game.Objects.SubObject>(owner))
             {
                 LogUtils.Info($"{kLogPrefix} {stage} owner={owner} has no live SubObject buffer");
                 return;
             }
 
-            DynamicBuffer<SubObject> objects = EntityManager.GetBuffer<SubObject>(owner, true);
+            DynamicBuffer<Game.Objects.SubObject> objects = EntityManager.GetBuffer<Game.Objects.SubObject>(owner, true);
             uint speedLimitMask = TrafficSignData.GetTypeMask(TrafficSignType.SpeedLimit);
             int count = 0;
-            foreach (SubObject subObject in objects)
+            foreach (Game.Objects.SubObject subObject in objects)
             {
                 Entity sign = subObject.m_SubObject;
                 if (!IsPlaced(sign) || !EntityManager.HasComponent<PrefabRef>(sign))
