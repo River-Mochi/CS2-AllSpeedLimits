@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Biển và vạch",
+  "panel.hideSpeedPaint": "Ẩn số giới hạn tốc độ trên đường",
+  "panel.hideStreetNameSigns": "Ẩn biển tên đường",
   "buttons.applied": "✓ Đã áp dụng",
   "buttons.apply": "Áp dụng",
   "buttons.applyRoadGroup": "Áp dụng tất cả",

@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Marcas",
+  "panel.hideSpeedPaint": "Ocultar límites pintados",
+  "panel.hideStreetNameSigns": "Ocultar placas de calles",
   "buttons.applied": "✓ Aplicado",
   "buttons.apply": "Aplicar",
   "buttons.applyRoadGroup": "Aplicar a todo",

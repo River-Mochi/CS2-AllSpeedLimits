@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Oznakowanie",
+  "panel.hideSpeedPaint": "Ukryj ograniczenia na jezdni",
+  "panel.hideStreetNameSigns": "Ukryj tablice z nazwami ulic",
   "buttons.applied": "✓ Zastosowano",
   "buttons.apply": "Zastosuj",
   "buttons.applyRoadGroup": "Zastosuj do wszystkiego",

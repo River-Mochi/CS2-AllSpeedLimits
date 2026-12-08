@@ -80,6 +80,12 @@ namespace RoadRailSpeeds
             set { }
         }
 
+        [SettingsUIHidden]
+        public bool HideSpeedPaint { get; set; }
+
+        [SettingsUIHidden]
+        public bool HideStreetNameSigns { get; set; }
+
         // Toggled from the panel title bar. Hides the floating speed numbers over roads/rails/water.
         [SettingsUIHidden]
         public bool HideSpeedMarkers { get; set; }
@@ -338,6 +344,8 @@ namespace RoadRailSpeeds
             SyncSliderWithSelection = true;
             PanelSliderIncrement = 10;
             TooltipFontScale = 110;
+            HideSpeedPaint = false;
+            HideStreetNameSigns = false;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;

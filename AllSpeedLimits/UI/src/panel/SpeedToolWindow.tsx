@@ -24,6 +24,10 @@ import {
     SYNC_SLIDER_WITH_SELECTION,
     PANEL_SLIDER_INCREMENT,
     TOOLTIP_FONT_SCALE,
+    HIDE_SPEED_PAINT,
+    SetHideSpeedPaint,
+    HIDE_STREET_NAME_SIGNS,
+    SetHideStreetNameSigns,
     HIDE_SPEED_MARKERS,
     UNIT_MODE,
     CITY_CAR_TOTAL,
@@ -124,7 +128,7 @@ export const SpeedToolWindow = () => {
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
     const globalPathTotal = useSafeBinding(GLOBAL_PATH_TOTAL, 0);
-    const [activeView, setActiveView] = useState<"limits" | "paths">("limits");
+    const [activeView, setActiveView] = useState<"limits" | "paths" | "markings">("limits");
     const [pendingPathPercent, setPendingPathPercent] = useState(100);
     useEffect(() => {
         setPendingPathPercent(savedPathPercent);
@@ -151,6 +155,8 @@ export const SpeedToolWindow = () => {
     const syncSliderWithSelection = useSafeBinding(SYNC_SLIDER_WITH_SELECTION, true);
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
     const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
+    const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
+    const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -825,6 +831,7 @@ export const SpeedToolWindow = () => {
                         <SpeedToolHeader
                             title={TEXT.panel.title}
                             speedLimitsTab={TEXT.panel.speedLimitsTab}
+                            markingsTab={TEXT.panel.markingsTab}
                             allPathsTab={TEXT.panel.allPathsTab}
                             activeView={activeView}
                             onViewChange={nextView => {
@@ -1176,6 +1183,23 @@ export const SpeedToolWindow = () => {
                             focusKey={FOCUS_DISABLED}
                         />
                             </>
+                        ) : activeView === "markings" ? (
+                            <div>
+                                <div style={{ marginBottom: "6rem", fontWeight: 700 }}>{TEXT.panel.wholeCity}</div>
+                                {([
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint],
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns]
+                                ] as const).map(([label, hidden, setHidden]) => (
+                                    <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
+                                        <span>{label}</span>
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={hidden}
+                                            aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
+                                            style={{ minWidth: "48rem", minHeight: "24rem" }}>
+                                            {hidden ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
                         ) : (
                             <>
                                 <AllPathsSection

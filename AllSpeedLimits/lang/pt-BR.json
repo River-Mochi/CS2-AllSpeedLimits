@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Sinalização",
+  "panel.hideSpeedPaint": "Ocultar limites pintados na via",
+  "panel.hideStreetNameSigns": "Ocultar placas com nomes de ruas",
   "buttons.applied": "✓ Aplicado",
   "buttons.apply": "Aplicar",
   "buttons.applyRoadGroup": "Aplicar a tudo",

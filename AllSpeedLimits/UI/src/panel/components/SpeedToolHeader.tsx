@@ -19,9 +19,10 @@ import advisorInfoIcon from "../../images/AdvisorInfoViewWhite.svg";
 type SpeedToolHeaderProps = {
     title: string;
     speedLimitsTab: string;
+    markingsTab: string;
     allPathsTab: string;
-    activeView: "limits" | "paths";
-    onViewChange: (view: "limits" | "paths") => void;
+    activeView: "limits" | "paths" | "markings";
+    onViewChange: (view: "limits" | "paths" | "markings") => void;
     closeTooltip: string;
     draggableTooltip: string;
     markersTooltip: string;
@@ -107,7 +108,8 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                 <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
                         ["limits", speedLimitsTab],
-                        ["paths", allPathsTab]
+                        ["paths", allPathsTab],
+                        ["markings", props.markingsTab]
                     ] as const).map(([view, label]) => (
                         <button
                             key={view}

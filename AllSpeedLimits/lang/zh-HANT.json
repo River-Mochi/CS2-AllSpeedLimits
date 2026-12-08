@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "道路標記",
+  "panel.hideSpeedPaint": "隱藏路面速限標記",
+  "panel.hideStreetNameSigns": "隱藏路名牌",
   "buttons.applied": "✓ 已套用",
   "buttons.apply": "套用",
   "buttons.applyRoadGroup": "套用到全部",

@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Markings",
+  "panel.hideSpeedPaint": "Hide painted speed limits",
+  "panel.hideStreetNameSigns": "Hide street name signs",
   "buttons.applied": "✓ Applied",
   "buttons.apply": "Apply",
   "buttons.applyRoadGroup": "Apply to all",

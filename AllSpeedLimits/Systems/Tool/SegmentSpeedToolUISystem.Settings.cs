@@ -32,6 +32,34 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void HandleSetHideSpeedPaint(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideSpeedPaint == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideSpeedPaint = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideSpeedPaintBinding.Value = hidden;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideStreetNameSigns(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideStreetNameSigns == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideStreetNameSigns = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideStreetNameSignsBinding.Value = hidden;
+            RequestUpdate();
+        }
+
         private void HandleSetToolPanelPosition(int x, int y)
         {
             m_Settings ??= Mod.Settings;

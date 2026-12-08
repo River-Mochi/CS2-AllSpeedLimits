@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Segnaletica",
+  "panel.hideSpeedPaint": "Nascondi i limiti dipinti",
+  "panel.hideStreetNameSigns": "Nascondi le targhe delle vie",
   "buttons.applied": "✓ Applicato",
   "buttons.apply": "Applica",
   "buttons.applyRoadGroup": "Applica a tutto",

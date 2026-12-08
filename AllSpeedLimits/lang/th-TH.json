@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "เครื่องหมาย",
+  "panel.hideSpeedPaint": "ซ่อนตัวเลขจำกัดความเร็วบนถนน",
+  "panel.hideStreetNameSigns": "ซ่อนป้ายชื่อถนน",
   "buttons.applied": "✓ ใช้แล้ว",
   "buttons.apply": "ใช้",
   "buttons.applyRoadGroup": "ใช้กับทั้งหมด",

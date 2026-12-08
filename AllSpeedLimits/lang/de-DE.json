@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "Markierungen",
+  "panel.hideSpeedPaint": "Tempomarkierungen ausblenden",
+  "panel.hideStreetNameSigns": "Straßennamenschilder ausblenden",
   "buttons.applied": "✓ Angewandt",
   "buttons.apply": "Anwenden",
   "buttons.applyRoadGroup": "Auf alle anwenden",

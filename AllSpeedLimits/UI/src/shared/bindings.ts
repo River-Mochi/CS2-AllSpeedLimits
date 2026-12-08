@@ -276,6 +276,16 @@ export function SetPanelSpeedUnit(showMetric: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_PANEL_SPEED_UNIT", showMetric);
 }
 
+export const HIDE_SPEED_PAINT = bindValue<boolean>(MOD_ID, "BINDING:HIDE_SPEED_PAINT");
+export function SetHideSpeedPaint(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_PAINT", hidden);
+}
+
+export const HIDE_STREET_NAME_SIGNS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_STREET_NAME_SIGNS");
+export function SetHideStreetNameSigns(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_NAME_SIGNS", hidden);
+}
+
 export function SetHideSpeedMarkers(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_MARKERS", hidden);
 }

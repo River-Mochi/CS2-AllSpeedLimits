@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "道路表示",
+  "panel.hideSpeedPaint": "路面の制限速度表示を隠す",
+  "panel.hideStreetNameSigns": "通り名の標識を隠す",
   "buttons.applied": "✓ 適用済み",
   "buttons.apply": "適用",
   "buttons.applyRoadGroup": "全てに適用",

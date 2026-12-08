@@ -146,12 +146,6 @@ namespace RoadRailSpeeds
                 updateSystem.UpdateAfter<CustomSpeedReapplySystem, LaneDataSystem>(
                     SystemUpdatePhase.ModificationEnd);
 
-                world.GetOrCreateSystemManaged<RoadSignRefreshProbeSystem>();
-                updateSystem.UpdateBefore<RoadSignRefreshProbeSystem, Game.Objects.SecondaryObjectSystem>(
-                    SystemUpdatePhase.Modification4B);
-                updateSystem.UpdateBefore<RoadSignRefreshProbeSystem, CustomSpeedReapplySystem>(
-                    SystemUpdatePhase.ModificationEnd);
-
                 world.GetOrCreateSystemManaged<PathSpeedOverrideSystem>();
                 updateSystem.UpdateAt<PathSpeedOverrideSystem>(SystemUpdatePhase.GameSimulation);
 
@@ -180,6 +174,11 @@ namespace RoadRailSpeeds
                 world.GetOrCreateSystemManaged<SegmentSelectionOverlayRenderSystem>();
                 updateSystem.UpdateAt<SegmentSelectionOverlayRenderSystem>(SystemUpdatePhase.Rendering);
 
+                updateSystem.UpdateBefore<RoadMarkingVisibilitySystem, Game.Rendering.PreCullingSystem>(
+                    SystemUpdatePhase.PreCulling);
+                updateSystem.UpdateBefore<RoadMarkingVisibilitySystem, Game.Rendering.BatchInstanceSystem>(
+                    SystemUpdatePhase.Rendering);
+
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);
 
@@ -198,6 +197,12 @@ namespace RoadRailSpeeds
         {
             if (Settings != null)
             {
+                World world = World.DefaultGameObjectInjectionWorld;
+                if (world != null && world.IsCreated)
+                {
+                    world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>()?.SetVisibility(false, false);
+                }
+
                 Settings.UnregisterInOptionsUI();
                 Settings = null;
             }

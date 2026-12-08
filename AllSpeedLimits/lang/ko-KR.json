@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "도로 표시",
+  "panel.hideSpeedPaint": "노면 속도 제한 표시 숨기기",
+  "panel.hideStreetNameSigns": "도로명 표지판 숨기기",
   "buttons.applied": "✓ 적용됨",
   "buttons.apply": "적용",
   "buttons.applyRoadGroup": "전체 적용",

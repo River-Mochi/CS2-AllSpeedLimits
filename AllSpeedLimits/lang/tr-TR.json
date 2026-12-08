@@ -1,4 +1,7 @@
 {
+  "panel.markingsTab": "İşaretler",
+  "panel.hideSpeedPaint": "Yoldaki hız sınırlarını gizle",
+  "panel.hideStreetNameSigns": "Sokak adı levhalarını gizle",
   "buttons.applied": "✓ Uygulandı",
   "buttons.apply": "Uygula",
   "buttons.applyRoadGroup": "Tümüne uygula",
