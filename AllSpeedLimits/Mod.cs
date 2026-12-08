@@ -146,6 +146,12 @@ namespace RoadRailSpeeds
                 updateSystem.UpdateAfter<CustomSpeedReapplySystem, LaneDataSystem>(
                     SystemUpdatePhase.ModificationEnd);
 
+                world.GetOrCreateSystemManaged<RoadSignRefreshProbeSystem>();
+                updateSystem.UpdateBefore<RoadSignRefreshProbeSystem, Game.Objects.SecondaryObjectSystem>(
+                    SystemUpdatePhase.Modification4B);
+                updateSystem.UpdateBefore<RoadSignRefreshProbeSystem, CustomSpeedReapplySystem>(
+                    SystemUpdatePhase.ModificationEnd);
+
                 world.GetOrCreateSystemManaged<PathSpeedOverrideSystem>();
                 updateSystem.UpdateAt<PathSpeedOverrideSystem>(SystemUpdatePhase.GameSimulation);
 

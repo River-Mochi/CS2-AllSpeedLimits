@@ -595,6 +595,9 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
+            World.GetOrCreateSystemManaged<RoadSignRefreshProbeSystem>()
+                .QueueRoad(edge, speedGameUnits);
+
             DynamicBuffer<SubLane> subLanes = EntityManager.GetBuffer<SubLane>(edge);
 
             for (int i = 0; i < subLanes.Length; i++)
