@@ -2,7 +2,7 @@
 
 **Test copies only.** Use the Release build of the feature branch. The visibility technique is experimental: vanilla object batching selects exactly one left/right traffic flag and checks that every required prefab SubMesh flag is present. ASL temporarily requires both, leaving the mesh, entity and lane data intact. It restores the bits it added. This is not a documented visibility API.
 
-The system wakes on a preference change or city load, then disables itself. It does not schedule a culling job each rendering frame. The refresh scans concrete render instances once in a Burst parallel chunk job and tags only matching instances with BatchesUpdated. Existing tags are not duplicated. A single bulk structural batch is used initially; no artificial frame budget is imposed until measurements justify it. All instances sharing a matching prefab are affected, including manually placed copies and tool previews; verify whether that is acceptable.
+The system wakes on a preference change or city load, then disables itself. It does not schedule a culling job each rendering frame. The refresh scans concrete render instances once in a Burst parallel chunk job and tags only matching instances with BatchesUpdated. Existing tags are not duplicated. Rendering refresh is queued in batches of at most 256 candidates per PreCulling update, with a 1 ms soft preparation budget. Vanilla rebuild time is additional and must be measured. All instances sharing a matching prefab are affected, including manually placed copies and tool previews; verify whether that is acceptable.
 
 ## A. Functional and persistence tests (10–15 minutes per city)
 
@@ -42,7 +42,7 @@ On a fixed camera with simulation paused:
 - Record median and worst warm toggle time per category. Check for zero prefab/instance counts when visible signs exist.
 - Repeat in the largest available city. Do not infer a threshold from population alone; log the actual instance count.
 
-Verify that no additional one-shot lines appear while the panel is closed, the settings are unchanged or new roads are created (a city load is the exception).
+Wait for Markings refresh complete; idle. Verify that no additional one-shot lines appear while the panel is closed, the settings are unchanged or new roads are created (a city load is the exception).
 
 ## C. Steady-state FPS and simulation
 

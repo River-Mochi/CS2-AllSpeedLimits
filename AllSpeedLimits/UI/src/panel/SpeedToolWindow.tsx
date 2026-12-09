@@ -212,6 +212,7 @@ export const SpeedToolWindow = () => {
         nextPosition => SaveToolPanelPosition(nextPosition.x, nextPosition.y)
     );
 
+    const [hoveredMarking, setHoveredMarking] = useState<string | null>(null);
     const [isCloseHovered, setIsCloseHovered] = useState(false);
     const [isGuideHovered, setIsGuideHovered] = useState(false);
     const [isHelpHovered, setIsHelpHovered] = useState(false);
@@ -1188,18 +1189,18 @@ export const SpeedToolWindow = () => {
                             </>
                         ) : activeView === "markings" ? (
                             <div>
-                                <div style={{ marginBottom: "6rem", fontWeight: 700 }}>{TEXT.panel.wholeCity}</div>
+                                <div style={{ marginBottom: "10rem", fontSize: "13rem", color: "rgba(226,236,241,0.74)", fontWeight: 400 }}>{TEXT.panel.wholeCity}</div>
                                 {([
-                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint"],
                                     [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns"],
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint"],
                                     [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns"]
                                 ] as const).map(([label, hidden, setHidden, tip]) => (
-                                    <div key={tip} onMouseEnter={() => showPanelTooltip(tip)} onMouseLeave={hidePanelTooltip} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
+                                    <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
                                         <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={hidden}
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
-                                            style={{ minWidth: "48rem", minHeight: "24rem", flexShrink: 0 }}>
-                                            {hidden ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
+                                            style={{ width: "44rem", height: "22rem", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: hidden ? "flex-end" : "flex-start", paddingLeft: "3rem", paddingRight: "3rem", borderTopLeftRadius: "11rem", borderTopRightRadius: "11rem", borderBottomLeftRadius: "11rem", borderBottomRightRadius: "11rem", backgroundColor: hidden ? "#287e9b" : "#485661" }}>
+                                            <span style={{ width: hoveredMarking === tip ? "16rem" : "14rem", height: hoveredMarking === tip ? "16rem" : "14rem", borderTopLeftRadius: "8rem", borderTopRightRadius: "8rem", borderBottomLeftRadius: "8rem", borderBottomRightRadius: "8rem", backgroundColor: hoveredMarking === tip ? "#ffffff" : "#e9f3fa" }} />
                                         </Button>
                                     </div>
                                 ))}

@@ -87,25 +87,6 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
             }}
         >
             <div style={{ display: "flex", alignItems: "center", paddingLeft: "4rem", flex: 1, minWidth: "0", overflow: "hidden" }}>
-                <img
-                    src={speedLimitIcon}
-                    alt=""
-                    onMouseEnter={() => {
-                        hidePanelTooltip();
-                        setIsGuideHovered(true);
-                    }}
-                    onMouseLeave={() => {
-                        setIsGuideHovered(false);
-                    }}
-                    style={{
-                        width: isGuideHovered ? "25rem" : "23rem",
-                        height: isGuideHovered ? "25rem" : "23rem",
-                        marginRight: "5rem",
-                        flexShrink: 0,
-                        marginLeft: "-2rem",
-                        opacity: isGuideHovered ? 1 : 0.92
-                    }}
-                />
                 <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
                         ["limits", speedLimitsTab],
@@ -165,7 +146,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "limits" ? <img src={speedLimitIcon} alt="" style={{ width: hoveredTab === view ? "25rem" : "23rem", height: hoveredTab === view ? "25rem" : "23rem", pointerEvents: "none" }} /> : view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",

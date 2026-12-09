@@ -38,6 +38,7 @@ const splitLines = (value: string | null): string[] => value === null ? [] : val
 const buildText = (lookup: TextLookup) => ({
     inCity: {
         toolbar: {
+            title: text(lookup, "toolbar.title"),
             tooltip: text(lookup, "toolbar.tooltip")
         },
         hint: {

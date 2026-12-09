@@ -28,7 +28,7 @@ export const SpeedToolToolbarButton = () => {
     };
 
     return (
-        <Tooltip tooltip={TEXT.toolbar.tooltip}>
+        <Tooltip tooltip={<div><div style={{ fontWeight: 700 }}>{TEXT.toolbar.title}</div><div>{TEXT.toolbar.tooltip}</div></div>}>
             <Button
                 variant="floating"
                 className={classNames({ [styles.selected]: toolActive }, styles.toggle)}
