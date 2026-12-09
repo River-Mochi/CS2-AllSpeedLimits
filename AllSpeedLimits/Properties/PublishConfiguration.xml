@@ -40,8 +40,8 @@ Open ASL, then click a road or any network to open the full panel.
 - Hide roadside speed limit signs and poles.
 
 - **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
-- **Performance-friendly:** Changes are spread across frames to minimize stutter, then the system goes idle.
-- Counts show the initial number of matching objects when enabled, not a running total.
+- **Performance:** Lightweight. Initial whole-city changes are spread across frames, then the system goes idle. New roads and signs automatically inherit the visibility settings.
+- **Counts:** Show the initial number of matching objects when enabled, not a running total. Newly added roads still respect your settings without updating these counts.
 
 Actual speed limits remain unchanged. No road regeneration or continuous background filtering.
 
