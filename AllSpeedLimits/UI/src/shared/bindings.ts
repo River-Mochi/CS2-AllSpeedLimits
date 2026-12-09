@@ -211,6 +211,8 @@ export const TOOL_PANEL_Y = bindValue<number>(
   MOD_ID,
   "BINDING:TOOL_PANEL_Y"
 );
+export const HINT_PANEL_X = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_X");
+export const HINT_PANEL_Y = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_Y");
 export const SELECTION_INFO_EXPANDED = bindValue<boolean>(
   MOD_ID,
   "BINDING:SELECTION_INFO_EXPANDED"
@@ -286,6 +288,11 @@ export function SetHideStreetNameSigns(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_NAME_SIGNS", hidden);
 }
 
+export const HIDE_ROADSIDE_SPEED_SIGNS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_ROADSIDE_SPEED_SIGNS");
+export function SetHideRoadsideSpeedSigns(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_ROADSIDE_SPEED_SIGNS", hidden);
+}
+
 export function SetHideSpeedMarkers(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_MARKERS", hidden);
 }
@@ -296,6 +303,10 @@ export function SetStatsExpanded(expanded: boolean) {
 
 export function SaveToolPanelPosition(x: number, y: number) {
   trigger(MOD_ID, "TRIGGER:SET_TOOL_PANEL_POSITION", Math.round(x), Math.round(y));
+}
+
+export function SaveHintPanelPosition(x: number, y: number) {
+  trigger(MOD_ID, "TRIGGER:SET_HINT_PANEL_POSITION", Math.round(x), Math.round(y));
 }
 
 export function SetSelectionInfoExpanded(expanded: boolean) {
@@ -354,7 +365,8 @@ function defaultPanelPosition() {
   return { x: window.innerWidth - 600, y: 100 };
 }
 
-let hintPanelPosition = clampToViewport(defaultPanelPosition());
+// The first-use prompt belongs below the GameTopLeft toolbar.
+let hintPanelPosition = clampToViewport({ x: PANEL_LEFT_MARGIN_PX, y: 100 });
 
 export function getHintPanelPosition() {
   hintPanelPosition = clampToViewport(hintPanelPosition);

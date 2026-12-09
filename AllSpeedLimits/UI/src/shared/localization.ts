@@ -68,6 +68,7 @@ const buildText = (lookup: TextLookup) => ({
             markingsTab: text(lookup, "panel.markingsTab"),
             hideSpeedPaint: text(lookup, "panel.hideSpeedPaint"),
             hideStreetNameSigns: text(lookup, "panel.hideStreetNameSigns"),
+            hideRoadsideSpeedSigns: text(lookup, "panel.hideRoadsideSpeedSigns"),
             allPathsTab: text(lookup, "panel.allPathsTab"),
             bicycle: {
                 heading: text(lookup, "bicycle.heading"),
@@ -140,6 +141,9 @@ const buildText = (lookup: TextLookup) => ({
         tooltips: {
             panelTitle: text(lookup, "tooltips.panelTitle"),
             draggable: text(lookup, "tooltips.draggable"),
+            hideSpeedPaint: text(lookup, "tooltips.hideSpeedPaint"),
+            hideStreetNameSigns: text(lookup, "tooltips.hideStreetNameSigns"),
+            hideRoadsideSpeedSigns: text(lookup, "tooltips.hideRoadsideSpeedSigns"),
             selectedSegment: text(lookup, "tooltips.selectedSegment"),
             currentSpeed: text(lookup, "tooltips.currentSpeed"),
             presets: text(lookup, "tooltips.presets"),

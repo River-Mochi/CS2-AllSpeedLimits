@@ -82,6 +82,7 @@ namespace RoadRailSpeeds
 
         private bool m_HideSpeedPaint;
         private bool m_HideStreetNameSigns;
+        private bool m_HideRoadsideSpeedSigns;
 
         [SettingsUIHidden]
         public bool HideSpeedPaint
@@ -111,6 +112,20 @@ namespace RoadRailSpeeds
             }
         }
 
+        [SettingsUIHidden]
+        public bool HideRoadsideSpeedSigns
+        {
+            get => m_HideRoadsideSpeedSigns;
+            set
+            {
+                if (m_HideRoadsideSpeedSigns != value)
+                {
+                    m_HideRoadsideSpeedSigns = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
         private void RequestMarkingVisibilityRefresh()
         {
             // Deserialization/default settings instances must not wake the live system.
@@ -135,6 +150,12 @@ namespace RoadRailSpeeds
 
         [SettingsUIHidden]
         public int ToolPanelPositionY { get; set; } = -1;
+
+        [SettingsUIHidden]
+        public int HintPanelPositionX { get; set; } = -1;
+
+        [SettingsUIHidden]
+        public int HintPanelPositionY { get; set; } = -1;
 
         [SettingsUIHidden]
         public bool SelectionInfoExpanded { get; set; } = true;
@@ -386,9 +407,12 @@ namespace RoadRailSpeeds
             TooltipFontScale = 110;
             HideSpeedPaint = false;
             HideStreetNameSigns = false;
+            HideRoadsideSpeedSigns = false;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;
+            HintPanelPositionX = -1;
+            HintPanelPositionY = -1;
             SelectionInfoExpanded = true;
             SliderExpanded = true;
             WholeCityExpanded = true;

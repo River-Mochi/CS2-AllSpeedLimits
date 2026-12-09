@@ -28,6 +28,8 @@ import {
     SetHideSpeedPaint,
     HIDE_STREET_NAME_SIGNS,
     SetHideStreetNameSigns,
+    HIDE_ROADSIDE_SPEED_SIGNS,
+    SetHideRoadsideSpeedSigns,
     HIDE_SPEED_MARKERS,
     UNIT_MODE,
     CITY_CAR_TOTAL,
@@ -157,6 +159,7 @@ export const SpeedToolWindow = () => {
     const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
+    const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -673,15 +676,15 @@ export const SpeedToolWindow = () => {
         SetStatsExpanded(nextValue);
     };
 
-    const handleMouseDown = (event: React.MouseEvent) => {
-        if (shouldIgnorePanelDragTarget(event.target)) {
+    const handleMouseDown = (event: React.MouseEvent, onTap?: () => void) => {
+        if (event.button !== 0 || (!onTap && shouldIgnorePanelDragTarget(event.target))) {
             return;
         }
 
         event.preventDefault();
         event.stopPropagation();
         hidePanelTooltip();
-        startDragging(event.clientX, event.clientY);
+        startDragging(event.clientX, event.clientY, onTap, onTap ? event.currentTarget.getBoundingClientRect() : undefined);
     };
 
     useEffect(() => {
@@ -1187,14 +1190,15 @@ export const SpeedToolWindow = () => {
                             <div>
                                 <div style={{ marginBottom: "6rem", fontWeight: 700 }}>{TEXT.panel.wholeCity}</div>
                                 {([
-                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint],
-                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns]
-                                ] as const).map(([label, hidden, setHidden]) => (
-                                    <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
-                                        <span>{label}</span>
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint"],
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns"],
+                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns"]
+                                ] as const).map(([label, hidden, setHidden, tip]) => (
+                                    <div key={tip} onMouseEnter={() => showPanelTooltip(tip)} onMouseLeave={hidePanelTooltip} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
+                                        <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={hidden}
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
-                                            style={{ minWidth: "48rem", minHeight: "24rem" }}>
+                                            style={{ minWidth: "48rem", minHeight: "24rem", flexShrink: 0 }}>
                                             {hidden ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
                                         </Button>
                                     </div>

@@ -11,10 +11,10 @@
 
 import { Tooltip } from "cs2/ui";
 import type { MouseEvent } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VanillaComponentResolver } from "../utils/vanilla/VanillaComponentResolver";
 import { useText } from "../shared/localization";
-import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN } from "../shared/bindings";
+import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN, HINT_PANEL_X, HINT_PANEL_Y, SaveHintPanelPosition } from "../shared/bindings";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { CompactInvisibleNetworkButton } from "../panel/components/SelectionFilterControls";
 import { shouldIgnorePanelDragTarget, useHintPanelPosition } from "../shared/useSharedPanelPosition";
@@ -32,15 +32,28 @@ export const SpeedToolHint = () => {
     // Only show when tool is active but no selection has been made yet
     const shouldShow = toolActive && selectionCounter === 0 && !allPathsOpen && !mainPanelOpen;
 
-    const { panelRef, position, isDragging, startDragging } = useHintPanelPosition();
+    const savedX = useSafeBinding(HINT_PANEL_X, -1);
+    const savedY = useSafeBinding(HINT_PANEL_Y, -1);
+    const { panelRef, position, isDragging, startDragging, moveTo } = useHintPanelPosition(
+        { x: savedX, y: savedY }, next => SaveHintPanelPosition(next.x, next.y)
+    );
     const [isCloseHovered, setIsCloseHovered] = useState(false);
+    const initialAnchorRef = useRef(false);
+    useEffect(() => {
+        if (!shouldShow || initialAnchorRef.current || savedX >= 0 && savedY >= 0) return;
+        initialAnchorRef.current = true;
+        const toolbar = document.querySelector('[data-asl-toolbar-icon="true"]')?.getBoundingClientRect();
+        if (toolbar !== undefined) {
+            moveTo({ x: 10, y: Math.max(100, toolbar.bottom + 12) });
+        }
+    }, [shouldShow, savedX, savedY]);
 
     const handleClose = () => {
         SetToolActive(false);
     };
 
     const handleMouseDown = (event: MouseEvent) => {
-        if (shouldIgnorePanelDragTarget(event.target)) {
+        if (event.button !== 0 || shouldIgnorePanelDragTarget(event.target)) {
             return;
         }
 
@@ -70,7 +83,7 @@ export const SpeedToolHint = () => {
                 paddingRight: kInvisibleButtonOnRight ? "22rem" : "34rem",
                 fontSize: "18rem",
                 fontWeight: 700,
-                color: "rgba(229, 244, 252, 0.90)",
+                color: "#D9F4FF",
                 lineHeight: "1.2"
             }}>
                 {TEXT.hint.instruction}

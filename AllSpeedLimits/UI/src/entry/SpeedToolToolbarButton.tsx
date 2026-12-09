@@ -36,6 +36,7 @@ export const SpeedToolToolbarButton = () => {
             >
                 <img 
                     src={iconSvg}
+                    data-asl-toolbar-icon="true"
                     style={{ 
                         width: "100%",
                         height: "100%"

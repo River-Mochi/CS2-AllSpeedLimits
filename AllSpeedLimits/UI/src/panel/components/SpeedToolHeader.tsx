@@ -10,7 +10,7 @@
 // Purpose: Title-bar UI for the speed tool panel.
 
 import { Button, Tooltip } from "cs2/ui";
-import type { Dispatch, MouseEvent, SetStateAction } from "react";
+import { useState, type Dispatch, type MouseEvent, type SetStateAction } from "react";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 import speedLimitIcon from "../../images/icon-speedlimit30-classic1.svg";
 import bicycleTabIcon from "../../images/asl-bicycle-tab.svg";
@@ -36,7 +36,7 @@ type SpeedToolHeaderProps = {
     setIsGuideHovered: Dispatch<SetStateAction<boolean>>;
     setIsHelpHovered: Dispatch<SetStateAction<boolean>>;
     setIsMarkersHovered: Dispatch<SetStateAction<boolean>>;
-    onMouseDown: (event: MouseEvent) => void;
+    onMouseDown: (event: MouseEvent, onTap?: () => void) => void;
     onClose: () => void;
     onToggleMarkers: () => void;
     hidePanelTooltip: () => void;
@@ -70,12 +70,13 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
         showBikesTooltip
     } = props;
 
+    const [hoveredTab, setHoveredTab] = useState<"limits" | "paths" | "markings" | null>(null);
     const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
     const disabledIconColor = "#FFD264";
 
     return (
         <div
-            onMouseDown={onMouseDown}
+            onMouseDown={event => onMouseDown(event)}
             style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -108,8 +109,8 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                 <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
                         ["limits", speedLimitsTab],
-                        ["paths", allPathsTab],
-                        ["markings", props.markingsTab]
+                        ["markings", props.markingsTab],
+                        ["paths", allPathsTab]
                     ] as const).map(([view, label]) => (
                         <button
                             key={view}
@@ -118,19 +119,30 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                             aria-selected={activeView === view}
                             title={label}
                             aria-label={label}
-                            onMouseDown={(event: MouseEvent) => event.stopPropagation()}
-                            onClick={() => { hidePanelTooltip(); onViewChange(view); }}
-                            onMouseEnter={view === "paths" ? showBikesTooltip : undefined}
-                            onMouseLeave={view === "paths" ? hidePanelTooltip : undefined}
+                            onMouseDown={(event: MouseEvent) => onMouseDown(event, () => { hidePanelTooltip(); onViewChange(view); })}
+                            onKeyDown={event => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    if (!event.repeat) { hidePanelTooltip(); onViewChange(view); }
+                                }
+                            }}
+                            onMouseEnter={() => {
+                                setHoveredTab(view);
+                                if (view === "paths") showBikesTooltip();
+                            }}
+                            onMouseLeave={() => {
+                                setHoveredTab(null);
+                                if (view === "paths") hidePanelTooltip();
+                            }}
                             style={{
-                                color: activeView === view ? "#EFFAFF" : "rgba(218, 235, 244, 0.77)",
+                                color: hoveredTab === view ? "#FFFFFF" : activeView === view ? "#EFFAFF" : "#D5E7F0",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                fontSize: "12rem",
+                                fontSize: hoveredTab === view ? "12.5rem" : "12rem",
                                 fontWeight: activeView === view ? 700 : 550,
-                                backgroundColor: activeView === view
-                                    ? "rgba(92, 161, 192, 0.22)" : "rgba(92, 161, 192, 0.08)",
+                                backgroundColor: hoveredTab === view ? "rgba(110, 193, 225, 0.33)" : activeView === view
+                                    ? "rgba(92, 161, 192, 0.30)" : "rgba(92, 161, 192, 0.17)",
                                 borderWidth: "0",
                                 borderStyle: "solid",
                                 position: "relative",
@@ -143,17 +155,17 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 paddingBottom: "4rem",
                                 paddingLeft: "4rem",
                                 paddingRight: "4rem",
-                                marginRight: view === "limits" ? "3rem" : "0",
+                                marginRight: view === "paths" ? "0" : "4rem",
                                 flexShrink: 1,
                                 minWidth: "0",
                                 maxWidth: "135rem",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
                                 whiteSpace: "nowrap",
-                                cursor: "pointer"
+                                cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: "23rem", height: "19rem", flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",

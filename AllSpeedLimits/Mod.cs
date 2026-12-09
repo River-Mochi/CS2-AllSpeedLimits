@@ -198,7 +198,7 @@ namespace RoadRailSpeeds
                 World world = World.DefaultGameObjectInjectionWorld;
                 if (world != null && world.IsCreated)
                 {
-                    world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>()?.SetVisibility(false, false);
+                    world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>()?.SetVisibility(false, false, false);
                 }
 
                 Settings.UnregisterInOptionsUI();

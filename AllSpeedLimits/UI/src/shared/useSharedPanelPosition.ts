@@ -85,7 +85,7 @@ const usePanelPosition = (
     const [isDragging, setIsDragging] = useState(false);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const positionRef = useRef<PanelPosition>(position);
-    const dragRef = useRef<DragState | null>(null);
+    const dragCleanupRef = useRef<(() => void) | null>(null);
 
     const setPosition = (nextPosition: PanelPosition) => {
         positionRef.current = nextPosition;
@@ -158,19 +158,34 @@ const usePanelPosition = (
         window.requestAnimationFrame(clampMountedPanel);
     }, [savedPosition?.x, savedPosition?.y]);
 
-    useEffect(() => {
-        if (!isDragging) {
+    // Like City Watchdog: listen immediately on mouse-down, move only after five
+    // pixels, and run a tab action only on a real click inside its starting bounds.
+    const startDragging = (clientX: number, clientY: number, onTap?: () => void, tapBounds?: DOMRect) => {
+        const rect = panelRef.current?.getBoundingClientRect();
+        if (rect === undefined) {
             return;
         }
 
-        const handleMouseMove = (event: MouseEvent) => {
-            const dragState = dragRef.current;
-            if (dragState === null) {
-                return;
-            }
+        dragCleanupRef.current?.();
+        const dragState: DragState = {
+            startX: clientX, startY: clientY,
+            initialX: positionRef.current.x, initialY: positionRef.current.y,
+            originLeft: rect.left, originTop: rect.top,
+            originWidth: rect.width, originHeight: rect.height
+        };
+        let moved = false;
+        let pendingPosition = positionRef.current;
+        let frame: number | null = null;
 
+        const handleMouseMove = (event: MouseEvent) => {
             const deltaX = event.clientX - dragState.startX;
             const deltaY = event.clientY - dragState.startY;
+            if (!moved) {
+                if (deltaX * deltaX + deltaY * deltaY < 25) return;
+                moved = true;
+                setIsDragging(true);
+            }
+
             let nextX = dragState.initialX + deltaX;
             let nextY = dragState.initialY + deltaY;
             const nextLeft = dragState.originLeft + deltaX;
@@ -180,55 +195,56 @@ const usePanelPosition = (
             const rightLimit = window.innerWidth - PANEL_RIGHT_MARGIN_PX;
             const bottomLimit = window.innerHeight - PANEL_BOTTOM_MARGIN_PX;
 
-            if (nextLeft < PANEL_LEFT_MARGIN_PX) {
-                nextX += PANEL_LEFT_MARGIN_PX - nextLeft;
-            }
-            if (nextTop < PANEL_TOP_MARGIN_PX) {
-                nextY += PANEL_TOP_MARGIN_PX - nextTop;
-            }
-            if (nextRight > rightLimit) {
-                nextX -= nextRight - rightLimit;
-            }
-            if (nextBottom > bottomLimit) {
-                nextY -= nextBottom - bottomLimit;
-            }
+            if (nextLeft < PANEL_LEFT_MARGIN_PX) nextX += PANEL_LEFT_MARGIN_PX - nextLeft;
+            if (nextTop < PANEL_TOP_MARGIN_PX) nextY += PANEL_TOP_MARGIN_PX - nextTop;
+            if (nextRight > rightLimit) nextX -= nextRight - rightLimit;
+            if (nextBottom > bottomLimit) nextY -= nextBottom - bottomLimit;
+            pendingPosition = { x: nextX, y: nextY };
 
-            setPosition({ x: nextX, y: nextY });
+            if (frame === null) {
+                frame = window.requestAnimationFrame(() => {
+                    frame = null;
+                    setPosition(pendingPosition);
+                });
+            }
         };
 
-        const handleMouseUp = () => {
-            dragRef.current = null;
-            setIsDragging(false);
-            saveStoredPosition?.(positionRef.current);
-        };
-
-        window.addEventListener("mousemove", handleMouseMove);
-        window.addEventListener("mouseup", handleMouseUp);
-
-        return () => {
+        const cleanup = () => {
             window.removeEventListener("mousemove", handleMouseMove);
             window.removeEventListener("mouseup", handleMouseUp);
+            window.removeEventListener("blur", handleBlur);
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            dragCleanupRef.current = null;
         };
-    }, [isDragging]);
 
-    const startDragging = (clientX: number, clientY: number) => {
-        const rect = panelRef.current?.getBoundingClientRect();
-        if (rect === undefined) {
-            return;
-        }
-
-        setIsDragging(true);
-        dragRef.current = {
-            startX: clientX,
-            startY: clientY,
-            initialX: positionRef.current.x,
-            initialY: positionRef.current.y,
-            originLeft: rect.left,
-            originTop: rect.top,
-            originWidth: rect.width,
-            originHeight: rect.height
+        const finish = (tap: boolean) => {
+            cleanup();
+            if (moved) {
+                setIsDragging(false);
+                setPosition(pendingPosition);
+                saveStoredPosition?.(pendingPosition);
+            } else if (tap) {
+                onTap?.();
+            }
         };
+
+        const handleMouseUp = (event: MouseEvent) => {
+            if (event.button !== 0) return;
+            handleMouseMove(event);
+            const inside = tapBounds !== undefined &&
+                event.clientX >= tapBounds.left && event.clientX <= tapBounds.right &&
+                event.clientY >= tapBounds.top && event.clientY <= tapBounds.bottom;
+            finish(inside);
+        };
+
+        const handleBlur = () => finish(false);
+        dragCleanupRef.current = cleanup;
+        window.addEventListener("mousemove", handleMouseMove);
+        window.addEventListener("mouseup", handleMouseUp);
+        window.addEventListener("blur", handleBlur);
     };
+
+    useEffect(() => () => dragCleanupRef.current?.(), []);
 
     // Programmatic jumps used to re-anchor the tool panel next to a fresh segment click. Keep this
     // as a no-op so the panel remembers where the player parked it during the current session.
@@ -244,11 +260,15 @@ const usePanelPosition = (
         position,
         isDragging,
         startDragging,
+        moveTo: (nextPosition: PanelPosition) => setPosition(clampToViewport(nextPosition)),
         snapTo
     };
 };
 
-export const useHintPanelPosition = () => usePanelPosition(getHintPanelPosition, setHintPanelPosition);
+export const useHintPanelPosition = (
+    savedPosition?: PanelPosition,
+    saveStoredPosition?: (position: PanelPosition) => void
+) => usePanelPosition(getHintPanelPosition, setHintPanelPosition, savedPosition, saveStoredPosition);
 
 export const useToolPanelPosition = (
     savedPosition?: PanelPosition,
