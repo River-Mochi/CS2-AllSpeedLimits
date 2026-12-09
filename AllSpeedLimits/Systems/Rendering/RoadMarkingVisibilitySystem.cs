@@ -43,7 +43,9 @@ namespace RoadRailSpeeds.Systems
         private EntityQuery m_Instances;
         private readonly Dictionary<Entity, HiddenPrefab> m_Owned = new Dictionary<Entity, HiddenPrefab>();
         private const int kRefreshPerFrame = 256;
-        private readonly Queue<Entity> m_PendingRefresh = new Queue<Entity>();
+        private readonly List<Entity> m_PendingRefresh = new List<Entity>();
+        private int m_PendingRefreshIndex;
+        private int PendingRefreshCount => m_PendingRefresh.Count - m_PendingRefreshIndex;
         private bool m_GameLoaded;
         private bool m_HidePaint;
         private bool m_HideNames;
@@ -87,7 +89,7 @@ namespace RoadRailSpeeds.Systems
         internal void RequestRefresh()
         {
             Enabled = m_GameLoaded &&
-                (m_PendingRefresh.Count > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
+                (PendingRefreshCount > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
                  m_HideNames != (Mod.Settings?.HideStreetNameSigns == true) ||
                  m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true));
         }
@@ -116,7 +118,7 @@ namespace RoadRailSpeeds.Systems
             finally
             {
                 // No ASL rendering job or city query between changes.
-                Enabled = m_PendingRefresh.Count > 0;
+                Enabled = PendingRefreshCount > 0;
             }
         }
 
@@ -377,6 +379,7 @@ namespace RoadRailSpeeds.Systems
         private void RestoreAllBeforeLoad()
         {
             m_PendingRefresh.Clear();
+            m_PendingRefreshIndex = 0;
             if (m_Owned.Count > 0)
             {
                 Dependency.Complete();
@@ -443,7 +446,7 @@ namespace RoadRailSpeeds.Systems
             {
                 // One structural batch, before vanilla PreCullingSystem. Never mark
                 // road owners Updated; only these render instances need new batches.
-                for (int i = 0; i < redraw.Length; i++) m_PendingRefresh.Enqueue(redraw[i]);
+                for (int i = 0; i < redraw.Length; i++) m_PendingRefresh.Add(redraw[i]);
             }
 
             gatherMs = ElapsedMs(start, gathered);
@@ -452,14 +455,14 @@ namespace RoadRailSpeeds.Systems
 
         internal void DrainRefresh(int limit)
         {
-            if (m_PendingRefresh.Count == 0) return;
+            if (PendingRefreshCount == 0) return;
             long start = Stopwatch.GetTimestamp();
             using NativeList<Entity> batch = new NativeList<Entity>(Allocator.Temp);
             HashSet<Entity> seen = new HashSet<Entity>();
             int checkedCount = 0;
-            while (m_PendingRefresh.Count > 0 && checkedCount < limit)
+            while (PendingRefreshCount > 0 && checkedCount < limit)
             {
-                Entity entity = m_PendingRefresh.Dequeue();
+                Entity entity = m_PendingRefresh[m_PendingRefreshIndex++];
                 checkedCount++;
                 if (EntityManager.Exists(entity) && EntityManager.HasComponent<MeshBatch>(entity) &&
                     !EntityManager.HasComponent<Deleted>(entity) && !EntityManager.HasComponent<BatchesUpdated>(entity))
@@ -470,7 +473,12 @@ namespace RoadRailSpeeds.Systems
                 if (limit != int.MaxValue && ElapsedMs(start, Stopwatch.GetTimestamp()) >= 1.0) break;
             }
             if (batch.Length > 0) EntityManager.AddComponent<BatchesUpdated>(batch.AsArray());
-            if (m_PendingRefresh.Count == 0) LogUtils.Info("[ASL] Markings refresh complete; idle");
+            if (PendingRefreshCount == 0)
+            {
+                m_PendingRefresh.Clear();
+                m_PendingRefreshIndex = 0;
+                LogUtils.Info("[ASL] Markings refresh complete; idle");
+            }
         }
 
         private static double ElapsedMs(long start, long end)
