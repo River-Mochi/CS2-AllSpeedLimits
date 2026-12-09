@@ -1,8 +1,8 @@
 {
   "panel.markingsTab": "Markings",
-  "panel.hideSpeedPaint": "Hide painted speed limits",
+  "panel.hideSpeedPaint": "Hide painted speeds",
   "panel.hideStreetNameSigns": "Hide street name signs",
-  "panel.hideRoadsideSpeedSigns": "Hide roadside speed signs",
+  "panel.hideRoadsideSpeedSigns": "Hide speed signs",
   "tooltips.hideSpeedPaint": "Painted white speed numbers on roads. Initial count at activation; not a running total.",
   "tooltips.hideStreetNameSigns": "Corner street name signs + poles (Chirper). Initial count at activation; not a running total.",
   "tooltips.hideRoadsideSpeedSigns": "Roadside speed limit signs + poles. Initial count at activation; not a running total.",
