@@ -155,6 +155,11 @@ namespace RoadRailSpeeds.Systems
             RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances,
                 out int redrawCount, out double gatherMs, out double markMs);
 
+            World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.PublishMarkingCounts(
+                paintChanged ? (hidePaint ? paintInstances : -1) : (int?)null,
+                namesChanged ? (hideNames ? streetInstances : -1) : (int?)null,
+                roadsideChanged ? (hideRoadsideSpeed ? roadsideInstances : -1) : (int?)null);
+
             int paintPrefabs = 0;
             int streetPrefabs = 0;
             int roadsidePrefabs = 0;
@@ -395,6 +400,7 @@ namespace RoadRailSpeeds.Systems
             m_HideNames = false;
             m_HideRoadsideSpeed = false;
             m_LoggedSignCandidates = false;
+            World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.PublishMarkingCounts(-1, -1, -1);
         }
 
         private void RefreshInstances(Dictionary<Entity, byte> changed, out int scanned,

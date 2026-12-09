@@ -72,6 +72,9 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<int> m_PanelSliderIncrementBinding = null!;
         private ValueBindingHelper<int> m_TooltipFontScaleBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedPaintBinding = null!;
+        private ValueBindingHelper<int> m_InitialPaintCountBinding = null!;
+        private ValueBindingHelper<int> m_InitialStreetCountBinding = null!;
+        private ValueBindingHelper<int> m_InitialRoadsideCountBinding = null!;
         private ValueBindingHelper<bool> m_HideStreetNameSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideRoadsideSpeedSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedMarkersBinding = null!;
@@ -153,6 +156,9 @@ namespace RoadRailSpeeds.Systems
             m_PanelSliderIncrementBinding = CreateBinding("PANEL_SLIDER_INCREMENT", 10);
             m_TooltipFontScaleBinding = CreateBinding("TOOLTIP_FONT_SCALE", 110);
             m_HideSpeedPaintBinding = CreateBinding("HIDE_SPEED_PAINT", false);
+            m_InitialPaintCountBinding = CreateBinding("INITIAL_PAINT_COUNT", -1);
+            m_InitialStreetCountBinding = CreateBinding("INITIAL_STREET_COUNT", -1);
+            m_InitialRoadsideCountBinding = CreateBinding("INITIAL_ROADSIDE_COUNT", -1);
             m_HideStreetNameSignsBinding = CreateBinding("HIDE_STREET_NAME_SIGNS", false);
             m_HideRoadsideSpeedSignsBinding = CreateBinding("HIDE_ROADSIDE_SPEED_SIGNS", false);
             m_HideSpeedMarkersBinding = CreateBinding("HIDE_SPEED_MARKERS", false);
@@ -398,6 +404,13 @@ namespace RoadRailSpeeds.Systems
         protected override void OnProcess()
         {
             // This info-section system updates through OnUpdate and explicit RequestUpdate calls.
+        }
+
+        internal void PublishMarkingCounts(int? paint, int? street, int? roadside)
+        {
+            if (paint.HasValue && m_InitialPaintCountBinding != null) m_InitialPaintCountBinding.Value = paint.Value;
+            if (street.HasValue && m_InitialStreetCountBinding != null) m_InitialStreetCountBinding.Value = street.Value;
+            if (roadside.HasValue && m_InitialRoadsideCountBinding != null) m_InitialRoadsideCountBinding.Value = roadside.Value;
         }
 
         protected override void OnUpdate()

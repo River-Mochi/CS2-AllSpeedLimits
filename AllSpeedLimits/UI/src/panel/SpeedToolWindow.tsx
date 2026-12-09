@@ -27,6 +27,9 @@ import {
     HIDE_SPEED_PAINT,
     SetHideSpeedPaint,
     HIDE_STREET_NAME_SIGNS,
+    INITIAL_PAINT_COUNT,
+    INITIAL_STREET_COUNT,
+    INITIAL_ROADSIDE_COUNT,
     SetHideStreetNameSigns,
     HIDE_ROADSIDE_SPEED_SIGNS,
     SetHideRoadsideSpeedSigns,
@@ -161,6 +164,9 @@ export const SpeedToolWindow = () => {
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
     const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
+    const initialPaintCount = useSafeBinding(INITIAL_PAINT_COUNT, -1);
+    const initialStreetCount = useSafeBinding(INITIAL_STREET_COUNT, -1);
+    const initialRoadsideCount = useSafeBinding(INITIAL_ROADSIDE_COUNT, -1);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
     const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
@@ -1194,13 +1200,14 @@ export const SpeedToolWindow = () => {
                             <div>
                                 <div style={{ marginBottom: "10rem", fontSize: "13rem", color: "rgba(226,236,241,0.74)", fontWeight: 400 }}>{TEXT.panel.wholeCity}</div>
                                 {([
-                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
-                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1],
-                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2]
-                                ] as const).map(([label, hidden, setHidden, tip, icon]) => (
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0, initialStreetCount],
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1, initialPaintCount],
+                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2, initialRoadsideCount]
+                                ] as const).map(([label, hidden, setHidden, tip, icon, count]) => (
                                     <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
                                         <img src={icon} alt="" style={{ width: "26rem", height: "26rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
                                         <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
+                                        {hidden && count >= 0 && <span style={{ fontSize: "11rem", color: "rgba(226,236,241,0.74)", marginRight: "6rem", flexShrink: 0 }}>{formatCount(count)}</span>}
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral"
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
                                             style={{ width: "44rem", height: "22rem", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: hidden ? "flex-end" : "flex-start", paddingLeft: "3rem", paddingRight: "3rem", borderTopLeftRadius: "11rem", borderTopRightRadius: "11rem", borderBottomLeftRadius: "11rem", borderBottomRightRadius: "11rem", backgroundColor: hidden ? "#287e9b" : "#485661" }}>

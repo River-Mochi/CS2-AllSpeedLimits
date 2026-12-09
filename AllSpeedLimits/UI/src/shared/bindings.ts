@@ -402,3 +402,7 @@ export function SetShowInvisible(enabled: boolean) {
 export function ResetCityPathDefaults() {
   trigger(MOD_ID, "TRIGGER:RESET_CITY_PATHS");
 }
+
+export const INITIAL_PAINT_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_PAINT_COUNT");
+export const INITIAL_STREET_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_STREET_COUNT");
+export const INITIAL_ROADSIDE_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_ROADSIDE_COUNT");

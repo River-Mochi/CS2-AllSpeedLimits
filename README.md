@@ -24,7 +24,11 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
 
-Visual hiding only, not deletion. Original objects remain intact and can be shown again anytime. No road regeneration or continuous background filtering. Changes are spread across frames to reduce stutter in large cities. Actual speed limits are unaffected.
+- **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
+- **Performance-friendly:** Changes are spread across frames to minimize stutter, then the system goes idle.
+- Counts show the initial number of matching objects when enabled, not a running total.
+
+Actual speed limits remain unchanged. No road regeneration or continuous background filtering.
 
 ## Compatibility and saves
 
