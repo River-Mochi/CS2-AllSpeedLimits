@@ -18,6 +18,14 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 - **Bikes tab:** optional bicycle and electric scooter maximum speed, acceleration and braking. OFF by default. Leave OFF if another mod adjusts bicycle or scooter vehicle speeds; ASL does not continuously enforce its vehicle values.
 - Personal vehicle statistics, parked counts and a hidden-car diagnostic report in Options.
 
+### Markings tab — whole city
+
+- Hide street name signs and poles.
+- Hide painted speed limit numbers on roads.
+- Hide roadside speed limit signs and poles.
+
+Visual hiding only, not deletion. Original objects remain intact and can be shown again anytime. No road regeneration or continuous background filtering. Changes are spread across frames to reduce stutter in large cities. Actual speed limits are unaffected.
+
 ## Compatibility and saves
 
 - Remove the old Road Speed Adjuster (RSA) before using ASL. Existing custom limits can still be edited or reset.

@@ -95,6 +95,9 @@ import { useText } from "../shared/localization";
 import { Button } from "../shared/Button";
 import expandCollapseAllIcon from "../images/icon-expandCollapseAll.svg";
 import dragGripIcon from "../images/asl-drag-grip.svg";
+import markingIcon0 from "../images/marking-street-name.svg";
+import markingIcon1 from "../images/marking-speed-paint.svg";
+import markingIcon2 from "../images/marking-speed-sign.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
@@ -1191,11 +1194,12 @@ export const SpeedToolWindow = () => {
                             <div>
                                 <div style={{ marginBottom: "10rem", fontSize: "13rem", color: "rgba(226,236,241,0.74)", fontWeight: 400 }}>{TEXT.panel.wholeCity}</div>
                                 {([
-                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns"],
-                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint"],
-                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns"]
-                                ] as const).map(([label, hidden, setHidden, tip]) => (
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1],
+                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2]
+                                ] as const).map(([label, hidden, setHidden, tip, icon]) => (
                                     <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
+                                        <img src={icon} alt="" style={{ width: "26rem", height: "26rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
                                         <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral"
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}

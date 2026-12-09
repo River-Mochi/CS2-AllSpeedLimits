@@ -33,6 +33,14 @@ Open ASL, then click a road or any network to open the full panel.
 - **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
+### Markings tab — whole city
+
+- Hide street name signs and poles.
+- Hide painted speed limit numbers on roads.
+- Hide roadside speed limit signs and poles.
+
+Visual hiding only, not deletion. Original objects remain intact and can be shown again anytime. No road regeneration or continuous background filtering. Changes are spread across frames to reduce stutter in large cities. Actual speed limits are unaffected.
+
 ## Important
 
 * Remove old "Road Speed Adjuster" (RSA) mod before installing this (modder retired).
@@ -127,6 +135,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
+- New Markings tab: independently hide street name signs, painted speed numbers and roadside speed signs.
 - Updated for game version 1.7.0
 - New bicycle tab combines bike path and bicycle/scooter speed controls.
 - Removed pedestrian path slider because vanilla pathfinding overrides it.
