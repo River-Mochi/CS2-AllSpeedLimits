@@ -146,7 +146,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "limits" ? <img src={speedLimitIcon} alt="" style={{ width: hoveredTab === view ? "25rem" : "23rem", height: hoveredTab === view ? "25rem" : "23rem", pointerEvents: "none" }} /> : view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "limits" ? <><img src={speedLimitIcon} alt="" style={{ width: "23rem", height: "23rem", marginRight: "4rem", flexShrink: 0, pointerEvents: "none" }} /><span>{label}</span></> : view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",
