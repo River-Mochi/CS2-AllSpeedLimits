@@ -154,7 +154,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
                 topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 24);
             }
             content = renderTooltipBlock("", [text.tooltips.draggable]);
-        } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns") {
+        } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideFireHydrants" || panelTooltip === "hideElectricalBoxes") {
             maxWidth = "237rem";
             content = renderTooltipBlock(text.panel[panelTooltip], [text.tooltips[panelTooltip]]);
         } else if (panelTooltip === "bikesTab") {
