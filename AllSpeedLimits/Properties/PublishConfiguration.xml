@@ -38,6 +38,7 @@ Open ASL, then click a road or any network to open the full panel.
 - Hide street name signs and poles.
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
+- Hide decorative fire hydrants and electrical boxes.
 
 - **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
 - **Performance:** Lightweight. Initial whole-city changes are spread across frames, then the system goes idle. New roads and signs automatically inherit the visibility settings.
@@ -139,7 +140,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Roadside tab: independently hide street name signs, painted speed numbers and roadside speed signs.
+- New Roadside tab: independently hide street name signs, painted speed numbers, roadside speed signs, decorative fire hydrants and electrical boxes.
 - Updated for game version 1.7.0
 - New bicycle tab combines bike path and bicycle/scooter speed controls.
 - Removed pedestrian path slider because vanilla pathfinding overrides it.
