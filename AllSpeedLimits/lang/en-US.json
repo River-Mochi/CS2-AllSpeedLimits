@@ -1,5 +1,5 @@
 {
-  "panel.markingsTab": "Markings",
+  "panel.markingsTab": "Roadside",
   "panel.hideSpeedPaint": "Hide painted speeds",
   "panel.hideStreetNameSigns": "Hide street name signs",
   "panel.hideRoadsideSpeedSigns": "Hide speed signs",
@@ -128,7 +128,7 @@
   "stats.taxis.label": "Taxis",
   "stats.taxis.tooltip": "City taxis.",
   "stats.total": "Total",
-  "toolbar.title": "Speed Limits + Markings",
+  "toolbar.title": "Speed Limits + Roadside",
   "toolbar.tooltip": "Adjust speeds on roads, rails and other networks",
   "tooltips.apply": "Apply the new speed to selected segments.",
   "tooltips.applySubway": "Apply the New speed to every Subway track in the city.",
