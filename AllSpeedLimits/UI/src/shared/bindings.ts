@@ -293,6 +293,16 @@ export function SetHideRoadsideSpeedSigns(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_ROADSIDE_SPEED_SIGNS", hidden);
 }
 
+export const HIDE_ELECTRICAL_BOXES = bindValue<boolean>(MOD_ID, "BINDING:HIDE_ELECTRICAL_BOXES");
+export function SetHideElectricalBoxes(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_ELECTRICAL_BOXES", hidden);
+}
+
+export const HIDE_FIRE_HYDRANTS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_FIRE_HYDRANTS");
+export function SetHideFireHydrants(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_FIRE_HYDRANTS", hidden);
+}
+
 export function SetHideSpeedMarkers(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_MARKERS", hidden);
 }
@@ -406,3 +416,5 @@ export function ResetCityPathDefaults() {
 export const INITIAL_PAINT_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_PAINT_COUNT");
 export const INITIAL_STREET_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_STREET_COUNT");
 export const INITIAL_ROADSIDE_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_ROADSIDE_COUNT");
+export const INITIAL_BOX_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_BOX_COUNT");
+export const INITIAL_HYDRANT_COUNT = bindValue<number>(MOD_ID, "BINDING:INITIAL_HYDRANT_COUNT");
