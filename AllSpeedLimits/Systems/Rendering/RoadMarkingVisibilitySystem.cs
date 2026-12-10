@@ -40,6 +40,8 @@ namespace RoadRailSpeeds.Systems
 
         private PrefabSystem m_Prefabs = null!;
         private EntityQuery m_SignPrefabs;
+        private EntityQuery m_DecorationPrefabs;
+        private bool m_LoggedDecorationCandidates;
         private EntityQuery m_Instances;
         private readonly Dictionary<Entity, HiddenPrefab> m_Owned = new Dictionary<Entity, HiddenPrefab>();
         private const int kRefreshPerFrame = 256;
@@ -59,6 +61,9 @@ namespace RoadRailSpeeds.Systems
             m_Prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
             m_SignPrefabs = GetEntityQuery(
                 ComponentType.ReadOnly<TrafficSignData>(), ComponentType.ReadOnly<Game.Prefabs.SubMesh>(),
+                ComponentType.Exclude<Deleted>());
+            m_DecorationPrefabs = GetEntityQuery(
+                ComponentType.ReadOnly<StaticObjectData>(), ComponentType.ReadOnly<Game.Prefabs.SubMesh>(),
                 ComponentType.Exclude<Deleted>());
             // Prefab flags affect all instances using that exact prefab, including
             // manually placed instances and temporary previews, not just Secondary.
@@ -99,6 +104,11 @@ namespace RoadRailSpeeds.Systems
         {
             try
             {
+                if (!m_LoggedDecorationCandidates)
+                {
+                    m_LoggedDecorationCandidates = true;
+                    LogDecorationCandidates();
+                }
                 SetVisibility(Mod.Settings?.HideSpeedPaint == true, Mod.Settings?.HideStreetNameSigns == true,
                     Mod.Settings?.HideRoadsideSpeedSigns == true);
                 DrainRefresh(kRefreshPerFrame);
@@ -179,6 +189,40 @@ namespace RoadRailSpeeds.Systems
                 scanned, paintInstances, streetInstances, redrawCount, ElapsedMs(start, synced),
                 ElapsedMs(synced, prefabsDone), gatherMs, markMs, ElapsedMs(start, Stopwatch.GetTimestamp()),
                 hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances));
+        }
+
+        // Temporary read-only inventory for identifying sidewalk decoration prefabs.
+        // Runs once per city, on the first existing visibility request.
+        private void LogDecorationCandidates()
+        {
+            using NativeArray<Entity> entities = m_DecorationPrefabs.ToEntityArray(Allocator.Temp);
+            foreach (Entity entity in entities)
+            {
+                if (!m_Prefabs.TryGetPrefab(entity, out StaticObjectPrefab prefab) || prefab == null)
+                {
+                    continue;
+                }
+
+                string name = prefab.name;
+                if (name.IndexOf("hydrant", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("cabinet", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("electric", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("utility", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("box", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("transformer", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("power", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    name.IndexOf("switch", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
+                string utility = EntityManager.HasComponent<UtilityObjectData>(entity)
+                    ? EntityManager.GetComponentData<UtilityObjectData>(entity).m_UtilityTypes.ToString()
+                    : "none";
+                LogUtils.Info("[ASL] Roadside candidate: " + name + "; utility=" + utility +
+                    "; meshes=" + EntityManager.GetBuffer<Game.Prefabs.SubMesh>(entity, true).Length);
+            }
+            LogUtils.Info("[ASL] Roadside candidate inventory complete.");
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
@@ -400,6 +444,7 @@ namespace RoadRailSpeeds.Systems
             m_HideNames = false;
             m_HideRoadsideSpeed = false;
             m_LoggedSignCandidates = false;
+            m_LoggedDecorationCandidates = false;
             World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.PublishMarkingCounts(-1, -1, -1);
         }
 
