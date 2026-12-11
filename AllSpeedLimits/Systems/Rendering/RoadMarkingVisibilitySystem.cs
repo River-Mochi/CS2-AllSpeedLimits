@@ -43,6 +43,8 @@ namespace RoadRailSpeeds.Systems
         private PrefabSystem m_Prefabs = null!;
         private EntityQuery m_SignPrefabs;
         private EntityQuery m_Instances;
+        private EntityQuery m_Spawnables;
+        private readonly List<RemovedSidewalkChoice> m_RemovedChoices = new List<RemovedSidewalkChoice>();
         private readonly Dictionary<Entity, HiddenPrefab> m_Owned = new Dictionary<Entity, HiddenPrefab>();
         private const int kRefreshPerFrame = 256;
         private readonly List<Entity> m_PendingRefresh = new List<Entity>();
@@ -70,6 +72,7 @@ namespace RoadRailSpeeds.Systems
                 ComponentType.ReadOnly<Game.Objects.Object>(), ComponentType.ReadOnly<PrefabRef>(),
                 ComponentType.ReadOnly<CullingInfo>(), ComponentType.ReadOnly<MeshBatch>(),
                 ComponentType.Exclude<Deleted>());
+            m_Spawnables = GetEntityQuery(ComponentType.ReadOnly<SpawnableObjectData>());
             Enabled = false;
         }
 
@@ -137,7 +140,7 @@ namespace RoadRailSpeeds.Systems
             bool hydrantsChanged = hideHydrants != m_HideHydrants;
             bool boxesChanged = hideElectricalBoxes != m_HideElectricalBoxes;
             if (!paintChanged && !namesChanged && !roadsideChanged && !hydrantsChanged && !boxesChanged &&
-                !(m_Owned.Count > 0 && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideHydrants && !hideElectricalBoxes))
+                !((m_Owned.Count > 0 || m_RemovedChoices.Count > 0) && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideHydrants && !hideElectricalBoxes))
             {
                 return;
             }
@@ -157,15 +160,10 @@ namespace RoadRailSpeeds.Systems
                     changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
             }
 
-            if (hideHydrants && hydrantsChanged)
+            if (hydrantsChanged || boxesChanged)
             {
-                HideDecoration("EU_FireHydrant01", kHydrant, changed);
-                HideDecoration("NA_FireHydrant01", kHydrant, changed);
-            }
-            if (hideElectricalBoxes && boxesChanged)
-            {
-                HideDecoration("ElectricalBox01", kElectricalBox, changed);
-                HideDecoration("ElectricalBox02", kElectricalBox, changed);
+                RestoreSidewalkChoices(false, false);
+                SuppressSidewalkChoices(hideHydrants, hideElectricalBoxes);
             }
 
             m_HideHydrants = hideHydrants;
@@ -181,8 +179,8 @@ namespace RoadRailSpeeds.Systems
                 paintChanged ? (hidePaint ? paintInstances : -1) : (int?)null,
                 namesChanged ? (hideNames ? streetInstances : -1) : (int?)null,
                 roadsideChanged ? (hideRoadsideSpeed ? roadsideInstances : -1) : (int?)null,
-                hydrantsChanged ? (hideHydrants ? hydrantInstances : -1) : (int?)null,
-                boxesChanged ? (hideElectricalBoxes ? boxInstances : -1) : (int?)null);
+                hydrantsChanged ? -1 : (int?)null,
+                boxesChanged ? -1 : (int?)null);
 
             int paintPrefabs = 0;
             int streetPrefabs = 0;
@@ -206,23 +204,95 @@ namespace RoadRailSpeeds.Systems
                 hideHydrants, hydrantInstances, hideElectricalBoxes, boxInstances));
         }
 
-        // Exact base-game decorative prop IDs; never match utility infrastructure by substring.
-        private void HideDecoration(string name, byte category, Dictionary<Entity, byte> changed)
+        // Experimental generation-only filter. Never edit the shared mesh or placed entities.
+        private struct RemovedSidewalkChoice
         {
-            PrefabID id = new PrefabID(nameof(StaticObjectPrefab), name);
-            if (!m_Prefabs.TryGetPrefab(id, out PrefabBase prefab) ||
-                !m_Prefabs.TryGetEntity(prefab, out Entity entity) ||
-                !EntityManager.HasBuffer<Game.Prefabs.SubMesh>(entity) ||
-                EntityManager.HasComponent<Deleted>(entity) ||
-                EntityManager.HasComponent<UtilityObjectData>(entity) ||
-                !IsNonDecalStaticPrefab(entity))
-            {
-                LogUtils.Warn("[ASL] Roadside: skipped missing or non-decorative prefab " + name);
-                return;
-            }
+            internal Entity Placeholder;
+            internal Entity Prefab;
+            internal int Index;
+            internal byte Category;
+        }
 
-            int meshes = HidePrefab(entity, category, changed);
-            LogUtils.Info("[ASL] Roadside: " + name + "; hidden meshes=" + meshes);
+        private void SuppressSidewalkChoices(bool hydrants, bool boxes)
+        {
+            if (!hydrants && !boxes) return;
+            using NativeArray<Entity> candidates = m_Spawnables.ToEntityArray(Allocator.Temp);
+            int removed = 0;
+            foreach (Entity entity in candidates)
+            {
+                if (EntityManager.HasComponent<Deleted>(entity) ||
+                    EntityManager.HasComponent<UtilityObjectData>(entity) ||
+                    !EntityManager.HasBuffer<Game.Prefabs.SubMesh>(entity) ||
+                    !IsNonDecalStaticPrefab(entity) ||
+                    !m_Prefabs.TryGetPrefab(entity, out StaticObjectPrefab prefab))
+                    continue;
+
+                string name = prefab.name;
+                byte category = name.IndexOf("hydrant", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("fire", StringComparison.OrdinalIgnoreCase) >= 0 ? kHydrant :
+                    name.IndexOf("electr", StringComparison.OrdinalIgnoreCase) >= 0 ? kElectricalBox : (byte)0;
+                if (!(category == kHydrant && hydrants) && !(category == kElectricalBox && boxes)) continue;
+                if (!prefab.TryGet<SpawnableObject>(out SpawnableObject spawnable)) continue;
+
+                SpawnableObjectData data = EntityManager.GetComponentData<SpawnableObjectData>(entity);
+                string group = data.m_RandomizationGroup != Entity.Null &&
+                    m_Prefabs.TryGetPrefab(data.m_RandomizationGroup, out PrefabBase groupPrefab)
+                    ? groupPrefab.name : "(none)";
+                foreach (ObjectPrefab placeholder in spawnable.m_Placeholders)
+                {
+                    if (placeholder == null || !m_Prefabs.TryGetEntity(placeholder, out Entity placeholderEntity))
+                        continue;
+                    LogUtils.Info("[ASL sidewalk] candidate=" + name + " group=" + group + " placeholder=" + placeholder.name);
+                    // Require the actual selection buffer to be sidewalk-specific.
+                    // A sidewalk randomization group alone does not prove that a
+                    // shared placeholder is safe to modify.
+                    if (placeholder.name.IndexOf("sidewalk", StringComparison.OrdinalIgnoreCase) < 0 ||
+                        !EntityManager.HasBuffer<PlaceholderObjectElement>(placeholderEntity) ||
+                        !EntityManager.HasComponent<PlaceholderObjectData>(placeholderEntity))
+                        continue;
+
+                    DynamicBuffer<PlaceholderObjectElement> buffer =
+                        EntityManager.GetBuffer<PlaceholderObjectElement>(placeholderEntity);
+                    for (int i = buffer.Length - 1; i >= 0; i--)
+                    {
+                        if (buffer[i].m_Object != entity) continue;
+                        // Never leave a placeholder empty: other consumers may assume a candidate.
+                        if (buffer.Length <= 1)
+                        {
+                            LogUtils.Warn("[ASL sidewalk] skipped last candidate in " + placeholder.name);
+                            break;
+                        }
+                        m_RemovedChoices.Add(new RemovedSidewalkChoice
+                        {
+                            Placeholder = placeholderEntity, Prefab = entity, Index = i, Category = category
+                        });
+                        buffer.RemoveAt(i);
+                        removed++;
+                    }
+                }
+            }
+            LogUtils.Info("[ASL sidewalk] removed selection entries=" + removed + "; existing objects unchanged");
+        }
+
+        private void RestoreSidewalkChoices(bool hydrants, bool boxes)
+        {
+            for (int i = m_RemovedChoices.Count - 1; i >= 0; i--)
+            {
+                RemovedSidewalkChoice entry = m_RemovedChoices[i];
+                if (entry.Category == kHydrant ? hydrants : boxes) continue;
+                if (EntityManager.Exists(entry.Placeholder) && EntityManager.Exists(entry.Prefab) &&
+                    EntityManager.HasBuffer<PlaceholderObjectElement>(entry.Placeholder))
+                {
+                    DynamicBuffer<PlaceholderObjectElement> buffer =
+                        EntityManager.GetBuffer<PlaceholderObjectElement>(entry.Placeholder);
+                    bool present = false;
+                    for (int j = 0; j < buffer.Length; j++)
+                        if (buffer[j].m_Object == entry.Prefab) { present = true; break; }
+                    if (!present)
+                        buffer.Insert(Math.Min(entry.Index, buffer.Length), new PlaceholderObjectElement(entry.Prefab));
+                }
+                m_RemovedChoices.RemoveAt(i);
+            }
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
@@ -418,6 +488,8 @@ namespace RoadRailSpeeds.Systems
 
         private void RestoreAllBeforeLoad()
         {
+            Dependency.Complete();
+            RestoreSidewalkChoices(false, false);
             m_PendingRefresh.Clear();
             m_PendingRefreshIndex = 0;
             if (m_Owned.Count > 0)
