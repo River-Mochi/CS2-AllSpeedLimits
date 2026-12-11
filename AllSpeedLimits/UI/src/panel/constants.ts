@@ -80,6 +80,8 @@ export const RIGHT_TOOLTIP_TOP_OFFSETS: Record<PanelTooltipKind, number> = {
     hideSpeedPaint: 50,
     hideStreetNameSigns: 80,
     hideRoadsideSpeedSigns: 110,
+    hideFireHydrants: 140,
+    hideElectricalBoxes: 170,
     bikesTab: 28,
     bicycleTuning: 205,
     bicycleSlider: 235,
