@@ -73,6 +73,7 @@ namespace RoadRailSpeeds.Systems
                 ComponentType.ReadOnly<CullingInfo>(), ComponentType.ReadOnly<MeshBatch>(),
                 ComponentType.Exclude<Deleted>());
             m_Spawnables = GetEntityQuery(ComponentType.ReadOnly<SpawnableObjectData>());
+            CreatePropMaskQuery();
             Enabled = false;
         }
 
@@ -96,7 +97,7 @@ namespace RoadRailSpeeds.Systems
         internal void RequestRefresh()
         {
             Enabled = m_GameLoaded &&
-                (PendingRefreshCount > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
+                (PendingRefreshCount > 0 || PendingPropMasks > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
                  m_HideNames != (Mod.Settings?.HideStreetNameSigns == true) ||
                  m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true) ||
                  m_HideHydrants != (Mod.Settings?.HideFireHydrants == true) ||
@@ -128,7 +129,7 @@ namespace RoadRailSpeeds.Systems
             finally
             {
                 // No ASL rendering job or city query between changes.
-                Enabled = PendingRefreshCount > 0;
+                Enabled = PendingRefreshCount > 0 || PendingPropMasks > 0;
             }
         }
 
@@ -140,7 +141,7 @@ namespace RoadRailSpeeds.Systems
             bool hydrantsChanged = hideHydrants != m_HideHydrants;
             bool boxesChanged = hideElectricalBoxes != m_HideElectricalBoxes;
             if (!paintChanged && !namesChanged && !roadsideChanged && !hydrantsChanged && !boxesChanged &&
-                !((m_Owned.Count > 0 || m_RemovedChoices.Count > 0) && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideHydrants && !hideElectricalBoxes))
+                !((m_Owned.Count > 0 || m_RemovedChoices.Count > 0 || m_PropMasks.Count > 0 || PendingPropMasks > 0) && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideHydrants && !hideElectricalBoxes))
             {
                 return;
             }
@@ -164,6 +165,7 @@ namespace RoadRailSpeeds.Systems
             {
                 RestoreSidewalkChoices(false, false);
                 SuppressSidewalkChoices(hideHydrants, hideElectricalBoxes);
+                QueuePropMaskChanges(hideHydrants, hideElectricalBoxes);
             }
 
             m_HideHydrants = hideHydrants;
@@ -179,8 +181,8 @@ namespace RoadRailSpeeds.Systems
                 paintChanged ? (hidePaint ? paintInstances : -1) : (int?)null,
                 namesChanged ? (hideNames ? streetInstances : -1) : (int?)null,
                 roadsideChanged ? (hideRoadsideSpeed ? roadsideInstances : -1) : (int?)null,
-                hydrantsChanged ? -1 : (int?)null,
-                boxesChanged ? -1 : (int?)null);
+                hydrantsChanged ? (hideHydrants ? 0 : -1) : (int?)null,
+                boxesChanged ? (hideElectricalBoxes ? 0 : -1) : (int?)null);
 
             int paintPrefabs = 0;
             int streetPrefabs = 0;
@@ -204,7 +206,7 @@ namespace RoadRailSpeeds.Systems
                 hideHydrants, hydrantInstances, hideElectricalBoxes, boxInstances));
         }
 
-        // Experimental generation-only filter. Never edit the shared mesh or placed entities.
+        // Experimental generation filter. The separate prop-mask probe edits only road-owned render state.
         private struct RemovedSidewalkChoice
         {
             internal Entity Placeholder;
@@ -300,7 +302,7 @@ namespace RoadRailSpeeds.Systems
                 EntityManager.GetBuffer<PlaceholderObjectElement>(selection, true);
             LogUtils.Info("[ASL sidewalk] " + kSidewalkPlaceholder + ": before=" + initialLength +
                 " after=" + remaining.Length + " hydrantsRemoved=" + removedHydrants +
-                " boxesRemoved=" + removedBoxes + "; existing objects unchanged");
+                " boxesRemoved=" + removedBoxes + "; generation pool only");
             for (int i = 0; i < remaining.Length; i++)
             {
                 if (m_Prefabs.TryGetPrefab(remaining[i].m_Object, out PrefabBase remainingPrefab))
@@ -311,6 +313,7 @@ namespace RoadRailSpeeds.Systems
         private void RestoreSidewalkChoices(bool hydrants, bool boxes)
         {
             int restored = 0;
+            Entity restoredPlaceholder = Entity.Null;
             for (int i = m_RemovedChoices.Count - 1; i >= 0; i--)
             {
                 RemovedSidewalkChoice entry = m_RemovedChoices[i];
@@ -327,11 +330,23 @@ namespace RoadRailSpeeds.Systems
                     {
                         buffer.Insert(Math.Min(entry.Index, buffer.Length), new PlaceholderObjectElement(entry.Prefab));
                         restored++;
+                        restoredPlaceholder = entry.Placeholder;
                     }
                 }
                 m_RemovedChoices.RemoveAt(i);
             }
-            if (restored > 0) LogUtils.Info("[ASL sidewalk] restored selection entries=" + restored);
+            if (restored > 0)
+            {
+                LogUtils.Info("[ASL sidewalk] restored selection entries=" + restored);
+                DynamicBuffer<PlaceholderObjectElement> buffer =
+                    EntityManager.GetBuffer<PlaceholderObjectElement>(restoredPlaceholder, true);
+                LogUtils.Info("[ASL sidewalk] restored pool length=" + buffer.Length);
+                for (int i = 0; i < buffer.Length; i++)
+                {
+                    if (m_Prefabs.TryGetPrefab(buffer[i].m_Object, out PrefabBase prefab))
+                        LogUtils.Info("[ASL sidewalk] restored pool candidate=" + prefab.name);
+                }
+            }
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
@@ -529,6 +544,7 @@ namespace RoadRailSpeeds.Systems
         {
             Dependency.Complete();
             RestoreSidewalkChoices(false, false);
+            RestorePropMasksBeforeLoad();
             m_PendingRefresh.Clear();
             m_PendingRefreshIndex = 0;
             if (m_Owned.Count > 0)
@@ -611,6 +627,7 @@ namespace RoadRailSpeeds.Systems
 
         internal void DrainRefresh(int limit)
         {
+            DrainPropMasks(limit == int.MaxValue ? int.MaxValue : kPropMasksPerFrame);
             if (PendingRefreshCount == 0) return;
             long start = Stopwatch.GetTimestamp();
             using NativeList<Entity> batch = new NativeList<Entity>(Allocator.Temp);
