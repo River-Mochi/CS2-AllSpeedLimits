@@ -113,6 +113,7 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<int> m_HintPanelXBinding = null!;
         private ValueBindingHelper<int> m_ToolPanelYBinding = null!;
         private ValueBindingHelper<int> m_HintPanelYBinding = null!;
+        private ValueBindingHelper<int> m_LastPanelTabBinding = null!;
         private ValueBindingHelper<bool> m_SelectionInfoExpandedBinding = null!;
         private ValueBindingHelper<bool> m_SliderExpandedBinding = null!;
         private ValueBindingHelper<bool> m_WholeCityExpandedBinding = null!;
@@ -201,6 +202,7 @@ namespace RoadRailSpeeds.Systems
             m_HintPanelXBinding = CreateBinding("HINT_PANEL_X", -1);
             m_ToolPanelYBinding = CreateBinding("TOOL_PANEL_Y", -1);
             m_HintPanelYBinding = CreateBinding("HINT_PANEL_Y", -1);
+            m_LastPanelTabBinding = CreateBinding("LAST_PANEL_TAB", m_Settings?.LastPanelTab ?? 0);
             m_SelectionInfoExpandedBinding = CreateBinding("SELECTION_INFO_EXPANDED", true);
             m_SliderExpandedBinding = CreateBinding("SLIDER_EXPANDED", true);
             m_WholeCityExpandedBinding = CreateBinding("WHOLE_CITY_EXPANDED", true);
@@ -233,6 +235,7 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("SET_HIDE_ELECTRICAL_BOXES", HandleSetHideElectricalBoxes);
             CreateTrigger<bool>("SET_HIDE_FIRE_HYDRANTS", HandleSetHideFireHydrants);
             CreateTrigger<bool>("SET_HIDE_SPEED_MARKERS", HandleSetHideSpeedMarkers);
+            CreateTrigger<int>("SET_LAST_PANEL_TAB", HandleSetLastPanelTab);
             CreateTrigger<bool>("SET_SELECTION_INFO_EXPANDED", HandleSetSelectionInfoExpanded);
             CreateTrigger<bool>("SET_SLIDER_EXPANDED", HandleSetSliderExpanded);
             CreateTrigger<bool>("SET_WHOLE_CITY_EXPANDED", HandleSetWholeCityExpanded);
@@ -299,6 +302,7 @@ namespace RoadRailSpeeds.Systems
             m_HintPanelXBinding.Value = m_Settings?.HintPanelPositionX ?? -1;
             m_ToolPanelYBinding.Value = m_Settings?.ToolPanelPositionY ?? -1;
             m_HintPanelYBinding.Value = m_Settings?.HintPanelPositionY ?? -1;
+            m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
             m_SelectionInfoExpandedBinding.Value = m_Settings?.SelectionInfoExpanded ?? true;
             m_SliderExpandedBinding.Value = m_Settings?.SliderExpanded ?? true;
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
@@ -336,6 +340,7 @@ namespace RoadRailSpeeds.Systems
             m_HideElectricalBoxesBinding.Value = m_Settings?.HideElectricalBoxes ?? false;
             m_HideFireHydrantsBinding.Value = m_Settings?.HideFireHydrants ?? false;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
+            m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
             m_SelectionInfoExpandedBinding.Value = m_Settings?.SelectionInfoExpanded ?? true;
             m_SliderExpandedBinding.Value = m_Settings?.SliderExpanded ?? true;
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
@@ -562,6 +567,12 @@ namespace RoadRailSpeeds.Systems
             if (m_HintPanelYBinding.Value != hintPanelY)
             {
                 m_HintPanelYBinding.Value = hintPanelY;
+            }
+
+            int lastPanelTab = m_Settings?.LastPanelTab ?? 0;
+            if (m_LastPanelTabBinding.Value != lastPanelTab)
+            {
+                m_LastPanelTabBinding.Value = lastPanelTab;
             }
 
             bool selectionInfoExpanded = m_Settings?.SelectionInfoExpanded ?? true;
