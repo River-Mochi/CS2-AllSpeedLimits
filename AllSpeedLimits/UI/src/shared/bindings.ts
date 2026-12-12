@@ -213,6 +213,7 @@ export const TOOL_PANEL_Y = bindValue<number>(
 );
 export const HINT_PANEL_X = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_X");
 export const HINT_PANEL_Y = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_Y");
+export const LAST_PANEL_TAB = bindValue<number>(MOD_ID, "BINDING:LAST_PANEL_TAB");
 export const SELECTION_INFO_EXPANDED = bindValue<boolean>(
   MOD_ID,
   "BINDING:SELECTION_INFO_EXPANDED"
@@ -317,6 +318,10 @@ export function SaveToolPanelPosition(x: number, y: number) {
 
 export function SaveHintPanelPosition(x: number, y: number) {
   trigger(MOD_ID, "TRIGGER:SET_HINT_PANEL_POSITION", Math.round(x), Math.round(y));
+}
+
+export function SetLastPanelTab(tab: number) {
+  trigger(MOD_ID, "TRIGGER:SET_LAST_PANEL_TAB", tab);
 }
 
 export function SetSelectionInfoExpanded(expanded: boolean) {
