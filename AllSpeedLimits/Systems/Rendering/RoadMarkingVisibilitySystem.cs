@@ -213,69 +213,104 @@ namespace RoadRailSpeeds.Systems
             internal byte Category;
         }
 
+        private const string kSidewalkGroup = "Sidewalk Prop Group";
+        private const string kSidewalkPlaceholder = "Sidewalk Prop Placeholder";
+
         private void SuppressSidewalkChoices(bool hydrants, bool boxes)
         {
             if (!hydrants && !boxes) return;
             using NativeArray<Entity> candidates = m_Spawnables.ToEntityArray(Allocator.Temp);
-            int removed = 0;
+            int removedHydrants = 0;
+            int removedBoxes = 0;
+            Entity selection = Entity.Null;
+            int initialLength = -1;
+
             foreach (Entity entity in candidates)
             {
-                if (EntityManager.HasComponent<Deleted>(entity) ||
-                    EntityManager.HasComponent<UtilityObjectData>(entity) ||
-                    !EntityManager.HasBuffer<Game.Prefabs.SubMesh>(entity) ||
-                    !IsNonDecalStaticPrefab(entity) ||
+                // First check the confirmed group; avoid resolving meshes or authoring
+                // components for thousands of unrelated spawnable prefabs.
+                SpawnableObjectData data = EntityManager.GetComponentData<SpawnableObjectData>(entity);
+                if (data.m_RandomizationGroup == Entity.Null ||
+                    !m_Prefabs.TryGetPrefab(data.m_RandomizationGroup, out PrefabBase group) ||
+                    !string.Equals(group.name, kSidewalkGroup, StringComparison.Ordinal) ||
                     !m_Prefabs.TryGetPrefab(entity, out StaticObjectPrefab prefab))
                     continue;
 
                 string name = prefab.name;
-                byte category = name.IndexOf("hydrant", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    name.IndexOf("fire", StringComparison.OrdinalIgnoreCase) >= 0 ? kHydrant :
-                    name.IndexOf("electr", StringComparison.OrdinalIgnoreCase) >= 0 ? kElectricalBox : (byte)0;
+                byte category = name.IndexOf("FireHydrant", StringComparison.OrdinalIgnoreCase) >= 0 ? kHydrant :
+                    name.IndexOf("ElectricalBox", StringComparison.OrdinalIgnoreCase) >= 0 ? kElectricalBox : (byte)0;
                 if (!(category == kHydrant && hydrants) && !(category == kElectricalBox && boxes)) continue;
-                if (!prefab.TryGet<SpawnableObject>(out SpawnableObject spawnable)) continue;
+                if (EntityManager.HasComponent<Deleted>(entity) ||
+                    EntityManager.HasComponent<UtilityObjectData>(entity) ||
+                    !EntityManager.HasBuffer<Game.Prefabs.SubMesh>(entity) ||
+                    !IsNonDecalStaticPrefab(entity) ||
+                    !prefab.TryGet<SpawnableObject>(out SpawnableObject spawnable))
+                    continue;
 
-                SpawnableObjectData data = EntityManager.GetComponentData<SpawnableObjectData>(entity);
-                string group = data.m_RandomizationGroup != Entity.Null &&
-                    m_Prefabs.TryGetPrefab(data.m_RandomizationGroup, out PrefabBase groupPrefab)
-                    ? groupPrefab.name : "(none)";
                 foreach (ObjectPrefab placeholder in spawnable.m_Placeholders)
                 {
-                    if (placeholder == null || !m_Prefabs.TryGetEntity(placeholder, out Entity placeholderEntity))
-                        continue;
-                    LogUtils.Info("[ASL sidewalk] candidate=" + name + " group=" + group + " placeholder=" + placeholder.name);
-                    // Require the actual selection buffer to be sidewalk-specific.
-                    // A sidewalk randomization group alone does not prove that a
-                    // shared placeholder is safe to modify.
-                    if (placeholder.name.IndexOf("sidewalk", StringComparison.OrdinalIgnoreCase) < 0 ||
+                    // Leave FireHydrant01 Placeholder and all building-specific
+                    // placeholders untouched.
+                    if (placeholder == null ||
+                        !string.Equals(placeholder.name, kSidewalkPlaceholder, StringComparison.Ordinal) ||
+                        !m_Prefabs.TryGetEntity(placeholder, out Entity placeholderEntity) ||
                         !EntityManager.HasBuffer<PlaceholderObjectElement>(placeholderEntity) ||
                         !EntityManager.HasComponent<PlaceholderObjectData>(placeholderEntity))
                         continue;
 
+                    if (selection != Entity.Null && selection != placeholderEntity)
+                    {
+                        LogUtils.Warn("[ASL sidewalk] unexpected second sidewalk selection buffer; skipped");
+                        continue;
+                    }
                     DynamicBuffer<PlaceholderObjectElement> buffer =
                         EntityManager.GetBuffer<PlaceholderObjectElement>(placeholderEntity);
+                    if (selection == Entity.Null)
+                    {
+                        selection = placeholderEntity;
+                        initialLength = buffer.Length;
+                    }
+
                     for (int i = buffer.Length - 1; i >= 0; i--)
                     {
                         if (buffer[i].m_Object != entity) continue;
-                        // Never leave a placeholder empty: other consumers may assume a candidate.
-                        if (buffer.Length <= 1)
-                        {
-                            LogUtils.Warn("[ASL sidewalk] skipped last candidate in " + placeholder.name);
-                            break;
-                        }
+                        // SecondaryObjectSystem.CreateSecondaryObject starts with zero
+                        // total probability and returns if no candidates were selected.
+                        // An empty buffer is intentional ONLY for this confirmed
+                        // placeholder; do not remove the buffer component itself.
                         m_RemovedChoices.Add(new RemovedSidewalkChoice
                         {
                             Placeholder = placeholderEntity, Prefab = entity, Index = i, Category = category
                         });
                         buffer.RemoveAt(i);
-                        removed++;
+                        if (category == kHydrant) removedHydrants++;
+                        else removedBoxes++;
+                        LogUtils.Info("[ASL sidewalk] suppressed candidate=" + name);
                     }
                 }
             }
-            LogUtils.Info("[ASL sidewalk] removed selection entries=" + removed + "; existing objects unchanged");
+
+            if (selection == Entity.Null)
+            {
+                LogUtils.Warn("[ASL sidewalk] confirmed sidewalk selection not found; no changes applied");
+                return;
+            }
+
+            DynamicBuffer<PlaceholderObjectElement> remaining =
+                EntityManager.GetBuffer<PlaceholderObjectElement>(selection, true);
+            LogUtils.Info("[ASL sidewalk] " + kSidewalkPlaceholder + ": before=" + initialLength +
+                " after=" + remaining.Length + " hydrantsRemoved=" + removedHydrants +
+                " boxesRemoved=" + removedBoxes + "; existing objects unchanged");
+            for (int i = 0; i < remaining.Length; i++)
+            {
+                if (m_Prefabs.TryGetPrefab(remaining[i].m_Object, out PrefabBase remainingPrefab))
+                    LogUtils.Info("[ASL sidewalk] remaining candidate=" + remainingPrefab.name);
+            }
         }
 
         private void RestoreSidewalkChoices(bool hydrants, bool boxes)
         {
+            int restored = 0;
             for (int i = m_RemovedChoices.Count - 1; i >= 0; i--)
             {
                 RemovedSidewalkChoice entry = m_RemovedChoices[i];
@@ -289,10 +324,14 @@ namespace RoadRailSpeeds.Systems
                     for (int j = 0; j < buffer.Length; j++)
                         if (buffer[j].m_Object == entry.Prefab) { present = true; break; }
                     if (!present)
+                    {
                         buffer.Insert(Math.Min(entry.Index, buffer.Length), new PlaceholderObjectElement(entry.Prefab));
+                        restored++;
+                    }
                 }
                 m_RemovedChoices.RemoveAt(i);
             }
+            if (restored > 0) LogUtils.Info("[ASL sidewalk] restored selection entries=" + restored);
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
