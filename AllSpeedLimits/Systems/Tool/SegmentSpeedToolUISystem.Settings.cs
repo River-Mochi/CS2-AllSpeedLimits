@@ -148,6 +148,20 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void HandleSetLastPanelTab(int tab)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || tab < 0 || tab > 2 || m_Settings.LastPanelTab == tab)
+            {
+                return;
+            }
+
+            m_Settings.LastPanelTab = tab;
+            m_Settings.ApplyAndSave();
+            m_LastPanelTabBinding.Value = tab;
+            RequestUpdate();
+        }
+
         private void HandleSetSelectionInfoExpanded(bool expanded)
         {
             m_Settings ??= Mod.Settings;
