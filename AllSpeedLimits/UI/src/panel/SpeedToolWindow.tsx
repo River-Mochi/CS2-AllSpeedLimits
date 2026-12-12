@@ -64,6 +64,7 @@ import {
     CITY_APPLY_TOTAL,
     SELECTION_CLICK_X,
     SELECTION_CLICK_Y,
+    LAST_PANEL_TAB,
     SELECTION_INFO_EXPANDED,
     SLIDER_EXPANDED,
     WHOLE_CITY_EXPANDED,
@@ -81,6 +82,7 @@ import {
     ToggleUnit,
     SetPanelSpeedUnit,
     SetHideSpeedMarkers,
+    SetLastPanelTab,
     SetSelectionInfoExpanded,
     SetSliderExpanded,
     SetWholeCityExpanded,
@@ -129,9 +131,7 @@ import type { CityActionInfo, CityActionKind, PanelTooltipKind, RoadGroupKind } 
 
 type SpeedToolView = "limits" | "paths" | "markings";
 
-// Keep the last tab when the GTL button closes and reopens this panel.
-// This is session-only UI state, not a city or mod setting.
-let lastActiveView: SpeedToolView = "limits";
+const viewFromTab = (tab: number): SpeedToolView => tab === 1 ? "markings" : tab === 2 ? "paths" : "limits";
 
 export const SpeedToolWindow = () => {
     const TEXT = useText().inCity;
@@ -150,10 +150,16 @@ export const SpeedToolWindow = () => {
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
     const globalPathTotal = useSafeBinding(GLOBAL_PATH_TOTAL, 0);
-    const [activeView, setView] = useState<SpeedToolView>(() => lastActiveView);
+    const savedPanelTab = useSafeBinding(LAST_PANEL_TAB, 0);
+    const [activeView, setView] = useState<SpeedToolView>(() => viewFromTab(savedPanelTab));
+    useEffect(() => {
+        setView(viewFromTab(savedPanelTab));
+    }, [savedPanelTab]);
     const setActiveView = (view: SpeedToolView): void => {
-        lastActiveView = view;
         setView(view);
+        const tab = view === "markings" ? 1 : view === "paths" ? 2 : 0;
+        // The C# handler saves only when the preference actually changes.
+        SetLastPanelTab(tab);
     };
     const [pendingPathPercent, setPendingPathPercent] = useState(100);
     useEffect(() => {
