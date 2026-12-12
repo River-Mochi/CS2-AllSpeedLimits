@@ -127,6 +127,12 @@ import { SpeedToolOverlays } from "./components/SpeedToolOverlays";
 import { WholeCityStatsSection } from "./components/WholeCityStatsSection";
 import type { CityActionInfo, CityActionKind, PanelTooltipKind, RoadGroupKind } from "./types";
 
+type SpeedToolView = "limits" | "paths" | "markings";
+
+// Keep the last tab when the GTL button closes and reopens this panel.
+// This is session-only UI state, not a city or mod setting.
+let lastActiveView: SpeedToolView = "limits";
+
 export const SpeedToolWindow = () => {
     const TEXT = useText().inCity;
     const toolActive = useSafeBinding(TOOL_ACTIVE, false);
@@ -144,16 +150,18 @@ export const SpeedToolWindow = () => {
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
     const globalPathTotal = useSafeBinding(GLOBAL_PATH_TOTAL, 0);
-    const [activeView, setActiveView] = useState<"limits" | "paths" | "markings">("limits");
+    const [activeView, setView] = useState<SpeedToolView>(() => lastActiveView);
+    const setActiveView = (view: SpeedToolView): void => {
+        lastActiveView = view;
+        setView(view);
+    };
     const [pendingPathPercent, setPendingPathPercent] = useState(100);
     useEffect(() => {
         setPendingPathPercent(savedPathPercent);
     }, [savedPathPercent]);
 
     useEffect(() => {
-        if (!toolActive) {
-            setActiveView("limits");
-        } else if (allPathsOpen) {
+        if (toolActive && allPathsOpen) {
             setActiveView("paths");
         }
     }, [toolActive, allPathsOpen]);
