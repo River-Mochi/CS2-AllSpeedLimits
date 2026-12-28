@@ -177,6 +177,9 @@ namespace RoadRailSpeeds
                 updateSystem.UpdateBefore<RoadMarkingVisibilitySystem, Game.Rendering.PreCullingSystem>(
                     SystemUpdatePhase.PreCulling);
 
+                updateSystem.UpdateBefore<RoadsideHiddenSystem, Game.Rendering.PreCullingSystem>(SystemUpdatePhase.PreCulling);
+                updateSystem.UpdateBefore<Game.Serialization.PreSerialize<RoadsideHiddenSystem>, Game.Serialization.BeginPrefabSerializationSystem>(SystemUpdatePhase.Serialize);
+
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);
 
@@ -201,6 +204,7 @@ namespace RoadRailSpeeds
                     RoadMarkingVisibilitySystem markings = world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>();
                     markings?.SetVisibility(false, false, false);
                     markings?.DrainRefresh(int.MaxValue);
+                    world.GetExistingSystemManaged<RoadsideHiddenSystem>()?.Restore();
                 }
 
                 Settings.UnregisterInOptionsUI();

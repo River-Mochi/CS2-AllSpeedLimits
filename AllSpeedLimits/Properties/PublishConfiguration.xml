@@ -33,16 +33,18 @@ Open ASL, then click a road or any network to open the full panel.
 - **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
-### Markings tab — whole city
+### Roadside tab — whole city
 
 - Hide street name signs and poles.
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
+- Hide decorative road-owned fire hydrants and electrical boxes.
+- Hide painted lane direction arrows.
 
 - **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
-- **Performance:** Lightweight. Existing signs are refreshed in small batches across frames, then the system goes idle. New signs use the same prefab visibility settings.
+- **Performance:** Existing objects are refreshed in small batches. New road props are handled as they change.
 
-Actual speed limits remain unchanged. No road regeneration or continuous background filtering.
+Actual speed limits remain unchanged. No road regeneration.
 
 ## Important
 
@@ -97,7 +99,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 - **自行车标签页：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
 - **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
 
-- **道路标记：** 一键隐藏全城路名牌、路面限速数字及路边限速牌，不改变实际限速。
+- **道路设施：** 一键隐藏全城路名牌、路面限速数字、路边限速牌、车道箭头及道路自带的装饰消防栓和电箱，不改变交通规则。
 
 ### 使用须知
 
@@ -140,7 +142,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Markings tab: hide street names, painted speed numbers and roadside speed signs independently.
+- New Roadside tab: hide street names, painted speeds, roadside speed signs, lane arrows, decorative road hydrants and electrical boxes independently.
 - Spread sign refresh across frames to reduce stutter.
 - Refined panel tabs and tooltips.
 </ChangeLog>

@@ -29,7 +29,13 @@ import {
     HIDE_STREET_NAME_SIGNS,
     SetHideStreetNameSigns,
     HIDE_ROADSIDE_SPEED_SIGNS,
+    HIDE_FIRE_HYDRANTS,
+    HIDE_ELECTRICAL_BOXES,
+    HIDE_LANE_ARROWS,
     SetHideRoadsideSpeedSigns,
+    SetHideFireHydrants,
+    SetHideElectricalBoxes,
+    SetHideLaneArrows,
     HIDE_SPEED_MARKERS,
     UNIT_MODE,
     CITY_CAR_TOTAL,
@@ -100,6 +106,9 @@ import dragGripIcon from "../images/asl-drag-grip.svg";
 import markingIcon0 from "../images/marking-street-name.svg";
 import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
+import hydrantIcon from "../images/marking-hydrant.svg";
+import boxIcon from "../images/marking-box.svg";
+import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
@@ -177,6 +186,9 @@ export const SpeedToolWindow = () => {
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
     const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
+    const hideFireHydrants = useSafeBinding(HIDE_FIRE_HYDRANTS, false);
+    const hideElectricalBoxes = useSafeBinding(HIDE_ELECTRICAL_BOXES, false);
+    const hideLaneArrows = useSafeBinding(HIDE_LANE_ARROWS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -1211,6 +1223,9 @@ export const SpeedToolWindow = () => {
                                     [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
                                     [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1],
                                     [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2],
+                                    [TEXT.panel.hideFireHydrants, hideFireHydrants, SetHideFireHydrants, "hideFireHydrants", hydrantIcon],
+                                    [TEXT.panel.hideElectricalBoxes, hideElectricalBoxes, SetHideElectricalBoxes, "hideElectricalBoxes", boxIcon],
+                                    [TEXT.panel.hideLaneArrows, hideLaneArrows, SetHideLaneArrows, "hideLaneArrows", arrowIcon],
                                 ] as const).map(([label, hidden, setHidden, tip, icon]) => (
                                     <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
                                         <img src={icon} alt="" style={{ width: "26rem", height: "26rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />

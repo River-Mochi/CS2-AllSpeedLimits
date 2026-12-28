@@ -18,16 +18,18 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 - **Bikes tab:** optional bicycle and electric scooter maximum speed, acceleration and braking. OFF by default. Leave OFF if another mod adjusts bicycle or scooter vehicle speeds; ASL does not continuously enforce its vehicle values.
 - Personal vehicle statistics, parked counts and a hidden-car diagnostic report in Options.
 
-### Markings tab — whole city
+### Roadside tab — whole city
 
 - Hide street name signs and poles.
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
+- Hide decorative road-owned fire hydrants and electrical boxes.
+- Hide painted lane direction arrows.
 
-- **Non-destructive:** Uses vanilla mesh visibility flags instead of deleting objects or overriding the game's culling system. Restore visibility anytime.
-- **Performance:** Lightweight. Existing objects are refreshed in small batches across frames, then the system goes idle. New signs use the same prefab visibility settings.
+- **Non-destructive:** Uses native rendering visibility, without deleting objects. Restore visibility anytime.
+- **Performance:** Lightweight. Existing objects are refreshed in small batches. New road props are handled when they change; the system sleeps when all new controls are off.
 
-Actual speed limits remain unchanged. No road regeneration or continuous background filtering.
+Actual speed limits remain unchanged. No road regeneration.
 
 ## Compatibility and saves
 
