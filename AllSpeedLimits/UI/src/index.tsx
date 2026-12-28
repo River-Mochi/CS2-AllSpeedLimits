@@ -21,29 +21,30 @@ import { PANEL_BUTTON_LOCATION } from "./shared/bindings";
 import { useSafeBinding } from "./shared/useSafeBinding";
 
 const TopLeftLauncher = () => {
-    const location = useSafeBinding(PANEL_BUTTON_LOCATION, 0);
-    return location !== 1 && location !== 2 ? <SpeedToolToolbarButton /> : null;
+  const location = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 0);
+  return location !== 1 && location !== 2 ? <SpeedToolToolbarButton /> : null;
 };
+
 const TopRightLauncher = () => {
-    const location = useSafeBinding(PANEL_BUTTON_LOCATION, 0);
-    return location === 1 ? <SpeedToolToolbarButton /> : null;
+  const location = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 0);
+  return location === 1 ? <SpeedToolToolbarButton /> : null;
 };
 
 const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
-    VanillaComponentResolver.setRegistry(moduleRegistry);
+  VanillaComponentResolver.setRegistry(moduleRegistry);
 
-    // Append our hint message to the Game component (shows before any selection)
-    moduleRegistry.append("Game", SpeedToolHint);
+  // Append our hint message to the Game component (shows before any selection)
+  moduleRegistry.append("Game", SpeedToolHint);
 
-    // Append our custom window to the Game component (shows after selection)
-    moduleRegistry.append("Game", SpeedToolWindow);
+  // Append our custom window to the Game component (shows after selection)
+  moduleRegistry.append("Game", SpeedToolWindow);
 
-    // Always-mounted world marker tooltip layer. It must not depend on the selected-segment panel.
-    moduleRegistry.append("Game", SpeedMarkerTooltipOverlay);
+  // Always-mounted world marker tooltip layer. It must not depend on the selected-segment panel.
+  moduleRegistry.append("Game", SpeedMarkerTooltipOverlay);
 
-    moduleRegistry.append("GameTopLeft", TopLeftLauncher);
-    moduleRegistry.append("GameTopRight", TopRightLauncher);
-    moduleRegistry.append("UniversalModMenu", SpeedToolToolbarButton);
+  moduleRegistry.append("GameTopLeft", TopLeftLauncher);
+  moduleRegistry.append("GameTopRight", TopRightLauncher);
+  moduleRegistry.append("UniversalModMenu", SpeedToolToolbarButton);
 };
 
 export default register;
