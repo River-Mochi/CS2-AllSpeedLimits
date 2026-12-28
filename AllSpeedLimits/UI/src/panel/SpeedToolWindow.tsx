@@ -27,18 +27,9 @@ import {
     HIDE_SPEED_PAINT,
     SetHideSpeedPaint,
     HIDE_STREET_NAME_SIGNS,
-    INITIAL_PAINT_COUNT,
-    INITIAL_STREET_COUNT,
-    INITIAL_ROADSIDE_COUNT,
-    INITIAL_BOX_COUNT,
-    INITIAL_HYDRANT_COUNT,
     SetHideStreetNameSigns,
     HIDE_ROADSIDE_SPEED_SIGNS,
-    HIDE_ELECTRICAL_BOXES,
-    HIDE_FIRE_HYDRANTS,
     SetHideRoadsideSpeedSigns,
-    SetHideElectricalBoxes,
-    SetHideFireHydrants,
     HIDE_SPEED_MARKERS,
     UNIT_MODE,
     CITY_CAR_TOTAL,
@@ -109,8 +100,6 @@ import dragGripIcon from "../images/asl-drag-grip.svg";
 import markingIcon0 from "../images/marking-street-name.svg";
 import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
-import boxIcon from "../images/marking-electrical-box.svg";
-import hydrantIcon from "../images/marking-hydrant.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
@@ -186,15 +175,8 @@ export const SpeedToolWindow = () => {
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
     const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
-    const initialPaintCount = useSafeBinding(INITIAL_PAINT_COUNT, -1);
-    const initialStreetCount = useSafeBinding(INITIAL_STREET_COUNT, -1);
-    const initialRoadsideCount = useSafeBinding(INITIAL_ROADSIDE_COUNT, -1);
-    const initialBoxCount = useSafeBinding(INITIAL_BOX_COUNT, -1);
-    const initialHydrantCount = useSafeBinding(INITIAL_HYDRANT_COUNT, -1);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
     const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
-    const hideElectricalBoxes = useSafeBinding(HIDE_ELECTRICAL_BOXES, false);
-    const hideFireHydrants = useSafeBinding(HIDE_FIRE_HYDRANTS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -1226,16 +1208,13 @@ export const SpeedToolWindow = () => {
                             <div>
                                 <div style={{ marginBottom: "10rem", fontSize: "13rem", color: "rgba(226,236,241,0.74)", fontWeight: 400 }}>{TEXT.panel.wholeCity}</div>
                                 {([
-                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0, initialStreetCount],
-                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1, initialPaintCount],
-                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2, initialRoadsideCount],
-                                    [TEXT.panel.hideFireHydrants, hideFireHydrants, SetHideFireHydrants, "hideFireHydrants", hydrantIcon, initialHydrantCount],
-                                    [TEXT.panel.hideElectricalBoxes, hideElectricalBoxes, SetHideElectricalBoxes, "hideElectricalBoxes", boxIcon, initialBoxCount]
-                                ] as const).map(([label, hidden, setHidden, tip, icon, count]) => (
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1],
+                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2],
+                                ] as const).map(([label, hidden, setHidden, tip, icon]) => (
                                     <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
                                         <img src={icon} alt="" style={{ width: "26rem", height: "26rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
                                         <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
-                                        {hidden && count >= 0 && <span style={{ fontSize: "11rem", color: "rgba(226,236,241,0.74)", marginRight: "6rem", flexShrink: 0 }}>{formatCount(count)}</span>}
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral"
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
                                             style={{ width: "44rem", height: "22rem", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: hidden ? "flex-end" : "flex-start", paddingLeft: "3rem", paddingRight: "3rem", borderTopLeftRadius: "11rem", borderTopRightRadius: "11rem", borderBottomLeftRadius: "11rem", borderBottomRightRadius: "11rem", backgroundColor: hidden ? "#287e9b" : "#485661" }}>

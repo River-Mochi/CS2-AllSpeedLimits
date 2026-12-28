@@ -33,16 +33,14 @@ Open ASL, then click a road or any network to open the full panel.
 - **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
-### Roadside tab — whole city
+### Markings tab — whole city
 
 - Hide street name signs and poles.
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
-- Hide decorative fire hydrants and electrical boxes.
 
 - **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
-- **Performance:** Lightweight. Initial whole-city changes are spread across frames, then the system goes idle. New roads and signs automatically inherit the visibility settings.
-- **Counts:** Show the initial number of matching objects when enabled, not a running total. Newly added roads still respect your settings without updating these counts.
+- **Performance:** Lightweight. Existing signs are refreshed in small batches across frames, then the system goes idle. New signs use the same prefab visibility settings.
 
 Actual speed limits remain unchanged. No road regeneration or continuous background filtering.
 
@@ -99,6 +97,8 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 - **自行车标签页：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
 - **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
 
+- **道路标记：** 一键隐藏全城路名牌、路面限速数字及路边限速牌，不改变实际限速。
+
 ### 使用须知
 
 - 如已安装旧模组 Road Speed Adjuster（RSA），请先卸载（去年已停止维护）。
@@ -140,12 +140,9 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Roadside tab: independently hide street name signs, painted speed numbers, roadside speed signs, decorative fire hydrants and electrical boxes.
-- Updated for game version 1.7.0
-- New bicycle tab combines bike path and bicycle/scooter speed controls.
-- Removed pedestrian path slider because vanilla pathfinding overrides it.
-- Improved compatibility with other vehicle-speed mods.
-- Minor internal refactor.
+- New Markings tab: hide street names, painted speed numbers and roadside speed signs independently.
+- Spread sign refresh across frames to reduce stutter.
+- Refined panel tabs and tooltips.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

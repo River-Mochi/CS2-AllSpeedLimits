@@ -83,8 +83,6 @@ namespace RoadRailSpeeds
         private bool m_HideSpeedPaint;
         private bool m_HideStreetNameSigns;
         private bool m_HideRoadsideSpeedSigns;
-        private bool m_HideElectricalBoxes;
-        private bool m_HideFireHydrants;
 
         [SettingsUIHidden]
         public bool HideSpeedPaint
@@ -123,34 +121,6 @@ namespace RoadRailSpeeds
                 if (m_HideRoadsideSpeedSigns != value)
                 {
                     m_HideRoadsideSpeedSigns = value;
-                    RequestMarkingVisibilityRefresh();
-                }
-            }
-        }
-
-        [SettingsUIHidden]
-        public bool HideElectricalBoxes
-        {
-            get => m_HideElectricalBoxes;
-            set
-            {
-                if (m_HideElectricalBoxes != value)
-                {
-                    m_HideElectricalBoxes = value;
-                    RequestMarkingVisibilityRefresh();
-                }
-            }
-        }
-
-        [SettingsUIHidden]
-        public bool HideFireHydrants
-        {
-            get => m_HideFireHydrants;
-            set
-            {
-                if (m_HideFireHydrants != value)
-                {
-                    m_HideFireHydrants = value;
                     RequestMarkingVisibilityRefresh();
                 }
             }
@@ -442,8 +412,6 @@ namespace RoadRailSpeeds
             HideSpeedPaint = false;
             HideStreetNameSigns = false;
             HideRoadsideSpeedSigns = false;
-            HideElectricalBoxes = false;
-            HideFireHydrants = false;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;

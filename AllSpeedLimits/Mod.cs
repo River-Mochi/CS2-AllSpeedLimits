@@ -178,7 +178,6 @@ namespace RoadRailSpeeds
                     SystemUpdatePhase.PreCulling);
 
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
-                updateSystem.UpdateAt<RoadsideOwnerProbeSystem>(SystemUpdatePhase.ModificationEnd);
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);
 
                 // Draw speed numbers after the waterway selection overlay so transparent overlay

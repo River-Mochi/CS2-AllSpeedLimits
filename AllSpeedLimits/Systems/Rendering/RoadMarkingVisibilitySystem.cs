@@ -9,7 +9,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
 using System.Globalization;
+#endif
 using Colossal.Serialization.Entities;
 using CS2Shared.RiverMochi;
 using Game;
@@ -37,14 +39,10 @@ namespace RoadRailSpeeds.Systems
         private const byte kPaint = 1;
         private const byte kStreet = 2;
         private const byte kRoadsideSpeed = 3;
-        private const byte kHydrant = 4;
-        private const byte kElectricalBox = 5;
 
         private PrefabSystem m_Prefabs = null!;
         private EntityQuery m_SignPrefabs;
         private EntityQuery m_Instances;
-        private EntityQuery m_Spawnables;
-        private readonly List<RemovedSidewalkChoice> m_RemovedChoices = new List<RemovedSidewalkChoice>();
         private readonly Dictionary<Entity, HiddenPrefab> m_Owned = new Dictionary<Entity, HiddenPrefab>();
         private const int kRefreshPerFrame = 256;
         private readonly List<Entity> m_PendingRefresh = new List<Entity>();
@@ -54,9 +52,6 @@ namespace RoadRailSpeeds.Systems
         private bool m_HidePaint;
         private bool m_HideNames;
         private bool m_HideRoadsideSpeed;
-        private bool m_HideHydrants;
-        private bool m_HideElectricalBoxes;
-        private bool m_LoggedSignCandidates;
 
         [Preserve]
         protected override void OnCreate()
@@ -72,8 +67,6 @@ namespace RoadRailSpeeds.Systems
                 ComponentType.ReadOnly<Game.Objects.Object>(), ComponentType.ReadOnly<PrefabRef>(),
                 ComponentType.ReadOnly<CullingInfo>(), ComponentType.ReadOnly<MeshBatch>(),
                 ComponentType.Exclude<Deleted>());
-            m_Spawnables = GetEntityQuery(ComponentType.ReadOnly<SpawnableObjectData>());
-            CreatePropMaskQuery();
             Enabled = false;
         }
 
@@ -97,11 +90,9 @@ namespace RoadRailSpeeds.Systems
         internal void RequestRefresh()
         {
             Enabled = m_GameLoaded &&
-                (PendingRefreshCount > 0 || PendingPropMasks > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
+                (PendingRefreshCount > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
                  m_HideNames != (Mod.Settings?.HideStreetNameSigns == true) ||
-                 m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true) ||
-                 m_HideHydrants != (Mod.Settings?.HideFireHydrants == true) ||
-                 m_HideElectricalBoxes != (Mod.Settings?.HideElectricalBoxes == true));
+                 m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true));
         }
 
         [Preserve]
@@ -110,8 +101,7 @@ namespace RoadRailSpeeds.Systems
             try
             {
                 SetVisibility(Mod.Settings?.HideSpeedPaint == true, Mod.Settings?.HideStreetNameSigns == true,
-                    Mod.Settings?.HideRoadsideSpeedSigns == true, Mod.Settings?.HideFireHydrants == true,
-                    Mod.Settings?.HideElectricalBoxes == true);
+                    Mod.Settings?.HideRoadsideSpeedSigns == true);
                 DrainRefresh(kRefreshPerFrame);
             }
             catch (Exception exception)
@@ -129,61 +119,50 @@ namespace RoadRailSpeeds.Systems
             finally
             {
                 // No ASL rendering job or city query between changes.
-                Enabled = PendingRefreshCount > 0 || PendingPropMasks > 0;
+                Enabled = PendingRefreshCount > 0;
             }
         }
 
-        internal void SetVisibility(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, bool hideHydrants = false, bool hideElectricalBoxes = false)
+        internal void SetVisibility(bool hidePaint, bool hideNames, bool hideRoadsideSpeed)
         {
             bool paintChanged = hidePaint != m_HidePaint;
             bool namesChanged = hideNames != m_HideNames;
             bool roadsideChanged = hideRoadsideSpeed != m_HideRoadsideSpeed;
-            bool hydrantsChanged = hideHydrants != m_HideHydrants;
-            bool boxesChanged = hideElectricalBoxes != m_HideElectricalBoxes;
-            if (!paintChanged && !namesChanged && !roadsideChanged && !hydrantsChanged && !boxesChanged &&
-                !((m_Owned.Count > 0 || m_RemovedChoices.Count > 0 || m_PropMasks.Count > 0 || PendingPropMasks > 0) && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideHydrants && !hideElectricalBoxes))
+            if (!paintChanged && !namesChanged && !roadsideChanged &&
+                !(m_Owned.Count > 0 && !hidePaint && !hideNames && !hideRoadsideSpeed))
             {
                 return;
             }
 
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long start = Stopwatch.GetTimestamp();
+#endif
             Dependency.Complete();
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long synced = Stopwatch.GetTimestamp();
+#endif
             Dictionary<Entity, byte> changed = new Dictionary<Entity, byte>();
             int paintMeshes = 0;
             int streetMeshes = 0;
             int roadsideMeshes = 0;
 
-            RestoreUnwanted(hidePaint, hideNames, hideRoadsideSpeed, hideHydrants, hideElectricalBoxes, changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
+            RestoreUnwanted(hidePaint, hideNames, hideRoadsideSpeed, changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
             if ((hidePaint && paintChanged) || (hideNames && namesChanged) || (hideRoadsideSpeed && roadsideChanged))
             {
                 HidePrefabs(hidePaint && paintChanged, hideNames && namesChanged, hideRoadsideSpeed && roadsideChanged,
                     changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
             }
 
-            if (hydrantsChanged || boxesChanged)
-            {
-                RestoreSidewalkChoices(false, false);
-                SuppressSidewalkChoices(hideHydrants, hideElectricalBoxes);
-                QueuePropMaskChanges(hideHydrants, hideElectricalBoxes);
-            }
-
-            m_HideHydrants = hideHydrants;
-            m_HideElectricalBoxes = hideElectricalBoxes;
             m_HidePaint = hidePaint;
             m_HideNames = hideNames;
             m_HideRoadsideSpeed = hideRoadsideSpeed;
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long prefabsDone = Stopwatch.GetTimestamp();
-            RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances, out int hydrantInstances, out int boxInstances,
+#endif
+            RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances,
                 out int redrawCount, out double gatherMs, out double markMs);
 
-            World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.PublishMarkingCounts(
-                paintChanged ? (hidePaint ? paintInstances : -1) : (int?)null,
-                namesChanged ? (hideNames ? streetInstances : -1) : (int?)null,
-                roadsideChanged ? (hideRoadsideSpeed ? roadsideInstances : -1) : (int?)null,
-                hydrantsChanged ? (hideHydrants ? 0 : -1) : (int?)null,
-                boxesChanged ? (hideElectricalBoxes ? 0 : -1) : (int?)null);
-
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             int paintPrefabs = 0;
             int streetPrefabs = 0;
             int roadsidePrefabs = 0;
@@ -198,155 +177,12 @@ namespace RoadRailSpeeds.Systems
                 "[ASL] Markings one-shot: hidePaint={0} hideStreetNames={1} " +
                 "paintPrefabs={2} streetPrefabs={3} paintMeshes={4} streetMeshes={5} " +
                 "scanned={6} paintInstances={7} streetInstances={8} redraw={9} " +
-                "syncMs={10:F2} prefabMs={11:F2} gatherMs={12:F2} markMs={13:F2} totalMs={14:F2} hideRoadsideSpeed={15} roadsidePrefabs={16} roadsideMeshes={17} roadsideInstances={18} hideHydrants={19} hydrantInstances={20} hideElectricalBoxes={21} boxInstances={22}; refresh queued",
+                "syncMs={10:F2} prefabMs={11:F2} gatherMs={12:F2} markMs={13:F2} totalMs={14:F2} hideRoadsideSpeed={15} roadsidePrefabs={16} roadsideMeshes={17} roadsideInstances={18}; refresh queued",
                 hidePaint, hideNames, paintPrefabs, streetPrefabs, paintMeshes, streetMeshes,
                 scanned, paintInstances, streetInstances, redrawCount, ElapsedMs(start, synced),
                 ElapsedMs(synced, prefabsDone), gatherMs, markMs, ElapsedMs(start, Stopwatch.GetTimestamp()),
-                hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances,
-                hideHydrants, hydrantInstances, hideElectricalBoxes, boxInstances));
-        }
-
-        // Experimental generation filter. The separate prop-mask probe edits only road-owned render state.
-        private struct RemovedSidewalkChoice
-        {
-            internal Entity Placeholder;
-            internal Entity Prefab;
-            internal int Index;
-            internal byte Category;
-        }
-
-        private const string kSidewalkGroup = "Sidewalk Prop Group";
-        private const string kSidewalkPlaceholder = "Sidewalk Prop Placeholder";
-
-        private void SuppressSidewalkChoices(bool hydrants, bool boxes)
-        {
-            if (!hydrants && !boxes) return;
-            using NativeArray<Entity> candidates = m_Spawnables.ToEntityArray(Allocator.Temp);
-            int removedHydrants = 0;
-            int removedBoxes = 0;
-            Entity selection = Entity.Null;
-            int initialLength = -1;
-
-            foreach (Entity entity in candidates)
-            {
-                // First check the confirmed group; avoid resolving meshes or authoring
-                // components for thousands of unrelated spawnable prefabs.
-                SpawnableObjectData data = EntityManager.GetComponentData<SpawnableObjectData>(entity);
-                if (data.m_RandomizationGroup == Entity.Null ||
-                    !m_Prefabs.TryGetPrefab(data.m_RandomizationGroup, out PrefabBase group) ||
-                    !string.Equals(group.name, kSidewalkGroup, StringComparison.Ordinal) ||
-                    !m_Prefabs.TryGetPrefab(entity, out StaticObjectPrefab prefab))
-                    continue;
-
-                string name = prefab.name;
-                byte category = name.IndexOf("FireHydrant", StringComparison.OrdinalIgnoreCase) >= 0 ? kHydrant :
-                    name.IndexOf("ElectricalBox", StringComparison.OrdinalIgnoreCase) >= 0 ? kElectricalBox : (byte)0;
-                if (!(category == kHydrant && hydrants) && !(category == kElectricalBox && boxes)) continue;
-                if (EntityManager.HasComponent<Deleted>(entity) ||
-                    EntityManager.HasComponent<UtilityObjectData>(entity) ||
-                    !EntityManager.HasBuffer<Game.Prefabs.SubMesh>(entity) ||
-                    !IsNonDecalStaticPrefab(entity) ||
-                    !prefab.TryGet<SpawnableObject>(out SpawnableObject spawnable))
-                    continue;
-
-                foreach (ObjectPrefab placeholder in spawnable.m_Placeholders)
-                {
-                    // Leave FireHydrant01 Placeholder and all building-specific
-                    // placeholders untouched.
-                    if (placeholder == null ||
-                        !string.Equals(placeholder.name, kSidewalkPlaceholder, StringComparison.Ordinal) ||
-                        !m_Prefabs.TryGetEntity(placeholder, out Entity placeholderEntity) ||
-                        !EntityManager.HasBuffer<PlaceholderObjectElement>(placeholderEntity) ||
-                        !EntityManager.HasComponent<PlaceholderObjectData>(placeholderEntity))
-                        continue;
-
-                    if (selection != Entity.Null && selection != placeholderEntity)
-                    {
-                        LogUtils.Warn("[ASL sidewalk] unexpected second sidewalk selection buffer; skipped");
-                        continue;
-                    }
-                    DynamicBuffer<PlaceholderObjectElement> buffer =
-                        EntityManager.GetBuffer<PlaceholderObjectElement>(placeholderEntity);
-                    if (selection == Entity.Null)
-                    {
-                        selection = placeholderEntity;
-                        initialLength = buffer.Length;
-                    }
-
-                    for (int i = buffer.Length - 1; i >= 0; i--)
-                    {
-                        if (buffer[i].m_Object != entity) continue;
-                        // SecondaryObjectSystem.CreateSecondaryObject starts with zero
-                        // total probability and returns if no candidates were selected.
-                        // An empty buffer is intentional ONLY for this confirmed
-                        // placeholder; do not remove the buffer component itself.
-                        m_RemovedChoices.Add(new RemovedSidewalkChoice
-                        {
-                            Placeholder = placeholderEntity, Prefab = entity, Index = i, Category = category
-                        });
-                        buffer.RemoveAt(i);
-                        if (category == kHydrant) removedHydrants++;
-                        else removedBoxes++;
-                        LogUtils.Info("[ASL sidewalk] suppressed candidate=" + name);
-                    }
-                }
-            }
-
-            if (selection == Entity.Null)
-            {
-                LogUtils.Warn("[ASL sidewalk] confirmed sidewalk selection not found; no changes applied");
-                return;
-            }
-
-            DynamicBuffer<PlaceholderObjectElement> remaining =
-                EntityManager.GetBuffer<PlaceholderObjectElement>(selection, true);
-            LogUtils.Info("[ASL sidewalk] " + kSidewalkPlaceholder + ": before=" + initialLength +
-                " after=" + remaining.Length + " hydrantsRemoved=" + removedHydrants +
-                " boxesRemoved=" + removedBoxes + "; generation pool only");
-            for (int i = 0; i < remaining.Length; i++)
-            {
-                if (m_Prefabs.TryGetPrefab(remaining[i].m_Object, out PrefabBase remainingPrefab))
-                    LogUtils.Info("[ASL sidewalk] remaining candidate=" + remainingPrefab.name);
-            }
-        }
-
-        private void RestoreSidewalkChoices(bool hydrants, bool boxes)
-        {
-            int restored = 0;
-            Entity restoredPlaceholder = Entity.Null;
-            for (int i = m_RemovedChoices.Count - 1; i >= 0; i--)
-            {
-                RemovedSidewalkChoice entry = m_RemovedChoices[i];
-                if (entry.Category == kHydrant ? hydrants : boxes) continue;
-                if (EntityManager.Exists(entry.Placeholder) && EntityManager.Exists(entry.Prefab) &&
-                    EntityManager.HasBuffer<PlaceholderObjectElement>(entry.Placeholder))
-                {
-                    DynamicBuffer<PlaceholderObjectElement> buffer =
-                        EntityManager.GetBuffer<PlaceholderObjectElement>(entry.Placeholder);
-                    bool present = false;
-                    for (int j = 0; j < buffer.Length; j++)
-                        if (buffer[j].m_Object == entry.Prefab) { present = true; break; }
-                    if (!present)
-                    {
-                        buffer.Insert(Math.Min(entry.Index, buffer.Length), new PlaceholderObjectElement(entry.Prefab));
-                        restored++;
-                        restoredPlaceholder = entry.Placeholder;
-                    }
-                }
-                m_RemovedChoices.RemoveAt(i);
-            }
-            if (restored > 0)
-            {
-                LogUtils.Info("[ASL sidewalk] restored selection entries=" + restored);
-                DynamicBuffer<PlaceholderObjectElement> buffer =
-                    EntityManager.GetBuffer<PlaceholderObjectElement>(restoredPlaceholder, true);
-                LogUtils.Info("[ASL sidewalk] restored pool length=" + buffer.Length);
-                for (int i = 0; i < buffer.Length; i++)
-                {
-                    if (m_Prefabs.TryGetPrefab(buffer[i].m_Object, out PrefabBase prefab))
-                        LogUtils.Info("[ASL sidewalk] restored pool candidate=" + prefab.name);
-                }
-            }
+                hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances));
+#endif
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
@@ -376,27 +212,16 @@ namespace RoadRailSpeeds.Systems
 
             uint paintMask = TrafficSignData.GetTypeMask(TrafficSignType.SpeedLimit);
             uint streetMask = TrafficSignData.GetTypeMask(TrafficSignType.Street);
-            uint parkingMask = TrafficSignData.GetTypeMask(TrafficSignType.Parking);
-            // One-time prefab inventory for the new feature test and the ParkingControl investigation.
-            bool logCandidates = roadsideSpeed && !m_LoggedSignCandidates;
-            List<string>? parkingCandidates = logCandidates ? new List<string>() : null;
-            List<string>? roadsideCandidates = logCandidates ? new List<string>() : null;
             using NativeArray<Entity> entities = m_SignPrefabs.ToEntityArray(Allocator.Temp);
             using NativeArray<TrafficSignData> signs = m_SignPrefabs.ToComponentDataArray<TrafficSignData>(Allocator.Temp);
             for (int i = 0; i < entities.Length; i++)
             {
                 Entity entity = entities[i];
                 uint mask = signs[i].m_TypeMask;
-                if (parkingCandidates != null && (mask & parkingMask) != 0 &&
-                    m_Prefabs.TryGetPrefab(entity, out PrefabBase parkingPrefab))
-                {
-                    parkingCandidates.Add(parkingPrefab.name);
-                }
                 byte category = 0;
                 if (names && mask == streetMask)
                 {
                     category = kStreet;
-                    if (m_Prefabs.TryGetPrefab(entity, out PrefabBase streetPrefab)) LogUtils.Info("[ASL] Street name sign prefab: " + streetPrefab.name);
                 }
                 else if (paintGroupFound && mask == paintMask)
                 {
@@ -407,10 +232,6 @@ namespace RoadRailSpeeds.Systems
                     else if (roadsideSpeed && IsNonDecalStaticPrefab(entity))
                     {
                         category = kRoadsideSpeed;
-                        if (roadsideCandidates != null && m_Prefabs.TryGetPrefab(entity, out PrefabBase roadsidePrefab))
-                        {
-                            roadsideCandidates.Add(roadsidePrefab.name);
-                        }
                     }
                 }
                 if (category == 0) continue;
@@ -418,13 +239,6 @@ namespace RoadRailSpeeds.Systems
                 if (category == kPaint) paintMeshes += count;
                 else if (category == kStreet) streetMeshes += count;
                 else roadsideMeshes += count;
-            }
-
-            if (logCandidates)
-            {
-                m_LoggedSignCandidates = true;
-                LogUtils.Info("[ASL] Markings prefab inventory: roadside speed signs: " +
-                    string.Join(", ", roadsideCandidates!) + "; parking signs: " + string.Join(", ", parkingCandidates!));
             }
         }
 
@@ -479,14 +293,14 @@ namespace RoadRailSpeeds.Systems
             return true;
         }
 
-        private void RestoreUnwanted(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, bool hideHydrants, bool hideElectricalBoxes, Dictionary<Entity, byte> changed,
+        private void RestoreUnwanted(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, Dictionary<Entity, byte> changed,
             ref int paintMeshes, ref int streetMeshes, ref int roadsideMeshes)
         {
             List<Entity> restored = new List<Entity>();
             foreach (KeyValuePair<Entity, HiddenPrefab> pair in m_Owned)
             {
                 byte category = pair.Value.Category;
-                if (category == kPaint ? hidePaint : category == kStreet ? hideNames : category == kRoadsideSpeed ? hideRoadsideSpeed : category == kHydrant ? hideHydrants : hideElectricalBoxes)
+                if (category == kPaint ? hidePaint : category == kStreet ? hideNames : hideRoadsideSpeed)
                 {
                     continue;
                 }
@@ -543,8 +357,6 @@ namespace RoadRailSpeeds.Systems
         private void RestoreAllBeforeLoad()
         {
             Dependency.Complete();
-            RestoreSidewalkChoices(false, false);
-            RestorePropMasksBeforeLoad();
             m_PendingRefresh.Clear();
             m_PendingRefreshIndex = 0;
             if (m_Owned.Count > 0)
@@ -561,24 +373,22 @@ namespace RoadRailSpeeds.Systems
             m_HidePaint = false;
             m_HideNames = false;
             m_HideRoadsideSpeed = false;
-            m_LoggedSignCandidates = false;
-            m_HideHydrants = false;
-            m_HideElectricalBoxes = false;
-            World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.PublishMarkingCounts(-1, -1, -1, -1, -1);
         }
 
         private void RefreshInstances(Dictionary<Entity, byte> changed, out int scanned,
-            out int paintInstances, out int streetInstances, out int roadsideInstances, out int hydrantInstances, out int boxInstances, out int redrawCount, out double gatherMs, out double markMs)
+            out int paintInstances, out int streetInstances, out int roadsideInstances, out int redrawCount, out double gatherMs, out double markMs)
         {
-            scanned = paintInstances = streetInstances = roadsideInstances = hydrantInstances = boxInstances = redrawCount = 0;
+            scanned = paintInstances = streetInstances = roadsideInstances = redrawCount = 0;
             gatherMs = markMs = 0;
             if (changed.Count == 0)
             {
                 return;
             }
 
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long start = Stopwatch.GetTimestamp();
             scanned = m_Instances.CalculateEntityCount();
+#endif
             using NativeParallelHashMap<Entity, byte> targets =
                 new NativeParallelHashMap<Entity, byte>(changed.Count, Allocator.TempJob);
             foreach (KeyValuePair<Entity, byte> pair in changed)
@@ -601,18 +411,20 @@ namespace RoadRailSpeeds.Systems
             using NativeList<Entity> redraw = new NativeList<Entity>(Allocator.Temp);
             while (matches.TryDequeue(out RefreshMatch match))
             {
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
                 if (match.Category == kPaint) paintInstances++;
                 else if (match.Category == kStreet) streetInstances++;
                 else if (match.Category == kRoadsideSpeed) roadsideInstances++;
-                else if (match.Category == kHydrant) hydrantInstances++;
-                else if (match.Category == kElectricalBox) boxInstances++;
+#endif
                 if (match.NeedsRedraw != 0)
                 {
                     redraw.Add(match.Entity);
                 }
             }
 
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long gathered = Stopwatch.GetTimestamp();
+#endif
             redrawCount = redraw.Length;
             if (redrawCount > 0)
             {
@@ -621,13 +433,14 @@ namespace RoadRailSpeeds.Systems
                 for (int i = 0; i < redraw.Length; i++) m_PendingRefresh.Add(redraw[i]);
             }
 
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             gatherMs = ElapsedMs(start, gathered);
             markMs = ElapsedMs(gathered, Stopwatch.GetTimestamp());
+#endif
         }
 
         internal void DrainRefresh(int limit)
         {
-            DrainPropMasks(limit == int.MaxValue ? int.MaxValue : kPropMasksPerFrame);
             if (PendingRefreshCount == 0) return;
             long start = Stopwatch.GetTimestamp();
             using NativeList<Entity> batch = new NativeList<Entity>(Allocator.Temp);
@@ -650,7 +463,9 @@ namespace RoadRailSpeeds.Systems
             {
                 m_PendingRefresh.Clear();
                 m_PendingRefreshIndex = 0;
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
                 LogUtils.Info("[ASL] Markings refresh complete; idle");
+#endif
             }
         }
 

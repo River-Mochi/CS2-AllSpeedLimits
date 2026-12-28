@@ -1,6 +1,6 @@
 # Markings — experimental large-city test (1.7.0f1)
 
-**Test copies only.** Use the Release build of the feature branch. The visibility technique is experimental: vanilla object batching selects exactly one left/right traffic flag and checks that every required prefab SubMesh flag is present. ASL temporarily requires both, leaving the mesh, entity and lane data intact. It restores the bits it added. This is not a documented visibility API.
+**Test copies only.** Use the Release build for visual and persistence tests; use the opt-in Debug build below only for diagnostics. The visibility technique is experimental: vanilla object batching selects exactly one left/right traffic flag and checks that every required prefab SubMesh flag is present. ASL temporarily requires both, leaving the mesh, entity and lane data intact. It restores the bits it added. This is not a documented visibility API.
 
 The system wakes on a preference change or city load, then disables itself. It does not schedule a culling job each rendering frame. The refresh scans concrete render instances once in a Burst parallel chunk job and tags only matching instances with BatchesUpdated. Existing tags are not duplicated. Rendering refresh is queued in batches of at most 256 candidates per PreCulling update, with a 1 ms soft preparation budget. Vanilla rebuild time is additional and must be measured. All instances sharing a matching prefab are affected, including manually placed copies and tool previews; verify whether that is acceptable.
 
@@ -19,7 +19,13 @@ The system wakes on a preference change or city load, then disables itself. It d
 
 Fail this experimental technique for wrong signs hidden, incomplete poles, signs reappearing while enabled, other visual damage, save/load errors, or lane speed changes. Do not publish until resolved.
 
-## B. Toggle cost — one-shot log
+## B. Toggle cost — one-shot log (opt-in Debug only)
+
+```bash
+dotnet build AllSpeedLimits/AllSpeedLimits.csproj -c Debug -t:Rebuild -p:ASLMarkingsDiagnostics=true
+```
+
+Normal Debug and all Release builds omit verbose counts and timing logs. Use Release for real gameplay performance comparisons.
 
 In Git Bash (Windows):
 
@@ -28,7 +34,7 @@ LOG="$HOME/AppData/LocalLow/Colossal Order/Cities Skylines II/Logs/AllSpeedLimit
 grep -F 'Markings one-shot:' "$LOG"
 ```
 
-If your profile is located elsewhere, use the corresponding absolute path. Capture the whole ASL log on failures (and Player.log if needed). Each real change logs:
+If your profile is located elsewhere, use the corresponding absolute path. Capture the whole ASL log on failures (and Player.log if needed). In the opt-in Debug build, each real change logs:
 
 - paintPrefabs/streetPrefabs/roadsidePrefabs and paintMeshes/streetMeshes/roadsideMeshes: number actually changed (or restored) on this action.
 - scanned: number of eligible concrete render entities considered, not the number of signs.
@@ -79,4 +85,4 @@ Report template:
 
 Attach logs, note first toggle separately, and report whether the uninstall test passed.
 
-The first roadside speed-sign activation also logs a one-time prefab inventory (including the vanilla Parking sign candidates) for asset identification. No extra city scan is scheduled for this.
+The previous prefab inventory and experimental sidewalk-prop research are preserved on `feat/roadside-owner-probe` (87f0af6); neither runs in the release candidate. No count is shown on the panel.

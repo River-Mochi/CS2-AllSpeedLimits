@@ -43,6 +43,11 @@
     <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.props" />
     <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.targets" />
 
+    <!-- Verbose one-shot marking diagnostics are opt-in and Debug-only. -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(ASLMarkingsDiagnostics)' == 'true'">
+        <DefineConstants>$(DefineConstants);ASL_MARKINGS_DIAGNOSTICS</DefineConstants>
+    </PropertyGroup>
+
     <!-- Keep bin/ out of the C# compile set. -->
     <ItemGroup>
         <Compile Remove="bin\**" />
