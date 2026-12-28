@@ -39,7 +39,9 @@ namespace RoadRailSpeeds.Systems
         private const byte kHydrant = 1;
         private const byte kBox = 2;
         private const byte kArrow = 4;
-        private const int kPerFrame = 128;
+        private const int kPerFrame = 256;
+        private const int kDiagnosticSeconds = 5;
+        private const int kMaxRepairsPerWindow = 8;
         private PrefabSystem m_Prefabs = null!;
         private SaveGameSystem m_Save = null!;
         private EntityQuery m_Candidates;
@@ -56,6 +58,18 @@ namespace RoadRailSpeeds.Systems
         private bool m_Loaded;
         private bool m_FullRefresh = true;
         private byte m_Applied;
+        private byte m_BlockedMask;
+        private readonly HashSet<Entity> m_ReconcileWork = new HashSet<Entity>();
+        private readonly Dictionary<Entity, int> m_RepairCounts = new Dictionary<Entity, int>();
+        private long m_DiagnosticStart;
+        private int m_Gathers;
+        private int m_GatherMatches;
+        private int m_NewHides;
+        private int m_ReconcileVisits;
+        private int m_Releases;
+        private int m_Repairs;
+        private int m_MaxRepairs;
+        private double m_MaxUpdateMs;
 
         protected override void OnCreate()
         {
@@ -99,13 +113,17 @@ namespace RoadRailSpeeds.Systems
         {
             base.OnGameLoadingComplete(purpose, mode);
             m_Loaded = mode == GameMode.Game;
+            m_BlockedMask = 0;
             m_FullRefresh = true;
             RequestRefresh();
         }
 
         internal void RequestRefresh()
         {
-            Enabled = m_Loaded && (Requested() != 0 || m_Applied != 0 || !m_Owned.IsEmptyIgnoreFilter);
+            byte requested = Requested();
+            if (requested != m_BlockedMask) m_BlockedMask = 0;
+            Enabled = m_Loaded && m_BlockedMask == 0 &&
+                (requested != 0 || m_Applied != 0 || !m_Owned.IsEmptyIgnoreFilter);
         }
 
         private static byte Requested()
@@ -174,47 +192,132 @@ namespace RoadRailSpeeds.Systems
             return true;
         }
 
-        private void RefreshRender(Entity entity)
+        // Create the ECB only when an actual structural change is required.
+        private static void EnsureCommands(ref EntityCommandBuffer commands)
         {
-            if (Live(entity) && !EntityManager.HasComponent<BatchesUpdated>(entity))
-                EntityManager.AddComponent<BatchesUpdated>(entity);
+            if (!commands.IsCreated) commands = new EntityCommandBuffer(Allocator.Temp);
         }
 
-        private void Release(Entity entity)
+        private void RefreshRender(Entity entity, ref EntityCommandBuffer commands)
+        {
+            if (Live(entity) && !EntityManager.HasComponent<BatchesUpdated>(entity))
+            {
+                EnsureCommands(ref commands);
+                commands.AddComponent<BatchesUpdated>(entity);
+            }
+        }
+
+        private void Release(Entity entity, ref EntityCommandBuffer commands)
         {
             if (!EntityManager.Exists(entity) || !EntityManager.HasComponent<AslHiddenRoadside>(entity)) return;
             bool parentHidden = EntityManager.HasComponent<Owner>(entity) &&
                 EntityManager.HasComponent<Game.Tools.Hidden>(EntityManager.GetComponentData<Owner>(entity).m_Owner);
+            EnsureCommands(ref commands);
             if (!parentHidden && EntityManager.HasComponent<Game.Tools.Hidden>(entity))
-                EntityManager.RemoveComponent<Game.Tools.Hidden>(entity);
-            EntityManager.RemoveComponent<AslHiddenRoadside>(entity);
-            RefreshRender(entity);
+                commands.RemoveComponent<Game.Tools.Hidden>(entity);
+            commands.RemoveComponent<AslHiddenRoadside>(entity);
+            m_Releases++;
+            RefreshRender(entity, ref commands);
         }
 
-        private void Reconcile(EntityQuery query)
+        private void CollectReconcile(EntityQuery query)
         {
             if (query.IsEmpty) return;
             using NativeArray<Entity> entities = query.ToEntityArray(Allocator.Temp);
-            foreach (Entity entity in entities)
+            foreach (Entity entity in entities) m_ReconcileWork.Add(entity);
+        }
+
+        private void Reconcile(bool full)
+        {
+            m_ReconcileWork.Clear();
+            if (full) CollectReconcile(m_Owned);
+            else
             {
-                if (!TryTarget(entity, out AslHiddenRoadside state)) { Release(entity); continue; }
-                AslHiddenRoadside previous = EntityManager.GetComponentData<AslHiddenRoadside>(entity);
-                if (previous.Owner != state.Owner || previous.Prefab != state.Prefab || previous.Kind != state.Kind)
-                {
-                    Release(entity);
-                    Enqueue(entity);
-                }
-                else if (!EntityManager.HasComponent<Game.Tools.Hidden>(entity))
-                {
-                    EntityManager.AddComponent<Game.Tools.Hidden>(entity);
-                    RefreshRender(entity);
-                }
+                CollectReconcile(m_DeletedOwned);
+                CollectReconcile(m_ChangedOwned);
+                CollectReconcile(m_Revealed);
             }
+
+            EntityCommandBuffer commands = default;
+            try
+            {
+                foreach (Entity entity in m_ReconcileWork)
+                {
+                    m_ReconcileVisits++;
+                    if (!TryTarget(entity, out AslHiddenRoadside state))
+                    {
+                        Release(entity, ref commands);
+                        continue;
+                    }
+
+                    AslHiddenRoadside previous = EntityManager.GetComponentData<AslHiddenRoadside>(entity);
+                    if (previous.Owner != state.Owner || previous.Prefab != state.Prefab || previous.Kind != state.Kind)
+                    {
+                        Release(entity, ref commands);
+                        Enqueue(entity);
+                    }
+                    else if (!EntityManager.HasComponent<Game.Tools.Hidden>(entity))
+                    {
+                        // A repeated reveal of the SAME entity is not new road creation.
+                        m_RepairCounts.TryGetValue(entity, out int repairs);
+                        repairs++;
+                        m_RepairCounts[entity] = repairs;
+                        m_Repairs++;
+                        m_MaxRepairs = Math.Max(m_MaxRepairs, repairs);
+                        if (repairs >= kMaxRepairsPerWindow)
+                        {
+                            throw new InvalidOperationException("[ASL] Roadside Hidden conflict: repeated native/foreign reveals of entity " +
+                                entity + " kind=" + state.Kind + " repairs=" + repairs +
+                                " in the diagnostic window. Stopping to avoid structural churn.");
+                        }
+
+                        EnsureCommands(ref commands);
+                        commands.AddComponent<Game.Tools.Hidden>(entity);
+                        RefreshRender(entity, ref commands);
+                    }
+                }
+
+                if (commands.IsCreated) commands.Playback(EntityManager);
+            }
+            finally
+            {
+                if (commands.IsCreated) commands.Dispose();
+                m_ReconcileWork.Clear();
+            }
+        }
+
+        private void ReportDiagnostics(long now)
+        {
+            if (m_DiagnosticStart == 0)
+            {
+                m_DiagnosticStart = now;
+                return;
+            }
+            if (now - m_DiagnosticStart < Stopwatch.Frequency * kDiagnosticSeconds) return;
+
+            // Temporary Release-test diagnostic: one aggregate line, never per entity/frame.
+            LogUtils.Info("[ASL] Roadside Hidden diagnostic: mask=" + m_Applied +
+                " gathers=" + m_Gathers + " matches=" + m_GatherMatches +
+                " newHides=" + m_NewHides + " reconcileVisits=" + m_ReconcileVisits +
+                " releases=" + m_Releases + " repairs=" + m_Repairs +
+                " maxRepairsSameEntity=" + m_MaxRepairs + " pending=" + PendingCount +
+                " maxUpdateMs=" + m_MaxUpdateMs.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+            ResetDiagnostics(now);
+        }
+
+        private void ResetDiagnostics(long now)
+        {
+            m_DiagnosticStart = now;
+            m_Gathers = m_GatherMatches = m_NewHides = m_Repairs = m_MaxRepairs = 0;
+            m_ReconcileVisits = m_Releases = 0;
+            m_MaxUpdateMs = 0;
+            m_RepairCounts.Clear();
         }
 
         private void Gather(EntityQuery query)
         {
             if (m_Targets.Count == 0 || query.IsEmpty) return;
+            m_Gathers++;
             using NativeParallelHashMap<Entity, byte> targets = new NativeParallelHashMap<Entity, byte>(m_Targets.Count, Allocator.TempJob);
             foreach (KeyValuePair<Entity, byte> entry in m_Targets) targets.TryAdd(entry.Key, entry.Value);
             using NativeQueue<Entity> matches = new NativeQueue<Entity>(Allocator.TempJob);
@@ -224,7 +327,11 @@ namespace RoadRailSpeeds.Systems
                 Targets = targets, Matches = matches.AsParallelWriter()
             }.ScheduleParallel(query, Dependency);
             Dependency.Complete();
-            while (matches.TryDequeue(out Entity entity)) Enqueue(entity);
+            while (matches.TryDequeue(out Entity entity))
+            {
+                m_GatherMatches++;
+                Enqueue(entity);
+            }
         }
 
         private void Enqueue(Entity entity)
@@ -235,16 +342,19 @@ namespace RoadRailSpeeds.Systems
         protected override void OnUpdate()
         {
             if (!m_Loaded || m_Save.Enabled) return;
+            long updateStart = Stopwatch.GetTimestamp();
             try
             {
+                ReportDiagnostics(updateStart);
                 byte mask = Requested();
                 if (m_FullRefresh || mask != m_Applied)
                 {
                     m_Pending.Clear();
                     m_PendingIndex = 0;
                     m_Queued.Clear();
+                    ResetDiagnostics(updateStart);
                     BuildTargets(mask);
-                    Reconcile(m_Owned);
+                    Reconcile(true);
                     m_Candidates.ResetFilter();
                     Gather(m_Candidates);
                     m_Candidates.SetOrderVersionFilter();
@@ -254,9 +364,7 @@ namespace RoadRailSpeeds.Systems
                 }
                 else if (mask != 0)
                 {
-                    Reconcile(m_DeletedOwned);
-                    Reconcile(m_ChangedOwned);
-                    Reconcile(m_Revealed);
+                    Reconcile(false);
                     // Native structural changes (new/rebuilt props or revealed objects).
                     Gather(m_Candidates);
                     // A prefab/owner change can also occur without moving archetypes.
@@ -268,28 +376,35 @@ namespace RoadRailSpeeds.Systems
                 }
                 long start = Stopwatch.GetTimestamp();
                 int count = 0;
-                int hidden = 0;
-                while (PendingCount > 0 && count++ < kPerFrame)
+                EntityCommandBuffer commands = default;
+                try
                 {
-                    Entity entity = m_Pending[m_PendingIndex++];
-                    m_Queued.Remove(entity);
-                    if (TryTarget(entity, out AslHiddenRoadside state) &&
-                        !EntityManager.HasComponent<Game.Tools.Hidden>(entity) &&
-                        !EntityManager.HasComponent<AslHiddenRoadside>(entity))
+                    while (PendingCount > 0 && count++ < kPerFrame)
                     {
-                        EntityManager.AddComponentData(entity, state);
-                        EntityManager.AddComponent<Game.Tools.Hidden>(entity);
-                        RefreshRender(entity);
-                        hidden++;
+                        Entity entity = m_Pending[m_PendingIndex++];
+                        m_Queued.Remove(entity);
+                        if (TryTarget(entity, out AslHiddenRoadside state) &&
+                            !EntityManager.HasComponent<Game.Tools.Hidden>(entity) &&
+                            !EntityManager.HasComponent<AslHiddenRoadside>(entity))
+                        {
+                            EnsureCommands(ref commands);
+                            commands.AddComponent(entity, state);
+                            commands.AddComponent<Game.Tools.Hidden>(entity);
+                            RefreshRender(entity, ref commands);
+                            m_NewHides++;
+                        }
+                        if ((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency >= 1.0) break;
                     }
-                    if ((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency >= 1.0) break;
+                    if (commands.IsCreated) commands.Playback(EntityManager);
+                }
+                finally
+                {
+                    if (commands.IsCreated) commands.Dispose();
                 }
                 if (PendingCount == 0)
                 {
                     m_Pending.Clear();
                     m_PendingIndex = 0;
-                    if (hidden > 0)
-                        LogUtils.Info("[ASL] Roadside Hidden: batch complete; owned=" + m_Owned.CalculateEntityCount());
                     if (mask == 0) Enabled = false;
                 }
                 else if (m_PendingIndex >= 1024 && m_PendingIndex >= PendingCount)
@@ -301,9 +416,26 @@ namespace RoadRailSpeeds.Systems
             }
             catch (Exception exception)
             {
-                LogUtils.Error("[ASL] Roadside Hidden failed; restoring owned props.", exception);
-                Restore();
-                Enabled = false;
+                LogUtils.Error("[ASL] Roadside Hidden stopped; restoring owned props. Toggle a new visibility option to retry. repairs=" +
+                    m_Repairs + " maxRepairsSameEntity=" + m_MaxRepairs, exception);
+                m_BlockedMask = Requested();
+                try
+                {
+                    Restore();
+                }
+                catch (Exception restoreException)
+                {
+                    LogUtils.Error("[ASL] Roadside Hidden rollback failed; reload the test city.", restoreException);
+                }
+                finally
+                {
+                    Enabled = false;
+                }
+            }
+            finally
+            {
+                m_MaxUpdateMs = Math.Max(m_MaxUpdateMs,
+                    (Stopwatch.GetTimestamp() - updateStart) * 1000.0 / Stopwatch.Frequency);
             }
         }
 
@@ -319,7 +451,17 @@ namespace RoadRailSpeeds.Systems
         {
             Dependency.Complete();
             using NativeArray<Entity> owned = m_Owned.ToEntityArray(Allocator.Temp);
-            foreach (Entity entity in owned) Release(entity);
+            EntityCommandBuffer commands = default;
+            try
+            {
+                foreach (Entity entity in owned) Release(entity, ref commands);
+                if (commands.IsCreated) commands.Playback(EntityManager);
+            }
+            finally
+            {
+                if (commands.IsCreated) commands.Dispose();
+            }
+            ResetDiagnostics(0);
             m_Pending.Clear();
             m_PendingIndex = 0;
             m_Queued.Clear();
