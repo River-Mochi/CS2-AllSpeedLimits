@@ -49,7 +49,9 @@ namespace RoadRailSpeeds.Systems
         private EntityQuery m_Revealed;
         private EntityQuery m_DeletedOwned;
         private readonly Dictionary<Entity, byte> m_Targets = new Dictionary<Entity, byte>();
-        private readonly Queue<Entity> m_Queue = new Queue<Entity>();
+        private readonly List<Entity> m_Pending = new List<Entity>();
+        private int m_PendingIndex;
+        private int PendingCount => m_Pending.Count - m_PendingIndex;
         private readonly HashSet<Entity> m_Queued = new HashSet<Entity>();
         private bool m_Loaded;
         private bool m_FullRefresh = true;
@@ -60,22 +62,28 @@ namespace RoadRailSpeeds.Systems
             base.OnCreate();
             m_Prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
             m_Save = World.GetOrCreateSystemManaged<SaveGameSystem>();
-            EntityQueryDesc candidates = new EntityQueryDesc
-            {
-                All = new[] { ComponentType.ReadOnly<Owner>(), ComponentType.ReadOnly<PrefabRef>(),
-                    ComponentType.ReadOnly<CullingInfo>(), ComponentType.ReadOnly<MeshBatch>() },
-                None = new[] { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Game.Tools.Temp>(),
-                    ComponentType.ReadOnly<Game.Tools.Hidden>(), ComponentType.ReadOnly<AslHiddenRoadside>() }
-            };
-            m_Candidates = GetEntityQuery(candidates);
-            m_ArrowPrefabs = GetEntityQuery(ComponentType.ReadOnly<LaneDirectionData>(),
-                ComponentType.ReadOnly<Game.Prefabs.SubMesh>(), ComponentType.Exclude<Deleted>());
-            m_Owned = GetEntityQuery(ComponentType.ReadOnly<AslHiddenRoadside>());
-            m_ChangedOwned = GetEntityQuery(ComponentType.ReadOnly<AslHiddenRoadside>(),
-                ComponentType.ReadOnly<Owner>(), ComponentType.ReadOnly<PrefabRef>());
+            m_Candidates = SystemAPI.QueryBuilder()
+                .WithAll<Owner, PrefabRef, CullingInfo, MeshBatch>()
+                .WithNone<Deleted, Game.Tools.Temp, Game.Tools.Hidden, AslHiddenRoadside>()
+                .Build();
+            m_ArrowPrefabs = SystemAPI.QueryBuilder()
+                .WithAll<LaneDirectionData, Game.Prefabs.SubMesh>()
+                .WithNone<Deleted>()
+                .Build();
+            m_Owned = SystemAPI.QueryBuilder()
+                .WithAll<AslHiddenRoadside>()
+                .Build();
+            m_ChangedOwned = SystemAPI.QueryBuilder()
+                .WithAll<AslHiddenRoadside, Owner, PrefabRef>()
+                .Build();
             m_ChangedOwned.SetChangedVersionFilter(new[] { ComponentType.ReadOnly<Owner>(), ComponentType.ReadOnly<PrefabRef>() });
-            m_Revealed = GetEntityQuery(ComponentType.ReadOnly<AslHiddenRoadside>(), ComponentType.Exclude<Game.Tools.Hidden>());
-            m_DeletedOwned = GetEntityQuery(ComponentType.ReadOnly<AslHiddenRoadside>(), ComponentType.ReadOnly<Deleted>());
+            m_Revealed = SystemAPI.QueryBuilder()
+                .WithAll<AslHiddenRoadside>()
+                .WithNone<Game.Tools.Hidden>()
+                .Build();
+            m_DeletedOwned = SystemAPI.QueryBuilder()
+                .WithAll<AslHiddenRoadside, Deleted>()
+                .Build();
             Enabled = false;
         }
 
@@ -221,7 +229,7 @@ namespace RoadRailSpeeds.Systems
 
         private void Enqueue(Entity entity)
         {
-            if (m_Queued.Add(entity)) m_Queue.Enqueue(entity);
+            if (m_Queued.Add(entity)) m_Pending.Add(entity);
         }
 
         protected override void OnUpdate()
@@ -232,7 +240,8 @@ namespace RoadRailSpeeds.Systems
                 byte mask = Requested();
                 if (m_FullRefresh || mask != m_Applied)
                 {
-                    m_Queue.Clear();
+                    m_Pending.Clear();
+                    m_PendingIndex = 0;
                     m_Queued.Clear();
                     BuildTargets(mask);
                     Reconcile(m_Owned);
@@ -241,7 +250,7 @@ namespace RoadRailSpeeds.Systems
                     m_Candidates.SetOrderVersionFilter();
                     m_FullRefresh = false;
                     m_Applied = mask;
-                    LogUtils.Info("[ASL] Roadside Hidden: mask=" + mask + " queued=" + m_Queue.Count);
+                    LogUtils.Info("[ASL] Roadside Hidden: mask=" + mask + " queued=" + PendingCount);
                 }
                 else if (mask != 0)
                 {
@@ -260,9 +269,9 @@ namespace RoadRailSpeeds.Systems
                 long start = Stopwatch.GetTimestamp();
                 int count = 0;
                 int hidden = 0;
-                while (m_Queue.Count > 0 && count++ < kPerFrame)
+                while (PendingCount > 0 && count++ < kPerFrame)
                 {
-                    Entity entity = m_Queue.Dequeue();
+                    Entity entity = m_Pending[m_PendingIndex++];
                     m_Queued.Remove(entity);
                     if (TryTarget(entity, out AslHiddenRoadside state) &&
                         !EntityManager.HasComponent<Game.Tools.Hidden>(entity) &&
@@ -275,9 +284,20 @@ namespace RoadRailSpeeds.Systems
                     }
                     if ((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency >= 1.0) break;
                 }
-                if (hidden > 0 && m_Queue.Count == 0)
-                    LogUtils.Info("[ASL] Roadside Hidden: batch complete; owned=" + m_Owned.CalculateEntityCount());
-                if (mask == 0 && m_Queue.Count == 0) Enabled = false;
+                if (PendingCount == 0)
+                {
+                    m_Pending.Clear();
+                    m_PendingIndex = 0;
+                    if (hidden > 0)
+                        LogUtils.Info("[ASL] Roadside Hidden: batch complete; owned=" + m_Owned.CalculateEntityCount());
+                    if (mask == 0) Enabled = false;
+                }
+                else if (m_PendingIndex >= 1024 && m_PendingIndex >= PendingCount)
+                {
+                    // Compact occasionally if new candidates arrive before the queue drains.
+                    m_Pending.RemoveRange(0, m_PendingIndex);
+                    m_PendingIndex = 0;
+                }
             }
             catch (Exception exception)
             {
@@ -300,7 +320,8 @@ namespace RoadRailSpeeds.Systems
             Dependency.Complete();
             using NativeArray<Entity> owned = m_Owned.ToEntityArray(Allocator.Temp);
             foreach (Entity entity in owned) Release(entity);
-            m_Queue.Clear();
+            m_Pending.Clear();
+            m_PendingIndex = 0;
             m_Queued.Clear();
             m_Targets.Clear();
             m_Applied = 0;
