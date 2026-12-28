@@ -74,34 +74,6 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
-        private void HandleSetHideFireHydrants(bool hidden)
-        {
-            m_Settings ??= Mod.Settings;
-            if (m_Settings == null || m_Settings.HideFireHydrants == hidden)
-            {
-                return;
-            }
-
-            m_Settings.HideFireHydrants = hidden;
-            m_Settings.ApplyAndSave();
-            m_HideFireHydrantsBinding.Value = hidden;
-            RequestUpdate();
-        }
-
-        private void HandleSetHideElectricalBoxes(bool hidden)
-        {
-            m_Settings ??= Mod.Settings;
-            if (m_Settings == null || m_Settings.HideElectricalBoxes == hidden)
-            {
-                return;
-            }
-
-            m_Settings.HideElectricalBoxes = hidden;
-            m_Settings.ApplyAndSave();
-            m_HideElectricalBoxesBinding.Value = hidden;
-            RequestUpdate();
-        }
-
         private void HandleSetHideLaneArrows(bool hidden)
         {
             m_Settings ??= Mod.Settings;

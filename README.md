@@ -23,7 +23,6 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 - Hide street name signs and poles.
 - Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
-- Hide decorative road-owned fire hydrants and electrical boxes.
 - Hide painted lane direction arrows.
 
 - **Non-destructive:** Uses native rendering visibility, without deleting objects. Restore visibility anytime.

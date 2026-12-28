@@ -83,8 +83,6 @@ namespace RoadRailSpeeds
         private bool m_HideSpeedPaint;
         private bool m_HideStreetNameSigns;
         private bool m_HideRoadsideSpeedSigns;
-        private bool m_HideFireHydrants;
-        private bool m_HideElectricalBoxes;
         private bool m_HideLaneArrows;
 
         [SettingsUIHidden]
@@ -130,34 +128,6 @@ namespace RoadRailSpeeds
         }
 
         [SettingsUIHidden]
-        public bool HideFireHydrants
-        {
-            get => m_HideFireHydrants;
-            set
-            {
-                if (m_HideFireHydrants != value)
-                {
-                    m_HideFireHydrants = value;
-                    RequestRoadsideVisibilityRefresh();
-                }
-            }
-        }
-
-        [SettingsUIHidden]
-        public bool HideElectricalBoxes
-        {
-            get => m_HideElectricalBoxes;
-            set
-            {
-                if (m_HideElectricalBoxes != value)
-                {
-                    m_HideElectricalBoxes = value;
-                    RequestRoadsideVisibilityRefresh();
-                }
-            }
-        }
-
-        [SettingsUIHidden]
         public bool HideLaneArrows
         {
             get => m_HideLaneArrows;
@@ -166,17 +136,9 @@ namespace RoadRailSpeeds
                 if (m_HideLaneArrows != value)
                 {
                     m_HideLaneArrows = value;
-                    RequestRoadsideVisibilityRefresh();
+                    RequestMarkingVisibilityRefresh();
                 }
             }
-        }
-
-        private void RequestRoadsideVisibilityRefresh()
-        {
-            if (!ReferenceEquals(Mod.Settings, this)) return;
-            World world = World.DefaultGameObjectInjectionWorld;
-            if (world != null && world.IsCreated)
-                world.GetExistingSystemManaged<RoadsideHiddenSystem>()?.RequestRefresh();
         }
 
         private void RequestMarkingVisibilityRefresh()
@@ -465,8 +427,6 @@ namespace RoadRailSpeeds
             HideSpeedPaint = false;
             HideStreetNameSigns = false;
             HideRoadsideSpeedSigns = false;
-            HideFireHydrants = false;
-            HideElectricalBoxes = false;
             HideLaneArrows = false;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;

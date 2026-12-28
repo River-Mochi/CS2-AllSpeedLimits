@@ -39,9 +39,11 @@ namespace RoadRailSpeeds.Systems
         private const byte kPaint = 1;
         private const byte kStreet = 2;
         private const byte kRoadsideSpeed = 3;
+        private const byte kArrow = 4;
 
         private PrefabSystem m_Prefabs = null!;
         private EntityQuery m_SignPrefabs;
+        private EntityQuery m_ArrowPrefabs;
         private EntityQuery m_Instances;
         private readonly Dictionary<Entity, HiddenPrefab> m_Owned = new Dictionary<Entity, HiddenPrefab>();
         private const int kRefreshPerFrame = 256;
@@ -52,21 +54,27 @@ namespace RoadRailSpeeds.Systems
         private bool m_HidePaint;
         private bool m_HideNames;
         private bool m_HideRoadsideSpeed;
+        private bool m_HideArrows;
 
         [Preserve]
         protected override void OnCreate()
         {
             base.OnCreate();
             m_Prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
-            m_SignPrefabs = GetEntityQuery(
-                ComponentType.ReadOnly<TrafficSignData>(), ComponentType.ReadOnly<Game.Prefabs.SubMesh>(),
-                ComponentType.Exclude<Deleted>());
+            m_SignPrefabs = SystemAPI.QueryBuilder()
+                .WithAll<TrafficSignData, Game.Prefabs.SubMesh>()
+                .WithNone<Deleted>()
+                .Build();
+            m_ArrowPrefabs = SystemAPI.QueryBuilder()
+                .WithAll<LaneDirectionData, Game.Prefabs.SubMesh>()
+                .WithNone<Deleted>()
+                .Build();
             // Prefab flags affect all instances using that exact prefab, including
             // manually placed instances and temporary previews, not just Secondary.
-            m_Instances = GetEntityQuery(
-                ComponentType.ReadOnly<Game.Objects.Object>(), ComponentType.ReadOnly<PrefabRef>(),
-                ComponentType.ReadOnly<CullingInfo>(), ComponentType.ReadOnly<MeshBatch>(),
-                ComponentType.Exclude<Deleted>());
+            m_Instances = SystemAPI.QueryBuilder()
+                .WithAll<Game.Objects.Object, PrefabRef, CullingInfo, MeshBatch>()
+                .WithNone<Deleted>()
+                .Build();
             Enabled = false;
         }
 
@@ -92,7 +100,8 @@ namespace RoadRailSpeeds.Systems
             Enabled = m_GameLoaded &&
                 (PendingRefreshCount > 0 || m_HidePaint != (Mod.Settings?.HideSpeedPaint == true) ||
                  m_HideNames != (Mod.Settings?.HideStreetNameSigns == true) ||
-                 m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true));
+                 m_HideRoadsideSpeed != (Mod.Settings?.HideRoadsideSpeedSigns == true) ||
+                 m_HideArrows != (Mod.Settings?.HideLaneArrows == true));
         }
 
         [Preserve]
@@ -101,7 +110,7 @@ namespace RoadRailSpeeds.Systems
             try
             {
                 SetVisibility(Mod.Settings?.HideSpeedPaint == true, Mod.Settings?.HideStreetNameSigns == true,
-                    Mod.Settings?.HideRoadsideSpeedSigns == true);
+                    Mod.Settings?.HideRoadsideSpeedSigns == true, Mod.Settings?.HideLaneArrows == true);
                 DrainRefresh(kRefreshPerFrame);
             }
             catch (Exception exception)
@@ -109,7 +118,7 @@ namespace RoadRailSpeeds.Systems
                 LogUtils.Error("[ASL] Markings: update failed; attempting to restore modified prefab flags.", exception);
                 try
                 {
-                    SetVisibility(false, false, false);
+                    SetVisibility(false, false, false, false);
                 }
                 catch (Exception restoreException)
                 {
@@ -123,13 +132,14 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
-        internal void SetVisibility(bool hidePaint, bool hideNames, bool hideRoadsideSpeed)
+        internal void SetVisibility(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, bool hideArrows)
         {
             bool paintChanged = hidePaint != m_HidePaint;
             bool namesChanged = hideNames != m_HideNames;
             bool roadsideChanged = hideRoadsideSpeed != m_HideRoadsideSpeed;
-            if (!paintChanged && !namesChanged && !roadsideChanged &&
-                !(m_Owned.Count > 0 && !hidePaint && !hideNames && !hideRoadsideSpeed))
+            bool arrowsChanged = hideArrows != m_HideArrows;
+            if (!paintChanged && !namesChanged && !roadsideChanged && !arrowsChanged &&
+                !(m_Owned.Count > 0 && !hidePaint && !hideNames && !hideRoadsideSpeed && !hideArrows))
             {
                 return;
             }
@@ -145,43 +155,52 @@ namespace RoadRailSpeeds.Systems
             int paintMeshes = 0;
             int streetMeshes = 0;
             int roadsideMeshes = 0;
+            int arrowMeshes = 0;
 
-            RestoreUnwanted(hidePaint, hideNames, hideRoadsideSpeed, changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
+            RestoreUnwanted(hidePaint, hideNames, hideRoadsideSpeed, hideArrows, changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes, ref arrowMeshes);
             if ((hidePaint && paintChanged) || (hideNames && namesChanged) || (hideRoadsideSpeed && roadsideChanged))
             {
                 HidePrefabs(hidePaint && paintChanged, hideNames && namesChanged, hideRoadsideSpeed && roadsideChanged,
                     changed, ref paintMeshes, ref streetMeshes, ref roadsideMeshes);
             }
 
+            if (hideArrows && arrowsChanged)
+            {
+                HideArrowPrefabs(changed, ref arrowMeshes);
+            }
+
+            m_HideArrows = hideArrows;
             m_HidePaint = hidePaint;
             m_HideNames = hideNames;
             m_HideRoadsideSpeed = hideRoadsideSpeed;
 #if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             long prefabsDone = Stopwatch.GetTimestamp();
 #endif
-            RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances,
+            RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances, out int arrowInstances,
                 out int redrawCount, out double gatherMs, out double markMs);
 
 #if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             int paintPrefabs = 0;
             int streetPrefabs = 0;
             int roadsidePrefabs = 0;
+            int arrowPrefabs = 0;
             foreach (byte category in changed.Values)
             {
                 if (category == kPaint) paintPrefabs++;
                 else if (category == kStreet) streetPrefabs++;
                 else if (category == kRoadsideSpeed) roadsidePrefabs++;
+                else if (category == kArrow) arrowPrefabs++;
             }
 
             LogUtils.Info(string.Format(CultureInfo.InvariantCulture,
                 "[ASL] Markings one-shot: hidePaint={0} hideStreetNames={1} " +
                 "paintPrefabs={2} streetPrefabs={3} paintMeshes={4} streetMeshes={5} " +
                 "scanned={6} paintInstances={7} streetInstances={8} redraw={9} " +
-                "syncMs={10:F2} prefabMs={11:F2} gatherMs={12:F2} markMs={13:F2} totalMs={14:F2} hideRoadsideSpeed={15} roadsidePrefabs={16} roadsideMeshes={17} roadsideInstances={18}; refresh queued",
+                "syncMs={10:F2} prefabMs={11:F2} gatherMs={12:F2} markMs={13:F2} totalMs={14:F2} hideRoadsideSpeed={15} roadsidePrefabs={16} roadsideMeshes={17} roadsideInstances={18} hideArrows={19} arrowPrefabs={20} arrowMeshes={21} arrowInstances={22}; refresh queued",
                 hidePaint, hideNames, paintPrefabs, streetPrefabs, paintMeshes, streetMeshes,
                 scanned, paintInstances, streetInstances, redrawCount, ElapsedMs(start, synced),
                 ElapsedMs(synced, prefabsDone), gatherMs, markMs, ElapsedMs(start, Stopwatch.GetTimestamp()),
-                hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances));
+                hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances, hideArrows, arrowPrefabs, arrowMeshes, arrowInstances));
 #endif
         }
 
@@ -242,6 +261,51 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
+        // Only dedicated static arrow decals. Never alter a physical sign or a
+        // prefab classified by another visibility switch. The flags are on the
+        // prefab's SubMesh buffer, not on the shared MeshData entity.
+        private void HideArrowPrefabs(Dictionary<Entity, byte> changed, ref int arrowMeshes)
+        {
+            uint speedMask = TrafficSignData.GetTypeMask(TrafficSignType.SpeedLimit);
+            uint streetMask = TrafficSignData.GetTypeMask(TrafficSignType.Street);
+            int arrowPrefabs = 0;
+            using NativeArray<Entity> entities = m_ArrowPrefabs.ToEntityArray(Allocator.Temp);
+            foreach (Entity entity in entities)
+            {
+                if (!m_Prefabs.TryGetPrefab(entity, out StaticObjectPrefab prefab) || prefab == null)
+                {
+                    continue;
+                }
+
+                if (EntityManager.HasComponent<TrafficSignData>(entity))
+                {
+                    uint mask = EntityManager.GetComponentData<TrafficSignData>(entity).m_TypeMask;
+                    if ((mask & (speedMask | streetMask)) != 0) continue;
+                }
+
+                DynamicBuffer<Game.Prefabs.SubMesh> meshes = EntityManager.GetBuffer<Game.Prefabs.SubMesh>(entity, true);
+                bool pureDecal = meshes.Length > 0;
+                for (int i = 0; i < meshes.Length && pureDecal; i++)
+                {
+                    Entity mesh = meshes[i].m_SubMesh;
+                    pureDecal = EntityManager.HasComponent<MeshData>(mesh) &&
+                        (EntityManager.GetComponentData<MeshData>(mesh).m_State & MeshFlags.Decal) != 0;
+                }
+
+                if (!pureDecal) continue;
+
+                int count = HidePrefab(entity, kArrow, changed);
+                if (count > 0)
+                {
+                    arrowPrefabs++;
+                    arrowMeshes += count;
+                }
+            }
+
+            // One line on the toggle, never per frame.
+            LogUtils.Info("[ASL] Painted arrows: hidden prefabs=" + arrowPrefabs + " meshes=" + arrowMeshes);
+        }
+
         private int HidePrefab(Entity entity, byte category, Dictionary<Entity, byte> changed)
         {
             if (m_Owned.ContainsKey(entity)) return 0;
@@ -293,14 +357,14 @@ namespace RoadRailSpeeds.Systems
             return true;
         }
 
-        private void RestoreUnwanted(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, Dictionary<Entity, byte> changed,
-            ref int paintMeshes, ref int streetMeshes, ref int roadsideMeshes)
+        private void RestoreUnwanted(bool hidePaint, bool hideNames, bool hideRoadsideSpeed, bool hideArrows, Dictionary<Entity, byte> changed,
+            ref int paintMeshes, ref int streetMeshes, ref int roadsideMeshes, ref int arrowMeshes)
         {
             List<Entity> restored = new List<Entity>();
             foreach (KeyValuePair<Entity, HiddenPrefab> pair in m_Owned)
             {
                 byte category = pair.Value.Category;
-                if (category == kPaint ? hidePaint : category == kStreet ? hideNames : hideRoadsideSpeed)
+                if (category == kPaint ? hidePaint : category == kStreet ? hideNames : category == kRoadsideSpeed ? hideRoadsideSpeed : hideArrows)
                 {
                     continue;
                 }
@@ -316,6 +380,7 @@ namespace RoadRailSpeeds.Systems
                 if (category == kPaint) paintMeshes += count;
                 else if (category == kStreet) streetMeshes += count;
                 else if (category == kRoadsideSpeed) roadsideMeshes += count;
+                else if (category == kArrow) arrowMeshes += count;
             }
 
             foreach (Entity entity in restored)
@@ -373,12 +438,13 @@ namespace RoadRailSpeeds.Systems
             m_HidePaint = false;
             m_HideNames = false;
             m_HideRoadsideSpeed = false;
+            m_HideArrows = false;
         }
 
         private void RefreshInstances(Dictionary<Entity, byte> changed, out int scanned,
-            out int paintInstances, out int streetInstances, out int roadsideInstances, out int redrawCount, out double gatherMs, out double markMs)
+            out int paintInstances, out int streetInstances, out int roadsideInstances, out int arrowInstances, out int redrawCount, out double gatherMs, out double markMs)
         {
-            scanned = paintInstances = streetInstances = roadsideInstances = redrawCount = 0;
+            scanned = paintInstances = streetInstances = roadsideInstances = arrowInstances = redrawCount = 0;
             gatherMs = markMs = 0;
             if (changed.Count == 0)
             {
@@ -415,6 +481,7 @@ namespace RoadRailSpeeds.Systems
                 if (match.Category == kPaint) paintInstances++;
                 else if (match.Category == kStreet) streetInstances++;
                 else if (match.Category == kRoadsideSpeed) roadsideInstances++;
+                else if (match.Category == kArrow) arrowInstances++;
 #endif
                 if (match.NeedsRedraw != 0)
                 {

@@ -74,8 +74,6 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<bool> m_HideSpeedPaintBinding = null!;
         private ValueBindingHelper<bool> m_HideStreetNameSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideRoadsideSpeedSignsBinding = null!;
-        private ValueBindingHelper<bool> m_HideFireHydrantsBinding = null!;
-        private ValueBindingHelper<bool> m_HideElectricalBoxesBinding = null!;
         private ValueBindingHelper<bool> m_HideLaneArrowsBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedMarkersBinding = null!;
         private ValueBindingHelper<int> m_CityCarTotalBinding = null!;
@@ -159,8 +157,6 @@ namespace RoadRailSpeeds.Systems
             m_HideSpeedPaintBinding = CreateBinding("HIDE_SPEED_PAINT", false);
             m_HideStreetNameSignsBinding = CreateBinding("HIDE_STREET_NAME_SIGNS", false);
             m_HideRoadsideSpeedSignsBinding = CreateBinding("HIDE_ROADSIDE_SPEED_SIGNS", false);
-            m_HideFireHydrantsBinding = CreateBinding("HIDE_FIRE_HYDRANTS", false);
-            m_HideElectricalBoxesBinding = CreateBinding("HIDE_ELECTRICAL_BOXES", false);
             m_HideLaneArrowsBinding = CreateBinding("HIDE_LANE_ARROWS", false);
             m_HideSpeedMarkersBinding = CreateBinding("HIDE_SPEED_MARKERS", false);
             m_CityCarTotalBinding = CreateBinding("CITY_CAR_TOTAL", 0);
@@ -224,8 +220,6 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("SET_HIDE_SPEED_PAINT", HandleSetHideSpeedPaint);
             CreateTrigger<bool>("SET_HIDE_STREET_NAME_SIGNS", HandleSetHideStreetNameSigns);
             CreateTrigger<bool>("SET_HIDE_ROADSIDE_SPEED_SIGNS", HandleSetHideRoadsideSpeedSigns);
-            CreateTrigger<bool>("SET_HIDE_FIRE_HYDRANTS", HandleSetHideFireHydrants);
-            CreateTrigger<bool>("SET_HIDE_ELECTRICAL_BOXES", HandleSetHideElectricalBoxes);
             CreateTrigger<bool>("SET_HIDE_LANE_ARROWS", HandleSetHideLaneArrows);
             CreateTrigger<bool>("SET_HIDE_SPEED_MARKERS", HandleSetHideSpeedMarkers);
             CreateTrigger<int>("SET_LAST_PANEL_TAB", HandleSetLastPanelTab);
@@ -267,8 +261,6 @@ namespace RoadRailSpeeds.Systems
             m_HideSpeedPaintBinding.Value = m_Settings?.HideSpeedPaint ?? false;
             m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
             m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
-            m_HideFireHydrantsBinding.Value = m_Settings?.HideFireHydrants ?? false;
-            m_HideElectricalBoxesBinding.Value = m_Settings?.HideElectricalBoxes ?? false;
             m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
             m_CityCarTotalBinding.Value = 0;
@@ -331,8 +323,6 @@ namespace RoadRailSpeeds.Systems
             m_HideSpeedPaintBinding.Value = m_Settings?.HideSpeedPaint ?? false;
             m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
             m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
-            m_HideFireHydrantsBinding.Value = m_Settings?.HideFireHydrants ?? false;
-            m_HideElectricalBoxesBinding.Value = m_Settings?.HideElectricalBoxes ?? false;
             m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
             m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
