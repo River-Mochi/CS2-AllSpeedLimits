@@ -178,6 +178,12 @@ namespace RoadRailSpeeds
                     SystemUpdatePhase.PreCulling);
 
 
+#if DEBUG
+                world.GetOrCreateSystemManaged<RoadsideRenderHideDiagnosticSystem>();
+                updateSystem.UpdateAfter<RoadsideRenderHideDiagnosticSystem, Game.Rendering.BatchDataSystem>(
+                    SystemUpdatePhase.Rendering);
+#endif
+
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);
 

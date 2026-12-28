@@ -79,6 +79,11 @@
         <Reference Include="Unity.Mathematics" Private="false" />
     </ItemGroup>
 
+    <!-- Research diagnostic hotkeys (Debug only). -->
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <Reference Include="Unity.InputSystem" Private="false" />
+    </ItemGroup>
+
     <ItemGroup>
         <Reference Update="System" Private="false" />
         <Reference Update="System.Core" Private="false" />
@@ -118,7 +123,7 @@
     </Target>
 
     <!-- Run npm ci AFTER C# build, only when needed (first time, or package-lock.json changed). -->
-    <Target Name="NpmInstallIfNeeded" AfterTargets="Build" Condition="Exists('$(ProjectDir)UI\package.json') AND Exists('$(ProjectDir)UI\package-lock.json')" Inputs="$(ProjectDir)UI\package-lock.json" Outputs="$(ProjectDir)UI\node_modules\.stamp">
+    <Target Name="NpmInstallIfNeeded" AfterTargets="Build" Condition="'$(ASLSkipUI)' != 'true' AND Exists('$(ProjectDir)UI\package.json') AND Exists('$(ProjectDir)UI\package-lock.json')" Inputs="$(ProjectDir)UI\package-lock.json" Outputs="$(ProjectDir)UI\node_modules\.stamp">
 
         <Message Text="$(AssemblyTitle) UI: npm ci (first-time or lockfile changed)..." Importance="high" />
 
@@ -134,7 +139,7 @@
     </Target>
 
     <!-- Always run npm build AFTER C# build; webpack writes directly into the CS2 Mods folder. -->
-    <Target Name="BuildUI" AfterTargets="Build" DependsOnTargets="NpmInstallIfNeeded" Condition="Exists('$(ProjectDir)UI\package.json')">
+    <Target Name="BuildUI" AfterTargets="Build" DependsOnTargets="NpmInstallIfNeeded" Condition="'$(ASLSkipUI)' != 'true' AND Exists('$(ProjectDir)UI\package.json')">
 
         <Message Text="$(AssemblyTitle) UI: npm run build ($(Configuration))..." Importance="high" />
 
