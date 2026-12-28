@@ -36,14 +36,15 @@ Open ASL, then click a road or any network to open the full panel.
 ### Roadside tab — whole city
 
 - Hide street name signs and poles.
-- Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
+- Hide painted speed limit numbers on roads.
 - Hide painted lane direction arrows.
 
 - **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
-- **Performance:** Existing objects are refreshed in small batches. New road props are handled as they change.
+- **Performance:** Existing objects refresh in small batches, then the system goes idle — even while items are hidden.
+- **Save-safe:** Visibility preferences are stored in mod settings, not in the city save. Loading without ASL restores normal visibility.
 
-Actual speed limits remain unchanged. No road regeneration.
+These visibility controls do not change speed limits or traffic rules. No road regeneration.
 
 ## Important
 
@@ -98,7 +99,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Po
 - **自行车标签页：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
 - **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
 
-- **道路设施：** 一键隐藏全城路名牌、路面限速数字、路边限速牌和车道箭头，不改变交通规则。
+- **道路设施：** 独立隐藏全城路名牌、路边限速牌、路面限速数字和车道箭头，不改变限速或交通规则。隐藏完成后系统即休眠，不影响存档。
 
 ### 使用须知
 
@@ -141,9 +142,9 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Roadside tab: hide street names, painted speeds, roadside speed signs, and lane arrows independently.
-- Spread sign refresh across frames to reduce stutter.
-- Refined panel tabs and tooltips.
+- New Roadside tab: independently hide street name signs, speed signs, painted speeds and lane arrows.
+- Batched visibility refresh; idle once applied.
+- Refined panel tabs and tooltips; remember panel positions.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

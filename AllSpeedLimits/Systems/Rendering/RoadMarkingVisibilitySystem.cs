@@ -30,7 +30,7 @@ namespace RoadRailSpeeds.Systems
     [Preserve]
     public partial class RoadMarkingVisibilitySystem : GameSystemBase
     {
-        // Experimental: vanilla BatchInstanceSystem supplies exactly one traffic-side
+        // Vanilla BatchInstanceSystem supplies exactly one traffic-side
         // bit and requires all SubMesh flags to match. Requiring both excludes the
         // mesh in either traffic region without changing mesh indices or deleting it.
         // SubMesh is IEmptySerializable: these are runtime prefab flags, not save data.
@@ -268,7 +268,9 @@ namespace RoadRailSpeeds.Systems
         {
             uint speedMask = TrafficSignData.GetTypeMask(TrafficSignType.SpeedLimit);
             uint streetMask = TrafficSignData.GetTypeMask(TrafficSignType.Street);
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             int arrowPrefabs = 0;
+#endif
             using NativeArray<Entity> entities = m_ArrowPrefabs.ToEntityArray(Allocator.Temp);
             foreach (Entity entity in entities)
             {
@@ -297,13 +299,17 @@ namespace RoadRailSpeeds.Systems
                 int count = HidePrefab(entity, kArrow, changed);
                 if (count > 0)
                 {
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
                     arrowPrefabs++;
+#endif
                     arrowMeshes += count;
                 }
             }
 
+#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             // One line on the toggle, never per frame.
             LogUtils.Info("[ASL] Painted arrows: hidden prefabs=" + arrowPrefabs + " meshes=" + arrowMeshes);
+#endif
         }
 
         private int HidePrefab(Entity entity, byte category, Dictionary<Entity, byte> changed)

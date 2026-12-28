@@ -21,14 +21,15 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 ### Roadside tab — whole city
 
 - Hide street name signs and poles.
-- Hide painted speed limit numbers on roads.
 - Hide roadside speed limit signs and poles.
+- Hide painted speed limit numbers on roads.
 - Hide painted lane direction arrows.
 
 - **Non-destructive:** Uses native rendering visibility, without deleting objects. Restore visibility anytime.
-- **Performance:** Lightweight. Existing objects are refreshed in small batches. New road props are handled when they change; the system sleeps when all new controls are off.
+- **Performance:** Existing render instances are refreshed in small batches after a visibility change or city load. Newly generated objects inherit the prefab visibility; the system goes idle when the refresh is finished, even while items are hidden.
+- **Save-safe:** Visibility preferences are stored in mod settings, not in the city save. Loading without ASL restores normal visibility.
 
-Actual speed limits remain unchanged. No road regeneration.
+These visibility controls do not change actual speed limits or traffic rules, and do not regenerate roads.
 
 ## Compatibility and saves
 
