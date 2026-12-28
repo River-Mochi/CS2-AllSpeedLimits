@@ -142,7 +142,7 @@ namespace RoadRailSpeeds.Systems
             // These keys are read by the React/COHTML UI.
             m_InitialSpeedBinding = CreateBinding("INFOPANEL_ROAD_SPEED", 50f);
             m_ToolActiveBinding = CreateBinding("TOOL_ACTIVE", false);
-            m_PanelButtonLocationBinding = CreateBinding("PANEL_BUTTON_LOCATION", (int)(m_Settings?.PanelButtonLocation ?? SpeedLimitsSetting.ButtonLocation.TopLeft));
+            m_PanelButtonLocationBinding = CreateBinding("PANEL_BUTTON_LOCATION", m_Settings?.PanelButtonLocation ?? (int)SpeedLimitsSetting.ButtonLocation.TopRight);
             m_SelectionCounterBinding = CreateBinding("SELECTION_COUNTER", 0);
             m_MainPanelOpenBinding = CreateBinding("MAIN_PANEL_OPEN", false);
             m_ShowMetricBinding = CreateBinding("SHOW_METRIC", true);
@@ -296,12 +296,6 @@ namespace RoadRailSpeeds.Systems
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
             m_StatsExpandedBinding.Value = m_Settings?.StatsExpanded ?? true;
             m_OpenAllPathsBinding.Value = false;
-            int buttonLocation = (int)(m_Settings?.PanelButtonLocation ?? SpeedLimitsSetting.ButtonLocation.TopLeft);
-            if (m_PanelButtonLocationBinding.Value != buttonLocation)
-            {
-                m_PanelButtonLocationBinding.Value = buttonLocation;
-            }
-
             SyncBicycleSpeedBindings();
             m_GlobalPathPercentBinding.Value = m_Settings?.GlobalPathSpeedPercent ?? 100;
             m_GlobalPathBusyBinding.Value = m_GlobalPathSpeedSystem.IsApplying;
@@ -423,6 +417,12 @@ namespace RoadRailSpeeds.Systems
             base.OnUpdate();
 
             m_Settings ??= Mod.Settings;
+
+            int buttonLocation = m_Settings?.PanelButtonLocation ?? (int)SpeedLimitsSetting.ButtonLocation.TopRight;
+            if (m_PanelButtonLocationBinding.Value != buttonLocation)
+            {
+                m_PanelButtonLocationBinding.Value = buttonLocation;
+            }
 
             SyncBicycleSpeedBindings();
 

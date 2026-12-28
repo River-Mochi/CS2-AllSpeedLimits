@@ -7,17 +7,16 @@
 // ================= </copyright> ======================
 
 // File: UI/src/entry/SpeedToolToolbarButton.tsx
-// Purpose: Game Top Left button for opening the road/rail speed tool.
+// Purpose: Native floating launcher for opening the road/rail speed tool.
 
 import { Button, Tooltip } from "cs2/ui";
 import { SetToolActive, TOOL_ACTIVE } from "../shared/bindings";
-import classNames from "classnames";
 import styles from "./SpeedToolToolbarButton.module.scss";
 import iconSvg from "../images/icon-speedlimit-30Gray02.svg";
 import { useText } from "../shared/localization";
 import { useSafeBinding } from "../shared/useSafeBinding";
 
-export const SpeedToolToolbarButton = () => {
+export const SpeedToolToolbarButton = ({ location }: { location: number }) => {
     const TEXT = useText().inCity;
     const toolActive = useSafeBinding(TOOL_ACTIVE, false);
 
@@ -28,21 +27,14 @@ export const SpeedToolToolbarButton = () => {
     };
 
     return (
-        <Tooltip tooltip={<div><div style={{ fontWeight: 700 }}>{TEXT.toolbar.title}</div><div>{TEXT.toolbar.tooltip}</div></div>}>
-            <Button
-                variant="floating"
-                className={classNames({ [styles.selected]: toolActive }, styles.toggle)}
-                onSelect={handleClick}
-            >
-                <img 
+        <div className={styles.anchor} data-asl-toolbar-icon={location === 2 ? undefined : "true"}>
+            <Tooltip tooltip={<div><div style={{ fontWeight: 700 }}>{TEXT.toolbar.title}</div><div>{TEXT.toolbar.tooltip}</div></div>}>
+                <Button
+                    variant="floating"
                     src={iconSvg}
-                    data-asl-toolbar-icon="true"
-                    style={{ 
-                        width: "100%",
-                        height: "100%"
-                    }} 
+                    onSelect={handleClick}
                 />
-            </Button>
-        </Tooltip>
+            </Tooltip>
+        </div>
     );
 };

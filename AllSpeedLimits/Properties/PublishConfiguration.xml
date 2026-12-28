@@ -144,7 +144,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <ChangeLog>
 - New Roadside tab: independently hide street name signs, speed signs, painted speeds and lane arrows.
 - Batched visibility refresh; idle once applied.
-- Choose the panel button location: GTR + UMM, GTL + UMM, or UMM only.
+- Choose the panel button location: top right (default), top left, or Universal Mod Menu only.
 - Refined panel tabs and tooltips; remember panel positions.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->

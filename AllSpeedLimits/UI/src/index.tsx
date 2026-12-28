@@ -20,15 +20,17 @@ import "./images/icon-speedlimit30.svg";
 import { PANEL_BUTTON_LOCATION } from "./shared/bindings";
 import { useSafeBinding } from "./shared/useSafeBinding";
 
-const TopLeftLauncher = () => {
-  const location = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 0);
-  return location !== 1 && location !== 2 ? <SpeedToolToolbarButton /> : null;
+const Launcher = ({ location }: { location: number }) => {
+  const selected = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 1);
+  const corner = selected === 0 || selected === 2 ? selected : 1;
+  return location === 2 || location === corner
+    ? <SpeedToolToolbarButton location={location} />
+    : null;
 };
 
-const TopRightLauncher = () => {
-  const location = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 0);
-  return location === 1 ? <SpeedToolToolbarButton /> : null;
-};
+const TopLeftLauncher = () => <Launcher location={0} />;
+const TopRightLauncher = () => <Launcher location={1} />;
+const UniversalLauncher = () => <Launcher location={2} />;
 
 const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
   VanillaComponentResolver.setRegistry(moduleRegistry);
@@ -44,7 +46,7 @@ const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
 
   moduleRegistry.append("GameTopLeft", TopLeftLauncher);
   moduleRegistry.append("GameTopRight", TopRightLauncher);
-  moduleRegistry.append("UniversalModMenu", SpeedToolToolbarButton);
+  moduleRegistry.append("UniversalModMenu", UniversalLauncher);
 };
 
 export default register;

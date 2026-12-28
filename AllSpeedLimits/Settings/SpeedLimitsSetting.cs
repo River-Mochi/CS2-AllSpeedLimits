@@ -19,6 +19,7 @@ using Game.Modding;              // IMod
 using Game.SceneFlow;            // GameManager
 using Game.Settings;             // ModSetting, settings attributes
 using Game.UI;                   // Unit
+using Game.UI.Widgets;           // DropdownItem
 using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
 using Unity.Entities;            // World
 
@@ -55,8 +56,26 @@ namespace RoadRailSpeeds
         {
         }
 
+        private int m_PanelButtonLocation = (int)ButtonLocation.TopRight;
+
+        [SettingsUIDropdown(typeof(SpeedLimitsSetting), nameof(GetPanelButtonLocationItems))]
         [SettingsUISection(kMainTab, kDisplayGroup)]
-        public ButtonLocation PanelButtonLocation { get; set; } = ButtonLocation.TopLeft;
+        public int PanelButtonLocation
+        {
+            get => m_PanelButtonLocation;
+            set => m_PanelButtonLocation = value == (int)ButtonLocation.TopLeft || value == (int)ButtonLocation.UniversalMenu
+                ? value : (int)ButtonLocation.TopRight;
+        }
+
+        public DropdownItem<int>[] GetPanelButtonLocationItems()
+        {
+            return new[]
+            {
+                new DropdownItem<int> { value = (int)ButtonLocation.TopRight, displayName = GetEnumValueLocaleID(ButtonLocation.TopRight) },
+                new DropdownItem<int> { value = (int)ButtonLocation.TopLeft, displayName = GetEnumValueLocaleID(ButtonLocation.TopLeft) },
+                new DropdownItem<int> { value = (int)ButtonLocation.UniversalMenu, displayName = GetEnumValueLocaleID(ButtonLocation.UniversalMenu) },
+            };
+        }
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
         public SpeedUnit SpeedUnitPreference { get; set; } = SpeedUnit.Auto;
@@ -422,7 +441,7 @@ namespace RoadRailSpeeds
 
         public override void SetDefaults()
         {
-            PanelButtonLocation = ButtonLocation.TopLeft;
+            PanelButtonLocation = (int)ButtonLocation.TopRight;
             SpeedUnitPreference = SpeedUnit.Auto;
             DoubleSpeedDisplay = false;
             SyncSliderWithSelection = true;
