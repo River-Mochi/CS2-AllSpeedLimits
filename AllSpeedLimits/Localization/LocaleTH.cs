@@ -54,6 +54,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "คลิก «ยังไม่ตั้งค่า» แล้วเลือกปุ่ม ใช้ได้แม้ปิดหน้าต่าง ASL" },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "ตำแหน่งปุ่มแผง" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "เลือกมุมขวาบนหรือซ้ายบน หรือใช้เฉพาะเมนูม็อดสากล (UMM)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "GTR + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "GTL + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "เฉพาะ UMM" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "หน่วยความเร็ว" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "เลือกหน่วยในแผงและป้ายลอย\n" +

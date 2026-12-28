@@ -12,6 +12,8 @@ Change speed limits on roads, railways and invisible roads in Cities: Skylines I
 - Filter network types, switch between km/h and mph, and show floating speed numbers.
 - Apply speed limits citywide to road groups, trains or subway tracks. Reset individual segments or whole network types.
 
+- Choose the panel button location in Options: top left, top right, or Universal Mod Menu only. The Universal Mod Menu is always available.
+
 ## Bonus features
 
 - **Bikes tab (bicycle icon):** adjust bicycle speeds citywide on bike-only and mixed paths. Individual bike-path edits take priority.

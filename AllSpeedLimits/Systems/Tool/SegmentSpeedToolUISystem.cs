@@ -45,6 +45,7 @@ namespace RoadRailSpeeds.Systems
         private EntityQuery m_AdjustableEdgeQuery;
 
         private ValueBindingHelper<float> m_InitialSpeedBinding = null!;
+        private ValueBindingHelper<int> m_PanelButtonLocationBinding = null!;
         private ValueBindingHelper<bool> m_ToolActiveBinding = null!;
         private ValueBindingHelper<int> m_SelectionCounterBinding = null!;
         private ValueBindingHelper<bool> m_MainPanelOpenBinding = null!;
@@ -141,6 +142,7 @@ namespace RoadRailSpeeds.Systems
             // These keys are read by the React/COHTML UI.
             m_InitialSpeedBinding = CreateBinding("INFOPANEL_ROAD_SPEED", 50f);
             m_ToolActiveBinding = CreateBinding("TOOL_ACTIVE", false);
+            m_PanelButtonLocationBinding = CreateBinding("PANEL_BUTTON_LOCATION", (int)(m_Settings?.PanelButtonLocation ?? SpeedLimitsSetting.ButtonLocation.TopLeft));
             m_SelectionCounterBinding = CreateBinding("SELECTION_COUNTER", 0);
             m_MainPanelOpenBinding = CreateBinding("MAIN_PANEL_OPEN", false);
             m_ShowMetricBinding = CreateBinding("SHOW_METRIC", true);
@@ -294,6 +296,12 @@ namespace RoadRailSpeeds.Systems
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
             m_StatsExpandedBinding.Value = m_Settings?.StatsExpanded ?? true;
             m_OpenAllPathsBinding.Value = false;
+            int buttonLocation = (int)(m_Settings?.PanelButtonLocation ?? SpeedLimitsSetting.ButtonLocation.TopLeft);
+            if (m_PanelButtonLocationBinding.Value != buttonLocation)
+            {
+                m_PanelButtonLocationBinding.Value = buttonLocation;
+            }
+
             SyncBicycleSpeedBindings();
             m_GlobalPathPercentBinding.Value = m_Settings?.GlobalPathSpeedPercent ?? 100;
             m_GlobalPathBusyBinding.Value = m_GlobalPathSpeedSystem.IsApplying;

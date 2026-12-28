@@ -56,6 +56,9 @@ namespace RoadRailSpeeds
         }
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
+        public ButtonLocation PanelButtonLocation { get; set; } = ButtonLocation.TopLeft;
+
+        [SettingsUISection(kMainTab, kDisplayGroup)]
         public SpeedUnit SpeedUnitPreference { get; set; } = SpeedUnit.Auto;
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
@@ -419,6 +422,7 @@ namespace RoadRailSpeeds
 
         public override void SetDefaults()
         {
+            PanelButtonLocation = ButtonLocation.TopLeft;
             SpeedUnitPreference = SpeedUnit.Auto;
             DoubleSpeedDisplay = false;
             SyncSliderWithSelection = true;
@@ -527,6 +531,13 @@ namespace RoadRailSpeeds
         private bool HideUsageText()
         {
             return !ShowUsage;
+        }
+
+        public enum ButtonLocation
+        {
+            TopRight = 1,
+            TopLeft = 0,
+            UniversalMenu = 2
         }
 
         public enum SpeedUnit

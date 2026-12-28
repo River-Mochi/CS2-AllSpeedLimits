@@ -13,6 +13,7 @@ import { bindValue, trigger } from "cs2/api";
 import mod from "mod.json";
 
 export const MOD_ID = mod.id;
+export const PANEL_BUTTON_LOCATION = bindValue<number>(MOD_ID, "BINDING:PANEL_BUTTON_LOCATION", 0);
 
 // Global pathway speed setting, independent from individual selected edge speeds.
 export const MAIN_PANEL_OPEN = bindValue<boolean>(MOD_ID, "BINDING:MAIN_PANEL_OPEN");

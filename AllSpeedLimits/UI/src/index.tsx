@@ -17,6 +17,17 @@ import { SpeedToolToolbarButton } from "./entry/SpeedToolToolbarButton";
 import { SpeedToolWindow } from "./panel/SpeedToolWindow";
 import "./images/icon-speedlimit30-classic1.svg";
 import "./images/icon-speedlimit30.svg";
+import { PANEL_BUTTON_LOCATION } from "./shared/bindings";
+import { useSafeBinding } from "./shared/useSafeBinding";
+
+const TopLeftLauncher = () => {
+    const location = useSafeBinding(PANEL_BUTTON_LOCATION, 0);
+    return location !== 1 && location !== 2 ? <SpeedToolToolbarButton /> : null;
+};
+const TopRightLauncher = () => {
+    const location = useSafeBinding(PANEL_BUTTON_LOCATION, 0);
+    return location === 1 ? <SpeedToolToolbarButton /> : null;
+};
 
 const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
     VanillaComponentResolver.setRegistry(moduleRegistry);
@@ -30,8 +41,9 @@ const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
     // Always-mounted world marker tooltip layer. It must not depend on the selected-segment panel.
     moduleRegistry.append("Game", SpeedMarkerTooltipOverlay);
 
-    // Add our toolbar button to the top-left game UI area
-    moduleRegistry.append("GameTopLeft", SpeedToolToolbarButton);
+    moduleRegistry.append("GameTopLeft", TopLeftLauncher);
+    moduleRegistry.append("GameTopRight", TopRightLauncher);
+    moduleRegistry.append("UniversalModMenu", SpeedToolToolbarButton);
 };
 
 export default register;
