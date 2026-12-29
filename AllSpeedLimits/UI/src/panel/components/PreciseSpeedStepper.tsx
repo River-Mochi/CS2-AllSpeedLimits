@@ -139,7 +139,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                 flexGrow: 0,
                 flexShrink: 0,
                 boxSizing: "border-box",
-                backgroundColor: "rgba(38,55,65,0.76)",
+                backgroundColor: "rgba(38,55,65,0.55)",
                 borderRadius: "4rem",
                 marginLeft: "0",
                 display: "flex",

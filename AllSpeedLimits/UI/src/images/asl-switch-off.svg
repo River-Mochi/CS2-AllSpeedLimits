@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24">
-<rect x="1" y="2" width="46" height="21" rx="9.5" fill="#17242A"/>
-<rect x="1" y="1" width="46" height="21" rx="9.5" fill="#192A34" stroke="#C1A879" stroke-width="1"/>
-<path d="M4 10Q4 3 12 3H36Q44 3 44 10" stroke="#344650" stroke-width="1" fill="none"/>
+<defs>
+<linearGradient id="brassKnob" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#D4B46A"/>
+<stop offset="48%" stop-color="#B49350"/>
+<stop offset="100%" stop-color="#8F6E30"/>
+</linearGradient>
+</defs>
+<rect x="1" y="2" width="46" height="21" rx="9.5" fill="none" stroke="#17242A" stroke-opacity="0.65" stroke-width="1"/>
+<rect x="1" y="1" width="46" height="21" rx="9.5" fill="#192A34" fill-opacity="0.90" stroke="#C1A879" stroke-width="1"/>
+<path d="M4 10Q4 3 12 3H36Q44 3 44 10" stroke="#3B4F57" stroke-opacity="0.78" stroke-width="1" fill="none"/>
 
 <circle cx="12.6" cy="12.6" r="8" fill="#19272C"/>
-<circle cx="12" cy="11.5" r="7.7" fill="#B6A17A" stroke="#D1BE98" stroke-width="0.8"/>
+<circle cx="12" cy="11.5" r="7.7" fill="url(#brassKnob)" stroke="#D1BE98" stroke-width="0.8"/>
+<path d="M9.5 6.8L11.6 10.8" fill="none" stroke="#62491F" stroke-width="0.85" stroke-linecap="round"/>
 </svg>
