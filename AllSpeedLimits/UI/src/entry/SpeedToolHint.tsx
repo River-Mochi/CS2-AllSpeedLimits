@@ -11,13 +11,14 @@
 
 import { Tooltip } from "cs2/ui";
 import type { MouseEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { VanillaComponentResolver } from "../utils/vanilla/VanillaComponentResolver";
 import { useText } from "../shared/localization";
-import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN, HINT_PANEL_X, HINT_PANEL_Y, SaveHintPanelPosition } from "../shared/bindings";
+import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN, HINT_PANEL_X, HINT_PANEL_Y, PANEL_BUTTON_LOCATION, SaveHintPanelPosition } from "../shared/bindings";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { CompactInvisibleNetworkButton } from "../panel/components/SelectionFilterControls";
 import { shouldIgnorePanelDragTarget, useHintPanelPosition } from "../shared/useSharedPanelPosition";
+import dragGripIcon from "../images/asl-hint-drag-grip.svg";
 
 // Switch to true to compare the bottom-right layout during UI development.
 const kInvisibleButtonOnRight = false;
@@ -32,21 +33,42 @@ export const SpeedToolHint = () => {
     // Only show when tool is active but no selection has been made yet
     const shouldShow = toolActive && selectionCounter === 0 && !allPathsOpen && !mainPanelOpen;
 
+    const launcherLocation = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 1);
     const savedX = useSafeBinding(HINT_PANEL_X, -1);
     const savedY = useSafeBinding(HINT_PANEL_Y, -1);
     const { panelRef, position, isDragging, startDragging, moveTo } = useHintPanelPosition(
         { x: savedX, y: savedY }, next => SaveHintPanelPosition(next.x, next.y)
     );
     const [isCloseHovered, setIsCloseHovered] = useState(false);
-    const initialAnchorRef = useRef(false);
-    useEffect(() => {
-        if (!shouldShow || initialAnchorRef.current || savedX >= 0 && savedY >= 0) return;
-        initialAnchorRef.current = true;
-        const toolbar = document.querySelector('[data-asl-toolbar-icon="true"]')?.getBoundingClientRect();
-        if (toolbar !== undefined) {
-            moveTo({ x: 10, y: Math.max(100, toolbar.bottom + 12) });
+    // Only automatically position a hint that the player has never dragged.
+    // Measure the actual panel width so translated text and UI scale stay on-screen.
+    useLayoutEffect(() => {
+        if (!shouldShow) return;
+        const panel = panelRef.current?.getBoundingClientRect();
+        if (panel === undefined) return;
+
+        const margin = 10;
+        const maxX = Math.max(margin, window.innerWidth - panel.width - margin);
+        const maxY = Math.max(0, window.innerHeight - panel.height - margin);
+
+        if (savedX >= 0 && savedY >= 0) {
+            moveTo({
+                x: Math.min(Math.max(margin, savedX), maxX),
+                y: Math.min(Math.max(0, savedY), maxY)
+            });
+            return;
         }
-    }, [shouldShow, savedX, savedY]);
+
+        const toolbar = document.querySelector('[data-asl-toolbar-icon="true"]')?.getBoundingClientRect();
+        const leftCorner = launcherLocation === 0;
+        // UMM-only uses the upper right rather than covering the bottom-right menu.
+        const x = leftCorner ? margin : (toolbar?.right ?? window.innerWidth - margin) - panel.width;
+        const y = toolbar === undefined ? 100 : Math.max(100, toolbar.bottom + 12);
+        moveTo({
+            x: Math.min(Math.max(margin, x), maxX),
+            y: Math.min(Math.max(0, y), maxY)
+        });
+    }, [shouldShow, launcherLocation, savedX, savedY]);
 
     const handleClose = () => {
         SetToolActive(false);
@@ -90,7 +112,8 @@ export const SpeedToolHint = () => {
             </div>
             <div style={{
                 marginTop: "4rem",
-                paddingRight: kInvisibleButtonOnRight ? "34rem" : "0",
+                paddingRight: kInvisibleButtonOnRight ? "34rem" : "18rem",
+                paddingLeft: kInvisibleButtonOnRight ? "0" : "18rem",
                 fontSize: "14rem",
                 color: "rgba(226, 236, 241, 0.90)",
                 lineHeight: "1.3"
@@ -144,6 +167,20 @@ export const SpeedToolHint = () => {
                             tooltip={!isDragging ? TEXT.tooltips.showInvisible : undefined}
                         />
                     </div>
+                    <img
+                        src={dragGripIcon}
+                        alt=""
+                        aria-hidden="true"
+                        style={{
+                            position: "absolute",
+                            right: "5rem",
+                            bottom: "4rem",
+                            width: "18rem",
+                            height: "10rem",
+                            opacity: isDragging ? 1 : 0.7,
+                            pointerEvents: "none"
+                        }}
+                    />
                     <button
                         onClick={handleClose}
                         onMouseDown={event => event.stopPropagation()}
