@@ -112,7 +112,7 @@ import { brass } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
 import { CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
-import { PANEL_CLICK_OFFSET_PX, PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_STEPPER_NUMBER_WIDTH_REM, SPEED_STEPPER_WIDTH_REM } from "./constants";
+import { PANEL_CLICK_OFFSET_PX, PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_WIDTH_REM } from "./constants";
 import { CityActionModal } from "./components/CityActionModal";
 import { PresetControls } from "./components/PresetControls";
 import { MainSpeedSection } from "./components/MainSpeedSection";
@@ -1141,12 +1141,8 @@ export const SpeedToolWindow = () => {
                                 hasSelection={hasSelection}
                                 isApplying={isApplying}
                                 isResetting={isResetting}
-                                stepperWidthRem={SPEED_STEPPER_WIDTH_REM}
                                 stepper={
                                     <PreciseSpeedStepper
-                                        widthRem={SPEED_STEPPER_WIDTH_REM}
-                                        buttonWidthRem={SPEED_STEPPER_BUTTON_WIDTH_REM}
-                                        numberWidthRem={SPEED_STEPPER_NUMBER_WIDTH_REM}
                                         displaySpeed={displaySpeed}
                                         sliderMin={sliderMin}
                                         sliderMax={sliderMax}
@@ -1264,13 +1260,15 @@ export const SpeedToolWindow = () => {
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}>
                                             {TEXT.panel.bicycle.heading}
                                         </span>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
-                                            onSelect={() => setPendingBicycleEnabled(value => !value)}
-                                            onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
-                                            style={{ minWidth: "84rem", minHeight: "24rem", boxSizing: "border-box", marginLeft: "6rem", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "#28454F" : "#553936", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "10rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
-                                            <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }} />
-                                            <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
-                                        </Button>
+                                        <div style={{ width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0, marginLeft: "6rem", display: "flex", justifyContent: "center" }}>
+                                            <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
+                                                onSelect={() => setPendingBicycleEnabled(value => !value)}
+                                                onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
+                                                style={{ minWidth: "78rem", minHeight: "24rem", boxSizing: "border-box", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "#28454F" : "#553936", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
+                                                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }} />
+                                                <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
+                                            </Button>
+                                        </div>
                                     </div>
                                     <AllPathsSection
                                         percent={pendingBicyclePercent}

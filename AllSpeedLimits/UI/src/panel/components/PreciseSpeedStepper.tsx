@@ -12,16 +12,13 @@
 import { Button } from "cs2/ui";
 import { memo, useState } from "react";
 import { raisedStepperSurface } from "../../shared/mechanicalTheme";
+import { SPEED_STEPPER_WIDTH_REM, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_STEPPER_NUMBER_WIDTH_REM } from "../constants";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 
 type PreciseSpeedStepperProps = {
-    widthRem: number;
-    buttonWidthRem: number;
-    numberWidthRem: number;
     displaySpeed: number;
     valueSuffix?: string;
     locked?: boolean;
-    shallow?: boolean;
     sliderMin: number;
     sliderMax: number;
     decreaseTitle?: string;
@@ -36,13 +33,9 @@ type PreciseSpeedStepperProps = {
 
 export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
     const {
-        widthRem,
-        buttonWidthRem,
-        numberWidthRem,
         displaySpeed,
         valueSuffix = "",
         locked = false,
-        shallow = false,
         sliderMin,
         sliderMax,
         decreaseTitle,
@@ -101,8 +94,10 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                 title={label}
                 disabled={disabled}
                 style={{
-                    width: `${buttonWidthRem}rem`,
-                    minWidth: `${buttonWidthRem}rem`,
+                    width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    maxWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    flexGrow: 0,
                     flexShrink: 0,
                     boxSizing: "border-box",
                     height: controlHeight,
@@ -110,18 +105,14 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...raisedStepperSurface(disabled, hovered, shallow),
-                    borderTopLeftRadius: direction < 0 ? "4rem" : "0",
-                    borderBottomLeftRadius: direction < 0 ? "4rem" : "0",
-                    borderTopRightRadius: direction > 0 ? "4rem" : "0",
-                    borderBottomRightRadius: direction > 0 ? "4rem" : "0",
-                    ...(direction < 0 ? { borderRightWidth: "0" } : { borderLeftWidth: "0" }),
+                    ...raisedStepperSurface(disabled, hovered),
+                    borderRadius: "4rem",
                     cursor: disabled ? "default" : "pointer",
                     paddingTop: "0",
                     paddingRight: "0",
                     paddingBottom: "0",
                     paddingLeft: "0",
-                    opacity: disabled ? 0.65 : 1
+                    opacity: 1
                 }}
             >
                 <img
@@ -142,9 +133,14 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
         <div
             title={groupTitle}
             style={{
-                width: `${widthRem}rem`,
-                minWidth: `${widthRem}rem`,
+                width: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                flexGrow: 0,
                 flexShrink: 0,
+                boxSizing: "border-box",
+                backgroundColor: "rgba(38,55,65,0.76)",
+                borderRadius: "4rem",
                 marginLeft: "0",
                 display: "flex",
                 flexDirection: "row",
@@ -155,13 +151,17 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
             {renderSpeedStepButton(-1, decreaseTitle)}
             <div
                 style={{
-                    width: `${widthRem - 2 * buttonWidthRem}rem`,
-                    minWidth: `${numberWidthRem}rem`,
-                    flex: 1,
+                    // Cohtml can resolve a flexible value field to its minimum width.
+                    // Pin all three segments to the same dimensions as the action row.
+                    width: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    minWidth: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    maxWidth: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    flexGrow: 0,
+                    flexShrink: 0,
                     boxSizing: "border-box",
                     height: controlHeight,
                     minHeight: controlHeight,
-                    backgroundColor: "rgba(150, 167, 177, 0.15)",
+                    backgroundColor: "transparent",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",

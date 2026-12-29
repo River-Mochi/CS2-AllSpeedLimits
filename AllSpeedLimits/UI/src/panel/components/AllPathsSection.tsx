@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../shared/Button";
 import { PreciseSpeedStepper } from "./PreciseSpeedStepper";
-import { PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS } from "../constants";
+import { PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, SPEED_STEPPER_WIDTH_REM, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_ACTION_GAP_REM, SPEED_APPLY_WIDTH_REM } from "../constants";
 import resetIcon from "../../images/asl-reset-brass.svg";
 import { Slider } from "../../slider/slider";
 import type { PanelTooltipKind } from "../types";
@@ -160,7 +160,7 @@ export const AllPathsSection = (props: Props) => {
                 <span onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}
                     style={{ flex: 1, minWidth: "0" }}>{text.heading}</span>
             </div>}
-            <div style={{ display: "flex", alignItems: "center", marginBottom: "8rem" }}>
+            <div style={{ display: "flex", alignItems: "center", width: "100%", marginBottom: "8rem" }}>
                 <div style={{ flex: 1, minWidth: "0", marginRight: "8rem" }}
                     onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
                     <Slider start={min} end={max} step={10} value={percent} disabled={locked}
@@ -171,18 +171,14 @@ export const AllPathsSection = (props: Props) => {
                     </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-                    width: "112rem", minWidth: "112rem", flexShrink: 0, position: "relative", top: "-4rem" }}
+                    width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0, position: "relative", top: "-4rem" }}
                     onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
                     <PreciseSpeedStepper
-                        widthRem={112}
-                        buttonWidthRem={28}
-                        numberWidthRem={46}
                         displaySpeed={percent}
                         valueSuffix="%"
                         sliderMin={min}
                         sliderMax={max}
                         locked={locked}
-                        shallow={true}
                         onStep={stepPercent}
                         onStepHoldStart={startHold}
                         onStepHoldStop={stopHold}
@@ -191,17 +187,17 @@ export const AllPathsSection = (props: Props) => {
                     />
                 </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <div style={{ display: "flex", alignItems: "center", minWidth: "112rem", justifyContent: "flex-end" }}>
-                    <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ marginRight: "6rem" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
+                <div style={{ display: "flex", alignItems: "center", width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0 }}>
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, marginRight: `${SPEED_ACTION_GAP_REM}rem` }}>
                         <Button focusKey={focusKey} variant="apply" selected={applied} disabled={busy || !canApply || applied}
-                            onSelect={handleApply} style={{ boxSizing: "border-box", width: "78rem", minWidth: "78rem", height: "26rem", minHeight: "26rem", paddingLeft: "2rem", paddingRight: "2rem", fontSize: applied ? "12rem" : "14rem", ...(applied ? { opacity: 1 } : {}) }}>
+                            onSelect={handleApply} style={{ boxSizing: "border-box", width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, maxWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, height: "26rem", minHeight: "26rem", paddingLeft: "2rem", paddingRight: "2rem", fontSize: applied ? "12rem" : "14rem", ...(applied ? { opacity: 1 } : {}) }}>
                             {applied ? appliedLabel : text.apply}
                         </Button>
                     </div>
-                    <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip}>
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip} style={{ width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, flexShrink: 0 }}>
                         <Button focusKey={focusKey} variant="metalReset" title={text.reset} selected={reset} disabled={busy || !canReset || reset}
-                            onSelect={handleReset} style={{ boxSizing: "border-box", width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "3rem", paddingRight: "3rem", ...(reset ? { opacity: 1 } : {}) }}>
+                            onSelect={handleReset} style={{ boxSizing: "border-box", width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, flexShrink: 0, height: "26rem", minHeight: "26rem", paddingLeft: "3rem", paddingRight: "3rem", ...(reset ? { opacity: 1 } : {}) }}>
                             {reset ? <span style={{ fontSize: "15rem", color: "#FFF0CF" }}>✓</span> : <img src={resetIcon} alt={text.reset} style={{ width: "18rem", height: "18rem", transform: "scaleX(-1)", pointerEvents: "none" }} />}
                         </Button>
                     </div>

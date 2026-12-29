@@ -20,7 +20,7 @@ export const brass = {
 
 export const mechanicalToggleSurface = (active: boolean, hovered: boolean, compact = false): CSSProperties => {
     const rim = compact
-        ? (hovered ? "rgba(235,245,250,0.30)" : "rgba(235,245,250,0.16)")
+        ? (active ? (hovered ? "rgba(189,232,246,0.72)" : "rgba(189,232,246,0.52)") : (hovered ? "rgba(235,245,250,0.30)" : "rgba(235,245,250,0.16)"))
         : hovered ? "#C0AF8F" : active ? "#9F9177" : "#82918F";
     return {
         backgroundColor: compact ? "rgba(60,82,98,0.42)" : active ? "#263B43" : "#3B4D55",
@@ -40,22 +40,14 @@ export const mechanicalToggleSurface = (active: boolean, hovered: boolean, compa
     };
 };
 
-// Match HC's directional bevel: top/left catch light, bottom/right are in shadow.
-export const raisedStepperSurface = (disabled: boolean, hovered: boolean, shallow = false): CSSProperties => ({
-    backgroundColor: disabled ? "rgba(25,39,48,0.55)" : hovered ? "#455E69" : "#2C404A",
-    borderTopWidth: "1rem",
-    borderRightWidth: "1rem",
-    borderBottomWidth: "1rem",
-    borderLeftWidth: "1rem",
-    borderTopStyle: "solid",
-    borderRightStyle: "solid",
-    borderBottomStyle: "solid",
-    borderLeftStyle: "solid",
-    borderTopColor: disabled ? "#41535D" : hovered ? "#879CA5" : shallow ? "#536771" : "#60727A",
-    borderLeftColor: disabled ? "#354852" : hovered ? "#718790" : "#4E626C",
-    borderBottomColor: "#182830",
-    borderRightColor: "#182830",
-    boxShadow: disabled ? "none" : "inset 0 1rem 0 rgba(255,255,255,0.06)"
+// A soft rim and a small diffuse shadow give the steel buttons shallow depth.
+// Avoid contrasting horizontal borders: they form hard stripes across joined controls.
+export const raisedStepperSurface = (disabled: boolean, hovered: boolean): CSSProperties => ({
+    backgroundColor: disabled ? "rgba(55,77,87,0.52)" : hovered ? "#49616C" : "#374D57",
+    borderWidth: "1rem",
+    borderStyle: "solid",
+    borderColor: disabled ? "rgba(193,168,121,0.06)" : hovered ? "rgba(193,168,121,0.30)" : "rgba(193,168,121,0.16)",
+    boxShadow: disabled ? "none" : "1rem 1rem 2rem rgba(12,22,28,0.18)"
 });
 
 export const numericFieldBorder = "#8E9388";

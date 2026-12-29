@@ -37,9 +37,12 @@ export const PANEL_WIDTH_REM = 299;
 // title bar isn't pinned exactly under the cursor and the clicked segment stays visible.
 export const PANEL_CLICK_OFFSET_PX = 16;
 export const PRIMARY_ACTION_BUTTON_WIDTH_REM = 58;
-export const SPEED_STEPPER_WIDTH_REM = 104;
+// All three steppers and their Apply / Reset rows share one fixed-width control column.
+export const SPEED_STEPPER_WIDTH_REM = 120;
 export const SPEED_STEPPER_BUTTON_WIDTH_REM = 28;
-export const SPEED_STEPPER_NUMBER_WIDTH_REM = 42;
+export const SPEED_STEPPER_NUMBER_WIDTH_REM = SPEED_STEPPER_WIDTH_REM - 2 * SPEED_STEPPER_BUTTON_WIDTH_REM;
+export const SPEED_ACTION_GAP_REM = 6;
+export const SPEED_APPLY_WIDTH_REM = SPEED_STEPPER_WIDTH_REM - SPEED_STEPPER_BUTTON_WIDTH_REM - SPEED_ACTION_GAP_REM;
 
 // Stats table column geometry. Shared so the column headers (rendered on the "Stats" section
 // line) line up with the number columns in the table below them.
