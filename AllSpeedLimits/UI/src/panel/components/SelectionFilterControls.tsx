@@ -63,9 +63,9 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
   const mechanical = tipKind === "showInvisible";
   const backgroundColor = "rgba(60, 82, 98, 0.42)";
   const borderColor = active
-    ? (hovered ? "#D8C397" : "#A89B7E")
-    : (hovered ? "#B6A88C" : "#60717A");
-  const boxShadow = active ? "inset 0 1rem 0 rgba(216,195,151,0.14)" : "none";
+    ? (hovered ? "#F0D9AB" : "#C9B78F")
+    : (hovered ? "#C9B78F" : "#83939B");
+  const boxShadow = "none";
   const iconFilter = hovered
     ? "contrast(1.2) saturate(1.3) brightness(1.12)"
     : "contrast(1.2) saturate(1.3)";
@@ -100,7 +100,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
         borderRightColor: borderColor,
         backgroundColor,
         boxShadow,
-        ...(mechanical ? mechanicalToggleSurface(active, hovered) : {}),
+        ...(mechanical ? mechanicalToggleSurface(active, hovered, compact) : {}),
         boxSizing: "border-box",
         cursor: "pointer",
         transitionProperty: "background-color, border-color, box-shadow, transform",
@@ -116,7 +116,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
             width: compact ? "24rem" : wideIcon ? "36rem" : "26rem",
             height: compact ? "18rem" : "26rem",
             pointerEvents: "none",
-            opacity: !mechanical && !active ? (hovered ? 0.86 : 0.68) : 1,
+            opacity: !mechanical && !active ? (hovered ? 1 : 0.86) : 1,
             filter: mechanical ? (wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter) : active ? iconFilter : "grayscale(1)",
             transform: !mechanical && hovered ? "scale(1.05)" : "none"
           }}

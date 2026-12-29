@@ -157,9 +157,9 @@ export const SelectionSection = (props: SelectionSectionProps) => {
             paddingBottom: "2rem",
             paddingLeft: "7rem",
             backgroundColor: "rgba(255, 255, 255, 0.02)",
-            borderWidth: "1rem",
+            borderWidth: "1.5rem",
             borderStyle: "solid",
-            borderColor: "#7F8C87",
+            borderColor: "#83A6AA",
             borderRadius: "4rem",
             boxSizing: "border-box"
         }}>
@@ -171,7 +171,7 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                 <span style={{
                     fontSize: "11.6rem",
                     fontWeight: 800,
-                    color: "#AAD0D4",
+                    color: "#8DD1DA",
                     whiteSpace: "nowrap",
                     lineHeight: "1.05"
                 }}>

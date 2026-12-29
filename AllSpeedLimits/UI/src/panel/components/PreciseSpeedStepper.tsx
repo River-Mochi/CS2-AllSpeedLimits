@@ -19,6 +19,9 @@ type PreciseSpeedStepperProps = {
     buttonWidthRem: number;
     numberWidthRem: number;
     displaySpeed: number;
+    valueSuffix?: string;
+    locked?: boolean;
+    shallow?: boolean;
     sliderMin: number;
     sliderMax: number;
     decreaseTitle?: string;
@@ -37,6 +40,9 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
         buttonWidthRem,
         numberWidthRem,
         displaySpeed,
+        valueSuffix = "",
+        locked = false,
+        shallow = false,
         sliderMin,
         sliderMax,
         decreaseTitle,
@@ -55,9 +61,9 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
 
     const renderSpeedStepButton = (direction: number, label: string | undefined) => {
         const icon = direction < 0 ? "ThickStrokeArrowDown.svg" : "ThickStrokeArrowUp.svg";
-        const disabled = direction < 0
+        const disabled = locked || (direction < 0
             ? displaySpeed <= sliderMin + 0.01
-            : displaySpeed >= sliderMax - 0.01;
+            : displaySpeed >= sliderMax - 0.01);
         const hovered = !disabled && hoveredDirection === direction;
 
         return (
@@ -103,7 +109,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...raisedStepperSurface(disabled, hovered),
+                    ...raisedStepperSurface(disabled, hovered, shallow),
                     borderRadius: "4rem",
                     cursor: disabled ? "default" : "pointer",
                     paddingTop: "0",
@@ -161,7 +167,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     textAlign: "center"
                 }}
             >
-                {Math.round(displaySpeed)}
+                {Math.round(displaySpeed)}{valueSuffix}
             </div>
             {renderSpeedStepButton(1, increaseTitle)}
         </div>

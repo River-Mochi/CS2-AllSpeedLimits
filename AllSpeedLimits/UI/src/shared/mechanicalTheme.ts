@@ -18,27 +18,28 @@ export const brass = {
     cyan: "#75DBE7"
 };
 
-export const mechanicalToggleSurface = (active: boolean, hovered: boolean): CSSProperties => ({
-    backgroundColor: active ? "#25333A" : "#485861",
-    borderTopWidth: "1rem",
-    borderRightWidth: "1rem",
-    borderBottomWidth: "1rem",
-    borderLeftWidth: "1rem",
-    borderTopStyle: "solid",
-    borderRightStyle: "solid",
-    borderBottomStyle: "solid",
-    borderLeftStyle: "solid",
-    borderTopColor: active ? brass.cyan : hovered ? brass.bright : brass.lightEdge,
-    borderLeftColor: active ? brass.cyan : hovered ? brass.bright : brass.rim,
-    borderRightColor: active ? brass.cyan : brass.darkEdge,
-    borderBottomColor: active ? brass.cyan : brass.darkEdge,
-    boxShadow: active
-        ? "inset 0 1rem 2rem rgba(0,0,0,0.48)"
-        : "1rem 2rem 2rem rgba(0,0,0,0.38), inset 0 1rem 0 rgba(255,255,255,0.14)"
-});
+export const mechanicalToggleSurface = (active: boolean, hovered: boolean, compact = false): CSSProperties => {
+    const rim = active ? (compact ? "#BCE9FF" : "#D8C397") : hovered ? brass.bright : brass.lightEdge;
+    return {
+        backgroundColor: active ? "#263B43" : "#3B4D55",
+        borderTopWidth: "1rem",
+        borderRightWidth: "1rem",
+        borderBottomWidth: "1rem",
+        borderLeftWidth: "1rem",
+        borderTopStyle: "solid",
+        borderRightStyle: "solid",
+        borderBottomStyle: "solid",
+        borderLeftStyle: "solid",
+        borderTopColor: rim,
+        borderLeftColor: rim,
+        borderRightColor: rim,
+        borderBottomColor: rim,
+        boxShadow: compact && !active ? "0 1rem 1rem rgba(0,0,0,0.24)" : "none"
+    };
+};
 
 // Match HC's directional bevel: top/left catch light, bottom/right are in shadow.
-export const raisedStepperSurface = (disabled: boolean, hovered: boolean): CSSProperties => ({
+export const raisedStepperSurface = (disabled: boolean, hovered: boolean, shallow = false): CSSProperties => ({
     backgroundColor: disabled ? "rgba(125,155,174,0.10)" : hovered ? "#4D6873" : "#374D57",
     borderTopWidth: "1rem",
     borderRightWidth: "1rem",
@@ -48,11 +49,11 @@ export const raisedStepperSurface = (disabled: boolean, hovered: boolean): CSSPr
     borderRightStyle: "solid",
     borderBottomStyle: "solid",
     borderLeftStyle: "solid",
-    borderTopColor: disabled ? "#52616A" : hovered ? "#D4BE94" : "#9F977F",
-    borderLeftColor: disabled ? "#48545C" : hovered ? "#BBA77F" : "#817B69",
+    borderTopColor: disabled ? "#52616A" : hovered ? "#D4BE94" : shallow ? "#8D8C7F" : "#9F977F",
+    borderLeftColor: disabled ? "#48545C" : hovered ? "#BBA77F" : shallow ? "#727A76" : "#817B69",
     borderBottomColor: "#182830",
     borderRightColor: "#182830",
-    boxShadow: disabled ? "none" : "1rem 2rem 2rem rgba(0,0,0,0.48), inset 0 1rem 0 rgba(255,255,255,0.14)"
+    boxShadow: disabled ? "none" : shallow ? "1rem 1rem 1rem rgba(0,0,0,0.32), inset 0 1rem 0 rgba(255,255,255,0.08)" : "1rem 2rem 2rem rgba(0,0,0,0.48), inset 0 1rem 0 rgba(255,255,255,0.14)"
 });
 
 export const numericFieldBorder = "#8E9388";

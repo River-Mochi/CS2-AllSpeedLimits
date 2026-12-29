@@ -8,10 +8,10 @@
     </clipPath>
   </defs>
 
-  <circle cx="64" cy="64" r="58" fill="#f82b07"/>
+  <circle cx="64" cy="64" r="58" fill="#934943"/>
 
   <g clip-path="url(#unlimited-selected-band-clip)"
-     fill="#111111"
+     fill="#FFF6E7"
      transform="rotate(-38 64 64)">
     <rect x="-20" y="43" width="168" height="10"/>
     <rect x="-20" y="59" width="168" height="10"/>
@@ -20,11 +20,11 @@
 
   <circle cx="64" cy="64" r="58"
           fill="none"
-          stroke="#F5EFF0"
+          stroke="#CFBE99"
           stroke-width="4"/>
 
   <circle cx="64" cy="64" r="53.5"
           fill="none"
-          stroke="#111111"
+          stroke="#FFF6E7"
           stroke-width="5"/>
 </svg>

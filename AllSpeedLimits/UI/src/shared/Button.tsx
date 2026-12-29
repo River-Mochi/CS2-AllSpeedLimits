@@ -36,12 +36,12 @@ type ButtonProps = {
 
 const getColors = (variant: ButtonVariant, selected: boolean, hovered: boolean) => {
     if (variant === "cityReset") {
-        return { backgroundColor: selected ? "#795342" : hovered ? "#684940" : "#553936", borderColor: hovered ? "#D2B579" : "#AA9060" };
+        return { backgroundColor: selected ? "#795342" : hovered ? "#684940" : "#553936", borderColor: hovered || selected ? "#D2B579" : "rgba(170,144,96,0.64)" };
     }
     if (variant === "apply" || variant === "metalReset") {
         return {
             backgroundColor: variant === "apply" ? (selected ? "#367D91" : hovered ? "#31788A" : "rgba(42,166,203,0.52)") : (selected ? "#4B5B60" : hovered ? "#53636B" : "rgba(255,255,255,0.08)"),
-            borderColor: hovered ? "#E8CCA0" : "#BDA477"
+            borderColor: hovered ? "#E8CCA0" : "#C1A879"
         };
     }
     if (variant === "danger") {

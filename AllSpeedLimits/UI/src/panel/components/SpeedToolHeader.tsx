@@ -91,7 +91,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                 >
                     <img src={speedLimitIcon} alt="" style={{ width: "27rem", height: "27rem", pointerEvents: "none" }} />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
+                <div style={{ display: "flex", alignItems: "flex-end", height: "32rem", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
                         ["limits", speedLimitsTab],
                         ["markings", props.markingsTab],
@@ -136,9 +136,11 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 borderTopRightRadius: "5rem",
                                 borderBottomLeftRadius: "0",
                                 borderBottomRightRadius: "0",
-                                minHeight: "30rem",
-                                paddingTop: "3rem",
-                                paddingBottom: "4rem",
+                                height: "28rem",
+                                minHeight: "28rem",
+                                boxSizing: "border-box",
+                                paddingTop: "2rem",
+                                paddingBottom: "2rem",
                                 paddingLeft: "6rem",
                                 paddingRight: "6rem",
                                 marginRight: view === "paths" ? "0" : "4rem",
@@ -151,7 +153,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "25rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",
