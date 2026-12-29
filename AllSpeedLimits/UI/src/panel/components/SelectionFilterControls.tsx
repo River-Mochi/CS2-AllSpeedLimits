@@ -63,8 +63,8 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
   const mechanical = tipKind === "showInvisible";
   const backgroundColor = "rgba(60, 82, 98, 0.42)";
   const borderColor = active
-    ? (hovered ? "#F0D9AB" : "#C9B78F")
-    : (hovered ? "#C9B78F" : "#83939B");
+    ? (hovered ? "#C0AF8F" : "#9F9177")
+    : (hovered ? "#B3A58B" : "#71828C");
   const boxShadow = "none";
   const iconFilter = hovered
     ? "contrast(1.2) saturate(1.3) brightness(1.12)"

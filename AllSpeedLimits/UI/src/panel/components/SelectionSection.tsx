@@ -157,9 +157,9 @@ export const SelectionSection = (props: SelectionSectionProps) => {
             paddingBottom: "2rem",
             paddingLeft: "7rem",
             backgroundColor: "rgba(255, 255, 255, 0.02)",
-            borderWidth: "1.5rem",
+            borderWidth: "1rem",
             borderStyle: "solid",
-            borderColor: "#83A6AA",
+            borderColor: "rgba(131,166,170,0.58)",
             borderRadius: "4rem",
             boxSizing: "border-box"
         }}>
@@ -169,7 +169,7 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                 justifyContent: "center"
             }}>
                 <span style={{
-                    fontSize: "11.6rem",
+                    fontSize: "12.5rem",
                     fontWeight: 800,
                     color: "#8DD1DA",
                     whiteSpace: "nowrap",
@@ -227,15 +227,15 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                             paddingRight: "0",
                             paddingBottom: "0",
                             paddingLeft: "0",
-                            backgroundColor: unitHovered ? "rgba(193,168,121,0.18)" : "transparent",
+                            backgroundColor: unitHovered ? "rgba(170,215,241,0.15)" : "transparent",
                             borderWidth: "1rem",
                             borderStyle: "solid",
-                            borderColor: unitHovered ? "#B6A17A" : "rgba(193,168,121,0.22)",
+                            borderColor: unitHovered ? "rgba(170,215,241,0.55)" : "rgba(225,240,250,0.14)",
                             borderRadius: "3rem",
                             boxSizing: "border-box",
-                            fontSize: unitHovered ? "16.9rem" : "16.2rem",
+                            fontSize: "16.2rem",
                             fontWeight: 800,
-                            color: unitHovered ? "#F0D9AB" : unitToggleIdleColor,
+                            color: unitHovered ? "#E5F5FF" : unitToggleIdleColor,
                             lineHeight: "1"
                         }}
                     >

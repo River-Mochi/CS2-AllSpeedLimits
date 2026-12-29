@@ -11,7 +11,7 @@
 
 import { Button } from "cs2/ui";
 import { memo, useState } from "react";
-import { raisedStepperSurface, numericFieldBorder } from "../../shared/mechanicalTheme";
+import { raisedStepperSurface } from "../../shared/mechanicalTheme";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 
 type PreciseSpeedStepperProps = {
@@ -103,6 +103,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                 style={{
                     width: `${buttonWidthRem}rem`,
                     minWidth: `${buttonWidthRem}rem`,
+                    flexShrink: 0,
                     boxSizing: "border-box",
                     height: controlHeight,
                     minHeight: controlHeight,
@@ -110,13 +111,17 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     alignItems: "center",
                     justifyContent: "center",
                     ...raisedStepperSurface(disabled, hovered, shallow),
-                    borderRadius: "4rem",
+                    borderTopLeftRadius: direction < 0 ? "4rem" : "0",
+                    borderBottomLeftRadius: direction < 0 ? "4rem" : "0",
+                    borderTopRightRadius: direction > 0 ? "4rem" : "0",
+                    borderBottomRightRadius: direction > 0 ? "4rem" : "0",
+                    ...(direction < 0 ? { borderRightWidth: "0" } : { borderLeftWidth: "0" }),
                     cursor: disabled ? "default" : "pointer",
                     paddingTop: "0",
                     paddingRight: "0",
                     paddingBottom: "0",
                     paddingLeft: "0",
-                    opacity: disabled ? 0.5 : hovered ? 1 : 0.9
+                    opacity: disabled ? 0.65 : 1
                 }}
             >
                 <img
@@ -144,30 +149,31 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "space-between"
+                justifyContent: "flex-start"
             }}
         >
             {renderSpeedStepButton(-1, decreaseTitle)}
             <div
                 style={{
-                    width: `${numberWidthRem}rem`,
+                    width: `${widthRem - 2 * buttonWidthRem}rem`,
                     minWidth: `${numberWidthRem}rem`,
+                    flex: 1,
                     boxSizing: "border-box",
                     height: controlHeight,
                     minHeight: controlHeight,
-                    backgroundColor: "rgba(5, 10, 14, 0.42)",
-                    borderWidth: "1rem",
-                    borderStyle: "solid",
-                    borderColor: numericFieldBorder,
-                    borderRadius: "3rem",
+                    backgroundColor: "rgba(150, 167, 177, 0.15)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    whiteSpace: "nowrap",
                     color: "#fff",
                     fontSize: "13rem",
                     fontWeight: "bold",
-                    lineHeight: controlHeight,
+                    lineHeight: "1",
                     textAlign: "center"
                 }}
             >
-                {Math.round(displaySpeed)}{valueSuffix}
+                {`${Math.round(displaySpeed)}${valueSuffix}`}
             </div>
             {renderSpeedStepButton(1, increaseTitle)}
         </div>

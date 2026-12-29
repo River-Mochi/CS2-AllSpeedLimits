@@ -89,7 +89,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                     style={{ width: "27rem", height: "27rem", marginRight: "5rem", flexShrink: 0,
                         display: "flex", alignItems: "center", justifyContent: "center" }}
                 >
-                    <img src={speedLimitIcon} alt="" style={{ width: "27rem", height: "27rem", pointerEvents: "none" }} />
+                    <img src={speedLimitIcon} alt="" style={{ width: "27rem", height: "27rem", opacity: 0.84, pointerEvents: "none" }} />
                 </div>
                 <div style={{ display: "flex", alignItems: "flex-end", height: "32rem", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
@@ -120,17 +120,17 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 if (view === "paths") hidePanelTooltip();
                             }}
                             style={{
-                                color: hoveredTab === view || activeView === view ? brass.bright : brass.text,
+                                color: hoveredTab === view || activeView === view ? brass.bright : "rgba(216,195,151,0.74)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "12rem",
                                 fontWeight: activeView === view ? 700 : 550,
                                 backgroundColor: hoveredTab === view ? "rgba(162, 132, 78, 0.22)" : activeView === view
-                                    ? "rgba(162, 132, 78, 0.15)" : "rgba(80, 98, 107, 0.22)",
+                                    ? "rgba(162, 132, 78, 0.15)" : "rgba(80, 98, 107, 0.15)",
                                 borderTopWidth: "1rem",
                                 borderTopStyle: "solid",
-                                borderTopColor: activeView === view || hoveredTab === view ? brass.lightEdge : "rgba(193,168,121,0.72)",
+                                borderTopColor: activeView === view || hoveredTab === view ? brass.lightEdge : "rgba(193,168,121,0.36)",
                                 position: "relative",
                                 borderTopLeftRadius: "5rem",
                                 borderTopRightRadius: "5rem",
@@ -153,7 +153,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.70, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",

@@ -105,7 +105,6 @@ import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
 import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
-import gripGold from "../images/asl-grip-gold.svg";
 import gripBike from "../images/asl-grip-bike.svg";
 import switchOn from "../images/asl-switch-on.svg";
 import switchOff from "../images/asl-switch-off.svg";
@@ -1212,7 +1211,7 @@ export const SpeedToolWindow = () => {
                             </>
                         ) : activeView === "markings" ? (
                             <div>
-                                <div style={{ marginBottom: "10rem", fontSize: "13rem", color: "rgba(226,236,241,0.74)", fontWeight: 400 }}>{TEXT.panel.hideWholeCity}</div>
+                                <div style={{ marginBottom: "10rem", fontSize: "14.5rem", color: "rgba(226,236,241,0.82)", fontWeight: 400 }}>{TEXT.panel.hideWholeCity}</div>
                                 {([
                                     [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
                                     [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2],
@@ -1231,8 +1230,8 @@ export const SpeedToolWindow = () => {
                                 ))}
                                 {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows) && (
                                     <div onMouseEnter={() => showPanelTooltip("roadsideCount")} onMouseLeave={hidePanelTooltip} style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                                        <span style={{ fontSize: "12rem", color: "rgba(226,236,241,0.76)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
-                                        <span style={{ fontSize: "13rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
+                                        <span style={{ fontSize: "13.5rem", color: "rgba(226,236,241,0.82)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
+                                        <span style={{ fontSize: "15rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
                                     </div>
                                 )}
                             </div>
@@ -1268,7 +1267,7 @@ export const SpeedToolWindow = () => {
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
                                             onSelect={() => setPendingBicycleEnabled(value => !value)}
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
-                                            style={{ minWidth: "64rem", minHeight: "24rem", marginLeft: "6rem", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "#28454F" : "#553936", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "6rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
+                                            style={{ minWidth: "84rem", minHeight: "24rem", boxSizing: "border-box", marginLeft: "6rem", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "#28454F" : "#553936", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "10rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
                                             <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }} />
                                             <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
                                         </Button>
@@ -1316,7 +1315,7 @@ export const SpeedToolWindow = () => {
                             style={{ display: "flex", justifyContent: "flex-end", alignItems: "center",
                                 height: "19rem", paddingTop: "6rem", boxSizing: "border-box",
                                 cursor: isDragging ? "grabbing" : "grab" }}>
-                            <img src={isDragging || isDragGripHovered ? (activeView === "paths" ? gripBike : gripGold) : dragGripIcon} alt="" style={{ width: "26.5rem", height: "11rem",
+                            <img src={isDragging || isDragGripHovered ? gripBike : dragGripIcon} alt="" style={{ width: "26.5rem", height: "11rem",
                                 marginRight: "4rem", opacity: isDragging || isDragGripHovered ? 1 : 0.65, pointerEvents: "none" }} />
                         </div>
                     </div>

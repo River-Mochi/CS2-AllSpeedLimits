@@ -36,7 +36,7 @@ type ButtonProps = {
 
 const getColors = (variant: ButtonVariant, selected: boolean, hovered: boolean) => {
     if (variant === "cityReset") {
-        return { backgroundColor: selected ? "#795342" : hovered ? "#684940" : "#553936", borderColor: hovered || selected ? "#D2B579" : "rgba(170,144,96,0.64)" };
+        return { backgroundColor: selected ? "#795342" : hovered ? "#684940" : "#553936", borderColor: hovered || selected ? "rgba(193,168,121,0.72)" : "transparent" };
     }
     if (variant === "apply" || variant === "metalReset") {
         return {
@@ -54,7 +54,7 @@ const getColors = (variant: ButtonVariant, selected: boolean, hovered: boolean) 
     if (variant === "city") {
         return {
             backgroundColor: selected ? "rgba(207, 148, 59, 0.86)" : hovered ? "rgba(200, 137, 47, 0.86)" : "rgba(168, 111, 34, 0.78)",
-            borderColor: selected ? "rgba(255, 255, 255, 0.38)" : hovered ? "rgba(255, 241, 214, 0.48)" : "rgba(255, 255, 255, 0)"
+            borderColor: selected || hovered ? "rgba(193,168,121,0.72)" : "transparent"
         };
     }
 
@@ -132,7 +132,7 @@ export const Button = (props: ButtonProps) => {
                 borderColor: colors.borderColor,
                 borderRadius: "4rem",
                 backgroundColor: colors.backgroundColor,
-                color: variant === "cityReset" ? (hovered && !disabled ? "#FFE1A4" : "#E5D0A7") : variant === "apply" || variant === "metalReset" ? "#FFF0CF" : "#fff",
+                color: variant === "cityReset" ? (hovered && !disabled ? "#E8D2A9" : "#D3BE9B") : variant === "apply" || variant === "metalReset" ? "#FFF0CF" : "#fff",
                 fontSize: "14rem",
                 fontWeight: 700,
                 cursor: disabled ? "default" : "pointer",
