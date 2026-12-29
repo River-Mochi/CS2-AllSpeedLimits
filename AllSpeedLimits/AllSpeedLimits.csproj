@@ -48,6 +48,11 @@
         <DefineConstants>$(DefineConstants);ASL_MARKINGS_DIAGNOSTICS</DefineConstants>
     </PropertyGroup>
 
+    <!-- Optional Options scan instrumentation, including diagnostic Release builds. -->
+    <PropertyGroup Condition="'$(ASLOptionsDiagnostics)' == 'true'">
+        <DefineConstants>$(DefineConstants);ASL_OPTIONS_DIAGNOSTICS</DefineConstants>
+    </PropertyGroup>
+
     <!-- Keep bin/ out of the C# compile set. -->
     <ItemGroup>
         <Compile Remove="bin\**" />

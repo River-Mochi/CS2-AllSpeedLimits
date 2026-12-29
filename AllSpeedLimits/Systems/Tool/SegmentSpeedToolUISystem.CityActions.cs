@@ -208,9 +208,6 @@ namespace RoadRailSpeeds.Systems
 
             CityRoadGroupApplySystem.RoadGroup roadGroup = (CityRoadGroupApplySystem.RoadGroup)groupValue;
             applySystem.RequestApplyRoadGroupSpeed(roadGroup, speedKmh);
-
-            LogUtils.Info(
-                () => $"{Mod.ModTag} Requested citywide road-group speed apply from panel. group={roadGroup}, targetKmh={speedKmh:0.##}");
         }
 
         private void HandleApplyCityTrainSpeed(float speedKmh)
@@ -223,9 +220,6 @@ namespace RoadRailSpeeds.Systems
             }
 
             applySystem.RequestApplyTrainSpeed(speedKmh);
-
-            LogUtils.Info(
-                () => $"{Mod.ModTag} Requested citywide train speed apply from panel. targetKmh={speedKmh:0.##}");
         }
 
         private void HandleApplyCitySubwaySpeed(float speedKmh)
@@ -238,9 +232,6 @@ namespace RoadRailSpeeds.Systems
             }
 
             applySystem.RequestApplySubwaySpeed(speedKmh);
-
-            LogUtils.Info(
-                () => $"{Mod.ModTag} Requested citywide subway speed apply from panel. targetKmh={speedKmh:0.##}");
         }
 
         private bool TryGetPrefab(
@@ -313,30 +304,30 @@ namespace RoadRailSpeeds.Systems
 
         private void HandleResetCityPaths()
         {
-            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Paths, "paths");
+            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Paths);
         }
 
         private void HandleResetCityRoads()
         {
-            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Roads, "roads");
+            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Roads);
         }
 
         private void HandleResetCityRails()
         {
-            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Rails, "rails");
+            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Rails);
         }
 
         private void HandleResetCityWaterways()
         {
-            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Waterways, "waterways");
+            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.Waterways);
         }
 
         private void HandleResetCityAll()
         {
-            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.All, "all");
+            RequestCityReset(ClearCustomSpeedsSystem.ClearScope.All);
         }
 
-        private void RequestCityReset(ClearCustomSpeedsSystem.ClearScope scope, string label)
+        private void RequestCityReset(ClearCustomSpeedsSystem.ClearScope scope)
         {
             ClearCustomSpeedsSystem? clearSystem = World.GetExistingSystemManaged<ClearCustomSpeedsSystem>();
             if (clearSystem == null)
@@ -346,7 +337,6 @@ namespace RoadRailSpeeds.Systems
             }
 
             clearSystem.RequestClearCustomSpeeds(scope);
-            LogUtils.Info(() => $"{Mod.ModTag} Requested citywide speed reset from panel. scope={label}");
         }
     }
 }

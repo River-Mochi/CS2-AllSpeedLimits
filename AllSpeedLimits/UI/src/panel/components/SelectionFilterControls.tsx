@@ -14,6 +14,7 @@ import { useState } from "react";
 import type { PanelTooltipKind } from "../types";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 import { useSafeBinding } from "../../shared/useSafeBinding";
+import { mechanicalToggleSurface } from "../../shared/mechanicalTheme";
 import {
   SELECT_PATHS,
   SHOW_INVISIBLE,
@@ -58,18 +59,13 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
   const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
 
   // No lighter wash on hover — it washed out the icon. Hover feedback is the border glow + icon grow.
-  // A raised idle invisible-network button is easier to recognize as interactive.
-  // Keep the existing active glow and the other filter chips unchanged.
-  const raisedIdle = tipKind === "showInvisible" && !active;
-  const backgroundColor = raisedIdle ? "rgba(65, 89, 105, 0.88)" : "rgba(60, 82, 98, 0.42)";
+  // Invisible-network control uses raised OFF and recessed ON; other filters stay unchanged.
+  const mechanical = tipKind === "showInvisible";
+  const backgroundColor = "rgba(60, 82, 98, 0.42)";
   const borderColor = active
     ? "rgba(110, 200, 235, 0.55)"
     : (hovered ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0)");
-  const boxShadow = active
-    ? "0 0 4rem rgba(110, 200, 235, 0.45)"
-    : raisedIdle
-      ? "1rem 2rem 2rem rgba(0, 0, 0, 0.40), inset 0 1rem 0 rgba(255, 255, 255, 0.22)"
-      : "none";
+  const boxShadow = active ? "0 0 4rem rgba(110, 200, 235, 0.45)" : "none";
   const iconFilter = hovered
     ? "contrast(1.2) saturate(1.3) brightness(1.12)"
     : "contrast(1.2) saturate(1.3)";
@@ -98,12 +94,13 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
         borderRadius: "4rem",
         borderWidth: "1rem",
         borderStyle: "solid",
-        borderTopColor: raisedIdle && !hovered ? "rgba(220, 235, 245, 0.62)" : borderColor,
-        borderLeftColor: raisedIdle && !hovered ? "rgba(220, 235, 245, 0.38)" : borderColor,
-        borderBottomColor: raisedIdle ? "rgba(9, 17, 23, 0.9)" : borderColor,
-        borderRightColor: raisedIdle ? "rgba(9, 17, 23, 0.72)" : borderColor,
+        borderTopColor: borderColor,
+        borderLeftColor: borderColor,
+        borderBottomColor: borderColor,
+        borderRightColor: borderColor,
         backgroundColor,
         boxShadow,
+        ...(mechanical ? mechanicalToggleSurface(active, hovered) : {}),
         boxSizing: "border-box",
         cursor: "pointer",
         transitionProperty: "background-color, border-color, box-shadow, transform",

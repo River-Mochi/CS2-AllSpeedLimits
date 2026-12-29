@@ -280,6 +280,7 @@ export function SetPanelSpeedUnit(showMetric: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_PANEL_SPEED_UNIT", showMetric);
 }
 
+export const ROADSIDE_INITIAL_AFFECTED = bindValue<number>(MOD_ID, "BINDING:ROADSIDE_INITIAL_AFFECTED", 0);
 export const HIDE_SPEED_PAINT = bindValue<boolean>(MOD_ID, "BINDING:HIDE_SPEED_PAINT");
 export function SetHideSpeedPaint(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_PAINT", hidden);

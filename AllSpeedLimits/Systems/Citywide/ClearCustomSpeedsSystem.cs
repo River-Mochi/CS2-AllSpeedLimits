@@ -76,7 +76,7 @@ namespace RoadRailSpeeds.Systems
 
             m_ClearScope = scope;
             m_ClearRequested = true;
-            LogUtils.Info(() => $"{Mod.ModTag} Clear custom speeds requested. scope={scope}");
+            LogUtils.Info(() => $"{Mod.ModTag} Requested reset of custom speeds ({scope}).");
         }
 
         [Preserve]
@@ -123,7 +123,7 @@ namespace RoadRailSpeeds.Systems
 
             if (m_PendingClearEntities.Count == 0)
             {
-                LogUtils.Info(() => $"{Mod.ModTag} No custom speeds matched clear scope {m_ClearScope}.");
+                LogUtils.Info(() => $"{Mod.ModTag} No custom speeds to reset ({m_ClearScope}).");
                 ResetClearState();
                 return;
             }
@@ -133,8 +133,10 @@ namespace RoadRailSpeeds.Systems
             m_ClearedCount = 0;
             m_ClearInProgress = true;
 
+#if DEBUG
             LogUtils.Info(
                 () => $"{Mod.ModTag} Clearing {m_ClearTotal} custom-speed segments in batches of {kClearCustomSpeedsBatchSize}. scope={m_ClearScope}");
+#endif
         }
 
         private void ProcessClearBatch()
@@ -185,9 +187,10 @@ namespace RoadRailSpeeds.Systems
 
             int clearedCount = m_ClearedCount;
             int noOriginalCount = m_ClearNoOriginalCount;
+            ClearScope scope = m_ClearScope;
             ResetClearState();
 
-            LogUtils.Info(() => $"{Mod.ModTag} Cleared custom speeds from {clearedCount} segments.");
+            LogUtils.Info(() => $"{Mod.ModTag} Reset custom speeds on {clearedCount:N0} segments ({scope}).");
 
             // Summarize instead of logging one WARN per segment (was flooding the log on big resets).
             if (noOriginalCount > 0)

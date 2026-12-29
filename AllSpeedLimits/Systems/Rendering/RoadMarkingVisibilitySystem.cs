@@ -56,6 +56,13 @@ namespace RoadRailSpeeds.Systems
         private bool m_HideRoadsideSpeed;
         private bool m_HideArrows;
 
+        // Snapshot counts from the existing refresh queue, never a separate scan.
+        private int m_InitialPaintInstances;
+        private int m_InitialStreetInstances;
+        private int m_InitialRoadsideInstances;
+        private int m_InitialArrowInstances;
+        internal int InitialAffectedCount { get; private set; }
+
         [Preserve]
         protected override void OnCreate()
         {
@@ -179,6 +186,37 @@ namespace RoadRailSpeeds.Systems
             RefreshInstances(changed, out int scanned, out int paintInstances, out int streetInstances, out int roadsideInstances, out int arrowInstances,
                 out int redrawCount, out double gatherMs, out double markMs);
 
+            // The count for each category is replaced only when that switch changes.
+            // New roads inherit prefab visibility without any further counting.
+            List<string> summaries = new List<string>(4);
+            if (namesChanged)
+            {
+                m_InitialStreetInstances = hideNames ? streetInstances : 0;
+                summaries.Add(DescribeVisibilityChange("street name signs", hideNames, streetInstances));
+            }
+            if (roadsideChanged)
+            {
+                m_InitialRoadsideInstances = hideRoadsideSpeed ? roadsideInstances : 0;
+                summaries.Add(DescribeVisibilityChange("speed signs", hideRoadsideSpeed, roadsideInstances));
+            }
+            if (paintChanged)
+            {
+                m_InitialPaintInstances = hidePaint ? paintInstances : 0;
+                summaries.Add(DescribeVisibilityChange("painted speeds", hidePaint, paintInstances));
+            }
+            if (arrowsChanged)
+            {
+                m_InitialArrowInstances = hideArrows ? arrowInstances : 0;
+                summaries.Add(DescribeVisibilityChange("painted arrows", hideArrows, arrowInstances));
+            }
+            InitialAffectedCount = m_InitialStreetInstances + m_InitialRoadsideInstances + m_InitialPaintInstances + m_InitialArrowInstances;
+            if (summaries.Count > 0)
+            {
+                LogUtils.Info("[ASL] Roadside visibility: " + string.Join("; ", summaries) +
+                    $". Initial affected total for enabled switches: {InitialAffectedCount:N0}." +
+                    (PendingRefreshCount > 0 ? " Render refresh queued." : " No render refresh needed; idle."));
+            }
+
 #if DEBUG && ASL_MARKINGS_DIAGNOSTICS
             int paintPrefabs = 0;
             int streetPrefabs = 0;
@@ -202,6 +240,13 @@ namespace RoadRailSpeeds.Systems
                 ElapsedMs(synced, prefabsDone), gatherMs, markMs, ElapsedMs(start, Stopwatch.GetTimestamp()),
                 hideRoadsideSpeed, roadsidePrefabs, roadsideMeshes, roadsideInstances, hideArrows, arrowPrefabs, arrowMeshes, arrowInstances));
 #endif
+        }
+
+        private static string DescribeVisibilityChange(string category, bool hide, int instances)
+        {
+            return hide
+                ? $"Hide {category} ({instances:N0} initial matching instances)"
+                : $"Restore {category} ({instances:N0} matching instances)";
         }
 
         private void HidePrefabs(bool paint, bool names, bool roadsideSpeed, Dictionary<Entity, byte> changed,
@@ -445,6 +490,8 @@ namespace RoadRailSpeeds.Systems
             m_HideNames = false;
             m_HideRoadsideSpeed = false;
             m_HideArrows = false;
+            m_InitialPaintInstances = m_InitialStreetInstances = m_InitialRoadsideInstances = m_InitialArrowInstances = 0;
+            InitialAffectedCount = 0;
         }
 
         private void RefreshInstances(Dictionary<Entity, byte> changed, out int scanned,
@@ -475,6 +522,7 @@ namespace RoadRailSpeeds.Systems
                 Entities = GetEntityTypeHandle(),
                 Prefabs = GetComponentTypeHandle<PrefabRef>(true),
                 BatchesUpdatedType = GetComponentTypeHandle<BatchesUpdated>(true),
+                TempType = GetComponentTypeHandle<Game.Tools.Temp>(true),
                 Targets = targets,
                 Matches = matches.AsParallelWriter()
             }.ScheduleParallel(m_Instances, Dependency);
@@ -483,12 +531,14 @@ namespace RoadRailSpeeds.Systems
             using NativeList<Entity> redraw = new NativeList<Entity>(Allocator.Temp);
             while (matches.TryDequeue(out RefreshMatch match))
             {
-#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
-                if (match.Category == kPaint) paintInstances++;
-                else if (match.Category == kStreet) streetInstances++;
-                else if (match.Category == kRoadsideSpeed) roadsideInstances++;
-                else if (match.Category == kArrow) arrowInstances++;
-#endif
+                // Temporary previews still need their batches refreshed, but are not city objects.
+                if (match.Countable != 0)
+                {
+                    if (match.Category == kPaint) paintInstances++;
+                    else if (match.Category == kStreet) streetInstances++;
+                    else if (match.Category == kRoadsideSpeed) roadsideInstances++;
+                    else if (match.Category == kArrow) arrowInstances++;
+                }
                 if (match.NeedsRedraw != 0)
                 {
                     redraw.Add(match.Entity);
@@ -536,9 +586,7 @@ namespace RoadRailSpeeds.Systems
             {
                 m_PendingRefresh.Clear();
                 m_PendingRefreshIndex = 0;
-#if DEBUG && ASL_MARKINGS_DIAGNOSTICS
-                LogUtils.Info("[ASL] Markings refresh complete; idle");
-#endif
+                LogUtils.Info("[ASL] Roadside visibility refresh complete; idle.");
             }
         }
 
@@ -578,6 +626,7 @@ namespace RoadRailSpeeds.Systems
             public Entity Entity;
             public byte Category;
             public byte NeedsRedraw;
+            public byte Countable;
         }
 
         [BurstCompile]
@@ -586,6 +635,7 @@ namespace RoadRailSpeeds.Systems
             [ReadOnly] public EntityTypeHandle Entities;
             [ReadOnly] public ComponentTypeHandle<PrefabRef> Prefabs;
             [ReadOnly] public ComponentTypeHandle<BatchesUpdated> BatchesUpdatedType;
+            [ReadOnly] public ComponentTypeHandle<Game.Tools.Temp> TempType;
             [ReadOnly] public NativeParallelHashMap<Entity, byte> Targets;
             public NativeQueue<RefreshMatch>.ParallelWriter Matches;
 
@@ -594,11 +644,12 @@ namespace RoadRailSpeeds.Systems
                 NativeArray<Entity> entities = chunk.GetNativeArray(Entities);
                 NativeArray<PrefabRef> prefabs = chunk.GetNativeArray(ref Prefabs);
                 byte needsRedraw = chunk.Has(ref BatchesUpdatedType) ? (byte)0 : (byte)1;
+                byte countable = chunk.Has(ref TempType) ? (byte)0 : (byte)1;
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     if (Targets.TryGetValue(prefabs[i].m_Prefab, out byte category))
                     {
-                        Matches.Enqueue(new RefreshMatch { Entity = entities[i], Category = category, NeedsRedraw = needsRedraw });
+                        Matches.Enqueue(new RefreshMatch { Entity = entities[i], Category = category, NeedsRedraw = needsRedraw, Countable = countable });
                     }
                 }
             }

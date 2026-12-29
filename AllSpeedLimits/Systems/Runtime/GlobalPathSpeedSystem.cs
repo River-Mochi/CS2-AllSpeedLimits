@@ -101,10 +101,14 @@ namespace RoadRailSpeeds.Systems
 
                 if (!m_Pending && !m_PathEdges.IsCreated)
                 {
-                    LogUtils.Info(() =>
-                        $"{Mod.ModTag} Global bike paths {m_PendingPercent}%: " +
-                        $"prefabs={m_PrefabsChanged} compositions={m_CompositionsChanged} " +
-                        $"bikeLanes={m_LanesChanged} customEdgesPreserved={m_CustomEdgesSkipped}.");
+                    if (m_PrefabsChanged == 0 && m_CompositionsChanged == 0 && m_LanesChanged == 0)
+                    {
+                        LogUtils.Info(() => $"{Mod.ModTag} Global bike path speed: {m_PendingPercent}% of vanilla; no speed changes needed. Custom segments preserved: {m_CustomEdgesSkipped:N0}.");
+                    }
+                    else
+                    {
+                        LogUtils.Info(() => $"{Mod.ModTag} Global bike path speed: {m_PendingPercent}% of vanilla; updated {m_LanesChanged:N0} bike lanes, {m_PrefabsChanged:N0} path prefabs and {m_CompositionsChanged:N0} path compositions. Custom segments preserved: {m_CustomEdgesSkipped:N0}.");
+                    }
                     Enabled = false;
                 }
             }

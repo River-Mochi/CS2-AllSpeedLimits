@@ -1,5 +1,6 @@
 {
   "panel.markingsTab": "道路设施",
+  "panel.roadsideInitialAffected": "初始影响对象数",
   "panel.hideSpeedPaint": "路面限速标记",
   "panel.hideStreetNameSigns": "路名牌",
   "panel.hideRoadsideSpeedSigns": "路边限速牌",

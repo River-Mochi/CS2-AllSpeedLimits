@@ -499,7 +499,6 @@ namespace RoadRailSpeeds
                 }
 
                 clearSystem.RequestClearAllCustomSpeeds();
-                LogUtils.Info(() => $"{Mod.ModTag} Requested clear all custom speeds.");
             }
             catch (Exception ex)
             {

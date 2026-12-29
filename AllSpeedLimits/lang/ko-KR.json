@@ -1,5 +1,6 @@
 {
   "panel.markingsTab": "도로 표시",
+  "panel.roadsideInitialAffected": "초기 적용 대상 수",
   "panel.hideSpeedPaint": "노면 속도 제한 표시",
   "panel.hideStreetNameSigns": "도로명 표지판",
   "panel.hideRoadsideSpeedSigns": "도로변 속도 표지판",

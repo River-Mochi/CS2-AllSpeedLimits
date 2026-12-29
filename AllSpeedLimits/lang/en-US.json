@@ -1,5 +1,6 @@
 {
   "panel.markingsTab": "Roadside",
+  "panel.roadsideInitialAffected": "Initial affected instances",
   "panel.hideSpeedPaint": "Painted speeds",
   "panel.hideStreetNameSigns": "Street name signs",
   "panel.hideRoadsideSpeedSigns": "Speed signs",

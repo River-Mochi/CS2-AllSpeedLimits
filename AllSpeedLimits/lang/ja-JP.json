@@ -1,5 +1,6 @@
 {
   "panel.markingsTab": "道路表示",
+  "panel.roadsideInitialAffected": "初回の対象オブジェクト数",
   "panel.hideSpeedPaint": "路面の制限速度表示",
   "panel.hideStreetNameSigns": "通り名の標識",
   "panel.hideRoadsideSpeedSigns": "路側の制限速度標識",

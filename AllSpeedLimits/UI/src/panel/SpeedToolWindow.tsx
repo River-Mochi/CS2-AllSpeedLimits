@@ -25,6 +25,7 @@ import {
     PANEL_SLIDER_INCREMENT,
     TOOLTIP_FONT_SCALE,
     HIDE_SPEED_PAINT,
+    ROADSIDE_INITIAL_AFFECTED,
     SetHideSpeedPaint,
     HIDE_STREET_NAME_SIGNS,
     SetHideStreetNameSigns,
@@ -104,6 +105,7 @@ import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
 import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
+import { brass, mechanicalToggleSurface } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
 import { CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
@@ -178,6 +180,7 @@ export const SpeedToolWindow = () => {
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
     const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
+    const roadsideInitialAffected = useSafeBinding<number>(ROADSIDE_INITIAL_AFFECTED, 0);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
     const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
     const hideLaneArrows = useSafeBinding(HIDE_LANE_ARROWS, false);
@@ -236,7 +239,6 @@ export const SpeedToolWindow = () => {
     const [hoveredMarking, setHoveredMarking] = useState<string | null>(null);
     const [isCloseHovered, setIsCloseHovered] = useState(false);
     const [isGuideHovered, setIsGuideHovered] = useState(false);
-    const [isHelpHovered, setIsHelpHovered] = useState(false);
     const [isMarkersHovered, setIsMarkersHovered] = useState(false);
     const [isDragGripHovered, setIsDragGripHovered] = useState(false);
     const [isExpandAllHovered, setIsExpandAllHovered] = useState(false);
@@ -248,7 +250,6 @@ export const SpeedToolWindow = () => {
         setPanelTooltip(null);
         setIsGuideHovered(false);
         setIsMarkersHovered(false);
-        setIsHelpHovered(false);
     }, [activeView, toolActive]);
     // Default OPEN on first install so the "First segment selected" summary is discoverable. These
     // states are persisted through hidden ModSetting values, not COHTML/browser localStorage.
@@ -875,12 +876,9 @@ export const SpeedToolWindow = () => {
                             speedMarkersHidden={hideSpeedMarkers}
                             isDragging={isDragging}
                             isCloseHovered={isCloseHovered}
-                            isGuideHovered={isGuideHovered}
-                            isHelpHovered={isHelpHovered}
                             isMarkersHovered={isMarkersHovered}
                             setIsCloseHovered={setIsCloseHovered}
                             setIsGuideHovered={setIsGuideHovered}
-                            setIsHelpHovered={setIsHelpHovered}
                             setIsMarkersHovered={setIsMarkersHovered}
                             onMouseDown={handleMouseDown}
                             onClose={handleClose}
@@ -1222,11 +1220,19 @@ export const SpeedToolWindow = () => {
                                         <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
                                         <Button focusKey={FOCUS_DISABLED} variant="neutral"
                                             aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
-                                            style={{ width: "44rem", height: "22rem", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: hidden ? "flex-end" : "flex-start", paddingLeft: "3rem", paddingRight: "3rem", borderTopLeftRadius: "11rem", borderTopRightRadius: "11rem", borderBottomLeftRadius: "11rem", borderBottomRightRadius: "11rem", backgroundColor: hidden ? "#287e9b" : "#485661" }}>
-                                            <span style={{ width: hoveredMarking === tip ? "16rem" : "14rem", height: hoveredMarking === tip ? "16rem" : "14rem", borderTopLeftRadius: "8rem", borderTopRightRadius: "8rem", borderBottomLeftRadius: "8rem", borderBottomRightRadius: "8rem", backgroundColor: hoveredMarking === tip ? "#ffffff" : "#e9f3fa" }} />
+                                            style={{ width: "44rem", height: "22rem", minHeight: "22rem", boxSizing: "border-box", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: hidden ? "flex-end" : "flex-start", paddingTop: "0", paddingBottom: "0", paddingLeft: "3rem", paddingRight: "3rem", borderTopLeftRadius: "11rem", borderTopRightRadius: "11rem", borderBottomLeftRadius: "11rem", borderBottomRightRadius: "11rem",
+                                                ...mechanicalToggleSurface(hidden, hoveredMarking === tip) }}>
+                                            <span style={{ width: "14rem", height: "14rem", borderTopLeftRadius: "8rem", borderTopRightRadius: "8rem", borderBottomLeftRadius: "8rem", borderBottomRightRadius: "8rem",
+                                                backgroundColor: hidden ? brass.cyan : hoveredMarking === tip ? brass.bright : "#D8C397", pointerEvents: "none" }} />
                                         </Button>
                                     </div>
                                 ))}
+                                {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows) && (
+                                    <div style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                        <span style={{ fontSize: "12rem", color: "rgba(226,236,241,0.76)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
+                                        <span style={{ fontSize: "13rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             <>
@@ -1337,7 +1343,6 @@ export const SpeedToolWindow = () => {
                 expandAllTooltipText={expandAllTooltipText}
                 speedMarkersHidden={hideSpeedMarkers}
                 isGuideHovered={isGuideHovered}
-                isHelpHovered={isHelpHovered}
                 isMarkersHovered={isMarkersHovered}
                 getRoadGroupTooltip={getRoadGroupTooltip}
             />

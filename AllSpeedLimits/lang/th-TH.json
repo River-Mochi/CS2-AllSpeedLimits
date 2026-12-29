@@ -1,5 +1,6 @@
 {
   "panel.markingsTab": "ริมถนน",
+  "panel.roadsideInitialAffected": "จำนวนวัตถุที่ได้รับผลครั้งแรก",
   "panel.hideSpeedPaint": "ตัวเลขจำกัดความเร็วบนถนน",
   "panel.hideStreetNameSigns": "ป้ายชื่อถนน",
   "panel.hideRoadsideSpeedSigns": "ป้ายจำกัดความเร็วริมถนน",

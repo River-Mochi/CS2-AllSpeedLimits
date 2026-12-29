@@ -31,6 +31,7 @@ namespace RoadRailSpeeds.Systems
         private Game.City.CityConfigurationSystem m_CityConfigurationSystem = null!;
         private SpeedLimitMarkerRenderSystem m_SpeedLimitMarkerRenderSystem = null!;
         private GlobalPathSpeedSystem m_GlobalPathSpeedSystem = null!;
+        private RoadMarkingVisibilitySystem m_RoadMarkingVisibilitySystem = null!;
 
         private Entity m_SelectedEntity;
         private Entity m_LastCheckedEntity;
@@ -72,6 +73,7 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<bool> m_SyncSliderWithSelectionBinding = null!;
         private ValueBindingHelper<int> m_PanelSliderIncrementBinding = null!;
         private ValueBindingHelper<int> m_TooltipFontScaleBinding = null!;
+        private ValueBindingHelper<int> m_RoadsideInitialAffectedBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedPaintBinding = null!;
         private ValueBindingHelper<bool> m_HideStreetNameSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideRoadsideSpeedSignsBinding = null!;
@@ -132,6 +134,7 @@ namespace RoadRailSpeeds.Systems
             m_CityConfigurationSystem = World.GetOrCreateSystemManaged<Game.City.CityConfigurationSystem>();
             m_SpeedLimitMarkerRenderSystem = World.GetOrCreateSystemManaged<SpeedLimitMarkerRenderSystem>();
             m_GlobalPathSpeedSystem = World.GetOrCreateSystemManaged<GlobalPathSpeedSystem>();
+            m_RoadMarkingVisibilitySystem = World.GetOrCreateSystemManaged<RoadMarkingVisibilitySystem>();
             m_Settings = Mod.Settings;
 
             m_AdjustableEdgeQuery = SystemAPI.QueryBuilder()
@@ -156,6 +159,7 @@ namespace RoadRailSpeeds.Systems
             m_SyncSliderWithSelectionBinding = CreateBinding("SYNC_SLIDER_WITH_SELECTION", true);
             m_PanelSliderIncrementBinding = CreateBinding("PANEL_SLIDER_INCREMENT", 10);
             m_TooltipFontScaleBinding = CreateBinding("TOOLTIP_FONT_SCALE", 110);
+            m_RoadsideInitialAffectedBinding = CreateBinding("ROADSIDE_INITIAL_AFFECTED", 0);
             m_HideSpeedPaintBinding = CreateBinding("HIDE_SPEED_PAINT", false);
             m_HideStreetNameSignsBinding = CreateBinding("HIDE_STREET_NAME_SIGNS", false);
             m_HideRoadsideSpeedSignsBinding = CreateBinding("HIDE_ROADSIDE_SPEED_SIGNS", false);
@@ -449,6 +453,11 @@ namespace RoadRailSpeeds.Systems
             }
 
             bool toolActive = m_SegmentSpeedTool.IsActive;
+            // Read the cached one-shot total only while the tool is open. No entity scan.
+            if (toolActive && m_RoadsideInitialAffectedBinding.Value != m_RoadMarkingVisibilitySystem.InitialAffectedCount)
+            {
+                m_RoadsideInitialAffectedBinding.Value = m_RoadMarkingVisibilitySystem.InitialAffectedCount;
+            }
             bool toolStateChanged = m_ToolActiveBinding.Value != toolActive;
             if (!toolActive)
             {

@@ -37,7 +37,6 @@ type SpeedToolOverlaysProps = {
     expandAllTooltipText: string;
     speedMarkersHidden: boolean;
     isGuideHovered: boolean;
-    isHelpHovered: boolean;
     isMarkersHovered: boolean;
     getRoadGroupTooltip: (kind: PanelTooltipKind) => RoadGroupTooltip | null;
 };
@@ -54,7 +53,6 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         expandAllTooltipText,
         speedMarkersHidden,
         isGuideHovered,
-        isHelpHovered,
         isMarkersHovered,
         getRoadGroupTooltip
     } = props;
@@ -218,7 +216,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
 
     return (
         <>
-            {(isGuideHovered || isHelpHovered) && (
+            {isGuideHovered && (
                 <PanelSideTooltip
                     visible={true}
                     panelBounds={panelBounds}
