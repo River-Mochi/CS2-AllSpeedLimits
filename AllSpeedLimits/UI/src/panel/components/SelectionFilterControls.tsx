@@ -58,14 +58,14 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
   // floods the log with duplicate-focus errors.
   const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
 
-  // No lighter wash on hover — it washed out the icon. Hover feedback is the border glow + icon grow.
-  // Invisible-network control uses raised OFF and recessed ON; other filters stay unchanged.
+  // Enabled filters retain recognizable colors and a small cyan state dot.
+  // Inactive filters use grayscale and a quieter steel edge.
   const mechanical = tipKind === "showInvisible";
   const backgroundColor = "rgba(60, 82, 98, 0.42)";
   const borderColor = active
-    ? "rgba(110, 200, 235, 0.55)"
-    : (hovered ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0)");
-  const boxShadow = active ? "0 0 4rem rgba(110, 200, 235, 0.45)" : "none";
+    ? (hovered ? "#D8C397" : "#A89B7E")
+    : (hovered ? "#B6A88C" : "#60717A");
+  const boxShadow = active ? "inset 0 1rem 0 rgba(216,195,151,0.14)" : "none";
   const iconFilter = hovered
     ? "contrast(1.2) saturate(1.3) brightness(1.12)"
     : "contrast(1.2) saturate(1.3)";
@@ -116,8 +116,8 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
             width: compact ? "24rem" : wideIcon ? "36rem" : "26rem",
             height: compact ? "18rem" : "26rem",
             pointerEvents: "none",
-            opacity: 1,
-            filter: wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter,
+            opacity: !mechanical && !active ? (hovered ? 0.86 : 0.68) : 1,
+            filter: mechanical ? (wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter) : active ? iconFilter : "grayscale(1)",
             transform: !mechanical && hovered ? "scale(1.05)" : "none"
           }}
         />
@@ -136,7 +136,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
           height: compact ? "4rem" : "5.5rem",
           borderRadius: "50%",
           backgroundColor: kSelectedAccent,
-          boxShadow: "0 0 2rem rgba(110, 200, 235, 0.85)",
+          boxShadow: "none",
           pointerEvents: "none"
         }} />
       )}

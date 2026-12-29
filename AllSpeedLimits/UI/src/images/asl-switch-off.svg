@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24">
-<rect x="1" y="2" width="46" height="21" rx="10.5" fill="#17242A"/>
-<rect x="1" y="1" width="46" height="21" rx="10.5" fill="#494545" stroke="#756347" stroke-width="1.2"/>
-<path d="M2 11A10 10 0 0 1 12 1.5H36A10 10 0 0 1 46 11" fill="none" stroke="#B6A17A" stroke-width="1.1"/>
-<path d="M5 11A7 7 0 0 1 12 4H36A7 7 0 0 1 43 11" fill="none" stroke="#3B3632" stroke-width="1.4"/>
-
-<circle cx="12.5" cy="12.8" r="8.4" fill="#1B2427"/>
-<circle cx="12" cy="11.5" r="7.7" fill="#AE9567" stroke="#C4AE84" stroke-width="0.8"/>
-<path d="M6.5 9A6 6 0 0 1 17 8.4" fill="none" stroke="#D0BB93" stroke-width="1.1"/>
-<path d="M6.8 15A6.5 6.5 0 0 0 17.5 15" fill="none" stroke="#77603E" stroke-width="1.1"/>
+<rect x="1" y="2" width="46" height="21" rx="10.5" fill="#192A30"/>
+<rect x="1" y="1" width="46" height="21" rx="10.5" fill="#4B5B60" stroke="#C1A879" stroke-width="1.2"/>
+<path d="M3 11A9 9 0 0 1 12 2H36A9 9 0 0 1 45 11" fill="none" stroke="#D4C29B" stroke-width="0.6"/>
+<path d="M4.5 12A7.5 7.5 0 0 0 12 19.5H36A7.5 7.5 0 0 0 43.5 12" fill="none" stroke="#34454C" stroke-width="1.1"/>
+<circle cx="12.5" cy="12.8" r="8.2" fill="#243239"/>
+<circle cx="12" cy="11.5" r="7.6" fill="#B6A17A" stroke="#D1BE98" stroke-width="0.8"/>
+<path d="M6.6 9A6 6 0 0 1 17 8.4" fill="none" stroke="#D6C5A2" stroke-width="0.9"/>
+<path d="M6.8 15A6.5 6.5 0 0 0 17.5 15" fill="none" stroke="#7A694D" stroke-width="1.2"/>
 </svg>

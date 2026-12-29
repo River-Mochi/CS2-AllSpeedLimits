@@ -157,6 +157,12 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideLaneArrows") {
             maxWidth = "237rem";
             content = renderTooltipBlock(text.panel[panelTooltip], [roadsideHidden[panelTooltip] ? text.panel.roadsideHidden : text.panel.roadsideShown, text.tooltips[panelTooltip]]);
+        } else if (panelTooltip === "roadsideCount") {
+            maxWidth = "237rem";
+            if (panelBounds?.bottom !== undefined) {
+                topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 52);
+            }
+            content = renderTooltipBlock(text.panel.roadsideInitialAffected, [text.panel.roadsideCountTip]);
         } else if (panelTooltip === "bikesTab") {
             content = renderTooltipBlock(text.panel.allPathsTab, []);
         } else if (panelTooltip === "bicycleTuning") {

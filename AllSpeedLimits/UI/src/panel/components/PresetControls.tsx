@@ -120,13 +120,13 @@ export const PresetControls = memo((props: PresetControlsProps) => {
                                                 borderWidth: isUnlimited ? "0" : "1.5rem",
                                                 borderColor: isUnlimited
                                                     ? "rgba(255, 255, 255, 0)"
-                                                    : selected ? "rgba(255, 255, 255, 0.82)"
-                                                    : disabled ? "rgba(180, 72, 72, 0.22)" : "rgba(210, 42, 42, 0.82)",
+                                                    : selected ? "#CFBE99"
+                                                    : disabled ? "rgba(137,78,71,0.28)" : "#A4544C",
                                                 backgroundColor: isUnlimited
                                                     ? "rgba(255, 255, 255, 0)"
-                                                    : selected ? "rgba(194, 36, 36, 0.92)"
-                                                    : disabled ? "rgba(255, 255, 255, 0.08)" : "rgba(245, 245, 245, 0.92)",
-                                                color: selected ? "#fff" : "rgba(8, 10, 12, 1)",
+                                                    : selected ? "#934943"
+                                                    : disabled ? "rgba(255, 255, 255, 0.08)" : "#E9DFCB",
+                                                color: selected ? "#FFF6E7" : "#171D20",
                                                 fontSize: preset >= 100
                                                     ? (numberHovered ? "12.4rem" : "10.6rem")
                                                     : (numberHovered ? "13.4rem" : "11.6rem"),

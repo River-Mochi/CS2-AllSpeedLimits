@@ -159,7 +159,7 @@ export const SelectionSection = (props: SelectionSectionProps) => {
             backgroundColor: "rgba(255, 255, 255, 0.02)",
             borderWidth: "1rem",
             borderStyle: "solid",
-            borderColor: "rgba(78, 195, 240, 0.54)",
+            borderColor: "#7F8C87",
             borderRadius: "4rem",
             boxSizing: "border-box"
         }}>
@@ -171,7 +171,7 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                 <span style={{
                     fontSize: "11.6rem",
                     fontWeight: 800,
-                    color: "rgba(78, 215, 255, 0.98)",
+                    color: "#AAD0D4",
                     whiteSpace: "nowrap",
                     lineHeight: "1.05"
                 }}>
@@ -227,15 +227,15 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                             paddingRight: "0",
                             paddingBottom: "0",
                             paddingLeft: "0",
-                            backgroundColor: unitHovered ? "rgba(255, 255, 255, 0.09)" : "transparent",
+                            backgroundColor: unitHovered ? "rgba(193,168,121,0.18)" : "transparent",
                             borderWidth: "1rem",
                             borderStyle: "solid",
-                            borderColor: unitHovered ? "rgba(255, 255, 255, 0.24)" : "rgba(255, 255, 255, 0.11)",
+                            borderColor: unitHovered ? "#B6A17A" : "rgba(193,168,121,0.22)",
                             borderRadius: "3rem",
                             boxSizing: "border-box",
                             fontSize: unitHovered ? "16.9rem" : "16.2rem",
                             fontWeight: 800,
-                            color: unitHovered ? "rgba(255, 255, 255, 0.98)" : unitToggleIdleColor,
+                            color: unitHovered ? "#F0D9AB" : unitToggleIdleColor,
                             lineHeight: "1"
                         }}
                     >

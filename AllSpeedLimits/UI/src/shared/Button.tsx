@@ -132,7 +132,7 @@ export const Button = (props: ButtonProps) => {
                 borderColor: colors.borderColor,
                 borderRadius: "4rem",
                 backgroundColor: colors.backgroundColor,
-                color: variant === "cityReset" ? "#FFE1A4" : variant === "apply" || variant === "metalReset" ? "#FFF0CF" : "#fff",
+                color: variant === "cityReset" ? (hovered && !disabled ? "#FFE1A4" : "#E5D0A7") : variant === "apply" || variant === "metalReset" ? "#FFF0CF" : "#fff",
                 fontSize: "14rem",
                 fontWeight: 700,
                 cursor: disabled ? "default" : "pointer",

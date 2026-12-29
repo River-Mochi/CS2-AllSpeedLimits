@@ -46,6 +46,7 @@ export type PanelTooltipKind =
     | "hideStreetNameSigns"
     | "hideRoadsideSpeedSigns"
     | "hideLaneArrows"
+    | "roadsideCount"
     | "bikesTab"
     | "bicycleTuning"
     | "bicycleSlider"

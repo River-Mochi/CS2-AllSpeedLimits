@@ -105,7 +105,6 @@ import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
 import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
-import { Tooltip } from "cs2/ui";
 import gripGold from "../images/asl-grip-gold.svg";
 import switchOn from "../images/asl-switch-on.svg";
 import switchOff from "../images/asl-switch-off.svg";
@@ -753,8 +752,8 @@ export const SpeedToolWindow = () => {
     const expandAllTooltipText = anySectionExpanded ? TEXT.buttons.collapseAll : TEXT.buttons.expandAll;
     const speedMarkersTooltipText = hideSpeedMarkers ? TEXT.tooltips.markersShow : TEXT.tooltips.markersHide;
     const panelWidth = PANEL_WIDTH_REM;
-    const tooltipFontSize = `${10 * tooltipFontScale / 100}rem`;
-    const tooltipLineHeight = `${1.35 * tooltipFontScale / 100}`;
+    const tooltipFontSize = `${12 * tooltipFontScale / 100}rem`;
+    const tooltipLineHeight = "1.35";
     const confirmFontSize = `${10.5 * tooltipFontScale / 100}rem`;
     const confirmTitleFontSize = `${12.5 * tooltipFontScale / 100}rem`;
 
@@ -1230,12 +1229,10 @@ export const SpeedToolWindow = () => {
                                     </div>
                                 ))}
                                 {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows) && (
-                                    <Tooltip direction="up" tooltip={TEXT.panel.roadsideCountTip}>
-                                    <div style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                    <div onMouseEnter={() => showPanelTooltip("roadsideCount")} onMouseLeave={hidePanelTooltip} style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                                         <span style={{ fontSize: "12rem", color: "rgba(226,236,241,0.76)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
                                         <span style={{ fontSize: "13rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
                                     </div>
-                                    </Tooltip>
                                 )}
                             </div>
                         ) : (
@@ -1266,11 +1263,12 @@ export const SpeedToolWindow = () => {
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}>
                                             {TEXT.panel.bicycle.heading}
                                         </span>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled}
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
                                             onSelect={() => setPendingBicycleEnabled(value => !value)}
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
-                                            style={{ minWidth: "48rem", minHeight: "24rem", marginLeft: "6rem", backgroundColor: pendingBicycleEnabled ? "#20434B" : "#553936", color: pendingBicycleEnabled ? "#A5F4FF" : "#FFE1A4", borderColor: pendingBicycleEnabled ? brass.cyan : brass.rim }}>
-                                            {pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
+                                            style={{ minWidth: "78rem", minHeight: "24rem", marginLeft: "6rem", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "#28454F" : "#553936", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
+                                            <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }} />
+                                            <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
                                         </Button>
                                     </div>
                                     <AllPathsSection
