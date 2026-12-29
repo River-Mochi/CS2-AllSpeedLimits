@@ -36,6 +36,7 @@ type SpeedToolOverlaysProps = {
     markersTooltipText: string;
     expandAllTooltipText: string;
     speedMarkersHidden: boolean;
+    roadsideHidden: Record<"hideSpeedPaint" | "hideStreetNameSigns" | "hideRoadsideSpeedSigns" | "hideLaneArrows", boolean>;
     isGuideHovered: boolean;
     isMarkersHovered: boolean;
     getRoadGroupTooltip: (kind: PanelTooltipKind) => RoadGroupTooltip | null;
@@ -52,6 +53,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         markersTooltipText,
         expandAllTooltipText,
         speedMarkersHidden,
+        roadsideHidden,
         isGuideHovered,
         isMarkersHovered,
         getRoadGroupTooltip
@@ -154,7 +156,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
             content = renderTooltipBlock("", [text.tooltips.draggable]);
         } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideLaneArrows") {
             maxWidth = "237rem";
-            content = renderTooltipBlock(text.panel[panelTooltip], [text.tooltips[panelTooltip]]);
+            content = renderTooltipBlock(text.panel[panelTooltip], [roadsideHidden[panelTooltip] ? text.panel.roadsideHidden : text.panel.roadsideShown, text.tooltips[panelTooltip]]);
         } else if (panelTooltip === "bikesTab") {
             content = renderTooltipBlock(text.panel.allPathsTab, []);
         } else if (panelTooltip === "bicycleTuning") {

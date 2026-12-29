@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Drogi",
-  "panel.roadsideInitialAffected": "Początkowo ukryte",
+  "panel.roadsideInitialAffected": "Suma początkowo ukrytych",
+  "panel.roadsideHidden": "Ukryte — kliknij, aby pokazać",
+  "panel.roadsideShown": "Widoczne — kliknij, aby ukryć",
   "panel.roadsideCountTip": "Każda opcja zlicza obiekty przy włączeniu. Nowe drogi nie zwiększają sumy.",
   "panel.hideSpeedPaint": "Ograniczenia na jezdni",
   "panel.hideStreetNameSigns": "Tablice z nazwami ulic",

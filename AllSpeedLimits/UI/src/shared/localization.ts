@@ -65,6 +65,8 @@ const buildText = (lookup: TextLookup) => ({
             custom: text(lookup, "panel.custom"),
             wholeCity: text(lookup, "panel.wholeCity"),
             hideWholeCity: text(lookup, "panel.hideWholeCity"),
+            roadsideHidden: text(lookup, "panel.roadsideHidden"),
+            roadsideShown: text(lookup, "panel.roadsideShown"),
             roadsideCountTip: text(lookup, "panel.roadsideCountTip"),
             roadsideInitialAffected: text(lookup, "panel.roadsideInitialAffected"),
             stats: text(lookup, "panel.stats"),

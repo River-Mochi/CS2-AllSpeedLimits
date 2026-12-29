@@ -70,7 +70,7 @@ export const CityResetControls = (props: CityResetControlsProps) => {
                 selected={cityActionApplying === action}
                 disabled={cityActionBusy}
                 onSelect={onSelect}
-                variant="danger"
+                variant="cityReset"
                 style={{
                     width: "100%",
                     paddingTop: "4rem",

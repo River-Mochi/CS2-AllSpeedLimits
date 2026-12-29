@@ -1346,6 +1346,7 @@ export const SpeedToolWindow = () => {
                 markersTooltipText={speedMarkersTooltipText}
                 expandAllTooltipText={expandAllTooltipText}
                 speedMarkersHidden={hideSpeedMarkers}
+                roadsideHidden={{ hideSpeedPaint, hideStreetNameSigns, hideRoadsideSpeedSigns, hideLaneArrows }}
                 isGuideHovered={isGuideHovered}
                 isMarkersHovered={isMarkersHovered}
                 getRoadGroupTooltip={getRoadGroupTooltip}

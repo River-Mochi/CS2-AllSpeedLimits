@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Vía pública",
-  "panel.roadsideInitialAffected": "Ocultos al activar",
+  "panel.roadsideInitialAffected": "Total oculto al activar",
+  "panel.roadsideHidden": "Oculto — clic para mostrar",
+  "panel.roadsideShown": "Visible — clic para ocultar",
   "panel.roadsideCountTip": "Se cuentan al activar cada opción. Las carreteras nuevas no aumentan el total.",
   "panel.hideSpeedPaint": "Límites pintados",
   "panel.hideStreetNameSigns": "Placas de calles",

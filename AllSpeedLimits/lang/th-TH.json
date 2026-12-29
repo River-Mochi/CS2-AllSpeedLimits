@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "ริมถนน",
-  "panel.roadsideInitialAffected": "จำนวนที่ซ่อนตอนเปิดใช้",
+  "panel.roadsideInitialAffected": "ยอดรวมที่ซ่อนตอนเปิดใช้",
+  "panel.roadsideHidden": "ซ่อนอยู่ — คลิกเพื่อแสดง",
+  "panel.roadsideShown": "แสดงอยู่ — คลิกเพื่อซ่อน",
   "panel.roadsideCountTip": "นับเมื่อเปิดแต่ละตัวเลือก ถนนใหม่จะไม่เพิ่มยอดรวม",
   "panel.hideSpeedPaint": "ตัวเลขจำกัดความเร็วบนถนน",
   "panel.hideStreetNameSigns": "ป้ายชื่อถนน",

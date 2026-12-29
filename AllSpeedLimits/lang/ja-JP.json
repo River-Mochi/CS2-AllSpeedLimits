@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "道路表示",
-  "panel.roadsideInitialAffected": "有効化時の非表示数",
+  "panel.roadsideInitialAffected": "有効化時の非表示合計",
+  "panel.roadsideHidden": "非表示 — クリックで表示",
+  "panel.roadsideShown": "表示中 — クリックで非表示",
   "panel.roadsideCountTip": "各項目をオンにした時点で数えます。道路を追加しても合計は増えません。",
   "panel.hideSpeedPaint": "路面の制限速度表示",
   "panel.hideStreetNameSigns": "通り名の標識",

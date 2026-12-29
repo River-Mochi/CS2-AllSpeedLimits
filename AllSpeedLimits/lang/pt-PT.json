@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Vias",
-  "panel.roadsideInitialAffected": "Ocultos ao ativar",
+  "panel.roadsideInitialAffected": "Total oculto ao ativar",
+  "panel.roadsideHidden": "Oculto — clicar para mostrar",
+  "panel.roadsideShown": "Visível — clicar para ocultar",
   "panel.roadsideCountTip": "Cada opção conta os elementos ao ser ativada. Novas estradas não aumentam o total.",
   "panel.hideSpeedPaint": "Limites pintados na via",
   "panel.hideStreetNameSigns": "Placas com nomes de ruas",

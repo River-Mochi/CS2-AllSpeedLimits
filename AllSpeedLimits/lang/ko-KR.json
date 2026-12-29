@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "도로 표시",
-  "panel.roadsideInitialAffected": "처음 숨긴 수",
+  "panel.roadsideInitialAffected": "처음 숨긴 총수",
+  "panel.roadsideHidden": "숨김 — 클릭하여 표시",
+  "panel.roadsideShown": "표시 중 — 클릭하여 숨김",
   "panel.roadsideCountTip": "각 옵션을 켤 때 집계합니다. 도로를 추가해도 합계는 늘지 않습니다.",
   "panel.hideSpeedPaint": "노면 속도 제한 표시",
   "panel.hideStreetNameSigns": "도로명 표지판",

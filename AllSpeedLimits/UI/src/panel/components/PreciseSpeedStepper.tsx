@@ -11,6 +11,7 @@
 
 import { Button } from "cs2/ui";
 import { memo, useState } from "react";
+import { raisedStepperSurface, numericFieldBorder } from "../../shared/mechanicalTheme";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 
 type PreciseSpeedStepperProps = {
@@ -102,11 +103,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: disabled ? "rgba(255, 255, 255, 0.035)" : hovered ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 255, 255, 0.08)",
-                    borderWidth: "1rem",
-                    borderStyle: "solid",
-                    boxShadow: disabled ? "none" : "inset 0 1rem 0 #83919A, 0 2rem 0 #15232B",
-                    borderColor: disabled ? "rgba(255, 255, 255, 0.04)" : hovered ? "#F0D9AB" : "#AA9060",
+                    ...raisedStepperSurface(disabled, hovered),
                     borderRadius: "4rem",
                     cursor: disabled ? "default" : "pointer",
                     paddingTop: "0",
@@ -155,7 +152,7 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                     backgroundColor: "rgba(5, 10, 14, 0.42)",
                     borderWidth: "1rem",
                     borderStyle: "solid",
-                    borderColor: "rgba(78, 195, 240, 0.48)",
+                    borderColor: numericFieldBorder,
                     borderRadius: "3rem",
                     color: "#fff",
                     fontSize: "13rem",

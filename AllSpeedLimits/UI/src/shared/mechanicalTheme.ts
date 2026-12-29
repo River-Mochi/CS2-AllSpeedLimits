@@ -36,3 +36,23 @@ export const mechanicalToggleSurface = (active: boolean, hovered: boolean): CSSP
         ? "inset 0 1rem 2rem rgba(0,0,0,0.48)"
         : "1rem 2rem 2rem rgba(0,0,0,0.38), inset 0 1rem 0 rgba(255,255,255,0.14)"
 });
+
+// Match HC's directional bevel: top/left catch light, bottom/right are in shadow.
+export const raisedStepperSurface = (disabled: boolean, hovered: boolean): CSSProperties => ({
+    backgroundColor: disabled ? "rgba(125,155,174,0.10)" : hovered ? "#4D6873" : "#374D57",
+    borderTopWidth: "1rem",
+    borderRightWidth: "1rem",
+    borderBottomWidth: "1rem",
+    borderLeftWidth: "1rem",
+    borderTopStyle: "solid",
+    borderRightStyle: "solid",
+    borderBottomStyle: "solid",
+    borderLeftStyle: "solid",
+    borderTopColor: disabled ? "#52616A" : hovered ? "#D4BE94" : "#9F977F",
+    borderLeftColor: disabled ? "#48545C" : hovered ? "#BBA77F" : "#817B69",
+    borderBottomColor: "#182830",
+    borderRightColor: "#182830",
+    boxShadow: disabled ? "none" : "1rem 2rem 2rem rgba(0,0,0,0.48), inset 0 1rem 0 rgba(255,255,255,0.14)"
+});
+
+export const numericFieldBorder = "#8E9388";

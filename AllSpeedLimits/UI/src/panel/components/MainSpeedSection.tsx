@@ -16,7 +16,7 @@ import { Button } from "../../shared/Button";
 import { Slider } from "../../slider/slider";
 // Game's own reset-arrow icon. Its arrow curls clockwise as-shipped; mirrored horizontally below
 // (scaleX(-1)) so it reads as counter-clockwise, the more common "revert/reset" convention.
-import resetIcon from "../../images/Reset_Button.svg";
+import resetIcon from "../../images/asl-reset-brass.svg";
 
 type MainSpeedSectionProps = {
     focusKey: unknown;
@@ -101,6 +101,7 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Button
                     focusKey={focusKey}
+                    variant="apply"
                     selected={isApplying}
                     disabled={!hasSelection || isApplying}
                     onSelect={onApply}
@@ -127,7 +128,7 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
                         selected={isResetting}
                         disabled={!hasSelection || isResetting}
                         onSelect={onReset}
-                        variant="neutral"
+                        variant="metalReset"
                         title={resetTitle}
                         onMouseEnter={() => { setResetHovered(true); onResetMouseEnter?.(); }}
                         onMouseLeave={() => { setResetHovered(false); onControlMouseLeave?.(); }}
@@ -146,7 +147,7 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
                         }}
                     >
                         {isResetting ? (
-                            <span style={{ fontSize: "15rem", fontWeight: "bold", color: "#fff" }}>✓</span>
+                            <span style={{ fontSize: "15rem", fontWeight: "bold", color: "#FFF0CF" }}>✓</span>
                         ) : (
                             <img
                                 src={resetIcon}

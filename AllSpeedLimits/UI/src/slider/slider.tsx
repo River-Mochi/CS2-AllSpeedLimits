@@ -55,11 +55,11 @@ export const Slider = (props: any) => {
         // Vanilla slider variables. Keep fill visible, but use brass tones instead of game blue.
         // Right (unfilled) made more transparent so it reads as clearly different from the left.
         "--backgroundColor": "rgba(176, 184, 188, 0.20)",
-        // Left (filled) nudged back up a hair — the previous pass darkened it too much.
-        "--sliderRangeColor": "#A28C64",
-        "--sliderRangeColorFocused": "#CDB385",
-        "--sliderThumbColor": "#F6E5C2",
-        "--sliderThumbColorFocused": "rgba(255, 255, 255, 1)",
+        // Muted steel-brass fill keeps the slider secondary to the value.
+        "--sliderRangeColor": "#7E7B6D",
+        "--sliderRangeColorFocused": "#A39880",
+        "--sliderThumbColor": "#E0D9C8",
+        "--sliderThumbColorFocused": "rgba(241, 235, 222, 1)",
         "--trackSize": "8rem",
         "--focusedColor": "transparent"
     };

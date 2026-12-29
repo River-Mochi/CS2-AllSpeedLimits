@@ -14,6 +14,7 @@ import { useState, type Dispatch, type MouseEvent, type SetStateAction } from "r
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 import speedLimitIcon from "../../images/icon-speedlimit30-brass.svg";
 import { brass } from "../../shared/mechanicalTheme";
+import closeBrassIcon from "../../images/asl-close-brass.svg";
 import bicycleTabIcon from "../../images/asl-bicycle-tab.svg";
 import bicycleTabHoverIcon from "../../images/asl-bicycle-tab-hover.svg";
 
@@ -129,7 +130,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                     ? "rgba(162, 132, 78, 0.15)" : "rgba(80, 98, 107, 0.22)",
                                 borderTopWidth: "1rem",
                                 borderTopStyle: "solid",
-                                borderTopColor: activeView === view || hoveredTab === view ? brass.rim : "rgba(170,144,96,0.28)",
+                                borderTopColor: activeView === view || hoveredTab === view ? brass.lightEdge : "rgba(193,168,121,0.72)",
                                 position: "relative",
                                 borderTopLeftRadius: "5rem",
                                 borderTopRightRadius: "5rem",
@@ -158,7 +159,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                     right: "0",
                                     bottom: "0",
                                     height: "2rem",
-                                    backgroundColor: brass.cyan,
+                                    backgroundColor: "#64B9C6",
                                     pointerEvents: "none"
                                 }} />
                             )}
@@ -167,7 +168,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                 </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", flexShrink: 0, minWidth: "54rem" }}>
+            <div style={{ display: "flex", alignItems: "center", flexShrink: 0, minWidth: "58rem" }}>
                 <Button
                     as="button"
                     focusKey={focusDisabled}
@@ -186,9 +187,9 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                         borderStyle: "solid",
                         borderColor: "rgba(255, 255, 255, 0)",
                         borderRadius: "50%",
-                        width: "26rem",
-                        height: "26rem",
-                        minHeight: "26rem",
+                        width: "30rem",
+                        height: "30rem",
+                        minHeight: "30rem",
                         boxSizing: "border-box",
                         display: "flex",
                         alignItems: "center",
@@ -202,7 +203,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                     }}
                 >
                     <span style={{
-                        fontSize: isMarkersHovered ? "19rem" : "17rem",
+                        fontSize: "17rem",
                         fontWeight: 700,
                         lineHeight: "1",
                         color: speedMarkersHidden ? disabledIconColor : brass.text,
@@ -220,12 +221,12 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                         onMouseEnter={() => setIsCloseHovered(true)}
                         onMouseLeave={() => setIsCloseHovered(false)}
                         style={{
-                            backgroundColor: isCloseHovered ? "rgba(255, 255, 255, 0.12)" : "transparent",
+                            backgroundColor: isCloseHovered ? "rgba(216,195,151,0.22)" : "rgba(216,195,151,0.09)",
                             borderWidth: "0",
                             borderStyle: "solid",
-                            width: "24rem",
-                            height: "24rem",
-                            minHeight: "24rem",
+                            width: "26rem",
+                            height: "26rem",
+                            minHeight: "26rem",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -239,13 +240,13 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                         }}
                     >
                         <img
-                            src="Media/Glyphs/Close.svg"
+                            src={closeBrassIcon}
                             alt=""
                             style={{
-                                width: isCloseHovered ? "14rem" : "13rem",
-                                height: isCloseHovered ? "14rem" : "13rem",
-                                filter: "brightness(0) invert(1)",
-                                opacity: isCloseHovered ? 1 : 0.45
+                                width: "13rem",
+                                height: "13rem",
+                                opacity: isCloseHovered ? 0.96 : 0.64,
+                                pointerEvents: "none"
                             }}
                         />
                     </Button>

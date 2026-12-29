@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Đường phố",
-  "panel.roadsideInitialAffected": "Đã ẩn ban đầu",
+  "panel.roadsideInitialAffected": "Tổng số ẩn ban đầu",
+  "panel.roadsideHidden": "Đã ẩn — bấm để hiện",
+  "panel.roadsideShown": "Đang hiện — bấm để ẩn",
   "panel.roadsideCountTip": "Đếm khi bật từng tùy chọn. Đường mới không làm tăng tổng số.",
   "panel.hideSpeedPaint": "Số giới hạn tốc độ trên đường",
   "panel.hideStreetNameSigns": "Biển tên đường",

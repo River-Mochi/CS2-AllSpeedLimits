@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "道路设施",
-  "panel.roadsideInitialAffected": "初始隐藏数量",
+  "panel.roadsideInitialAffected": "初始隐藏总数",
+  "panel.roadsideHidden": "已隐藏 — 点击显示",
+  "panel.roadsideShown": "已显示 — 点击隐藏",
   "panel.roadsideCountTip": "每项在开启时统计。新建道路不会增加总数。",
   "panel.hideSpeedPaint": "路面限速标记",
   "panel.hideStreetNameSigns": "路名牌",

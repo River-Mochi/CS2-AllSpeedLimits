@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Roadside",
-  "panel.roadsideInitialAffected": "Initially hidden",
+  "panel.roadsideInitialAffected": "Initial hidden total",
+  "panel.roadsideHidden": "Hidden — click to show",
+  "panel.roadsideShown": "Visible — click to hide",
   "panel.roadsideCountTip": "Each switch counts items when turned on. New roads don’t increase this total.",
   "panel.hideSpeedPaint": "Painted speeds",
   "panel.hideStreetNameSigns": "Street name signs",

@@ -1,6 +1,8 @@
 {
   "panel.markingsTab": "Straßenrand",
-  "panel.roadsideInitialAffected": "Anfangs ausgeblendet",
+  "panel.roadsideInitialAffected": "Anfangs ausgeblendet (gesamt)",
+  "panel.roadsideHidden": "Ausgeblendet — klicken zum Anzeigen",
+  "panel.roadsideShown": "Sichtbar — klicken zum Ausblenden",
   "panel.roadsideCountTip": "Jeder Schalter zählt beim Einschalten. Neue Straßen erhöhen die Summe nicht.",
   "panel.hideSpeedPaint": "Tempomarkierungen",
   "panel.hideStreetNameSigns": "Straßennamenschilder",
