@@ -109,6 +109,7 @@ import gripBike from "../images/asl-grip-bike.svg";
 import switchOn from "../images/asl-switch-on.svg";
 import switchOff from "../images/asl-switch-off.svg";
 import brassKnob from "../images/asl-brass-knob.svg";
+import blueKnob from "../images/asl-blue-knob.svg";
 import { brass } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
@@ -182,7 +183,7 @@ export const SpeedToolWindow = () => {
     const vanillaSpeedMixed = useSafeBinding(VANILLA_SPEED_MIXED, false);
     const syncSliderWithSelection = useSafeBinding(SYNC_SLIDER_WITH_SELECTION, true);
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
-    const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
+    const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 115)));
     const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
     const roadsideInitialAffected = useSafeBinding<number>(ROADSIDE_INITIAL_AFFECTED, 0);
     const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
@@ -762,11 +763,11 @@ export const SpeedToolWindow = () => {
         position: "fixed" as const,
         backgroundColor: "rgba(30, 33, 38, 0.97)",
         color: "#fff",
-        paddingTop: "10rem",
+        paddingTop: "7rem",
         paddingRight: "12rem",
-        paddingBottom: "10rem",
+        paddingBottom: "7rem",
         paddingLeft: "12rem",
-        borderRadius: "4rem",
+        borderRadius: "6rem",
         fontSize: tooltipFontSize,
         lineHeight: tooltipLineHeight,
         zIndex: 1000000,
@@ -1257,7 +1258,7 @@ export const SpeedToolWindow = () => {
                                 />
                                 <div style={{ borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(226,236,241,0.22)", marginTop: "5rem", paddingTop: "8rem" }}>
                                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "5rem" }}>
-                                        <span style={{ fontSize: "13rem", fontWeight: 700, color: "rgba(235,244,250,0.94)", flex: 1, minWidth: "0" }}
+                                        <span style={{ fontSize: "14rem", fontWeight: 700, color: "rgba(235,244,250,0.94)", flex: 1, minWidth: "0" }}
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}>
                                             {TEXT.panel.bicycle.heading}
                                         </span>
@@ -1267,7 +1268,7 @@ export const SpeedToolWindow = () => {
                                                 onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
                                                 style={{ width: "64rem", minWidth: "64rem", minHeight: "24rem", boxSizing: "border-box", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "rgba(40,69,79,0.90)" : "rgba(85,57,54,0.90)", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
                                                 <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }}>
-                                                    {!pendingBicycleEnabled && <img src={brassKnob} alt="" style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none" }} />}
+                                                    {<img src={pendingBicycleEnabled ? blueKnob : brassKnob} alt="" style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none" }} />}
                                                 </span>
                                                 <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
                                             </Button>

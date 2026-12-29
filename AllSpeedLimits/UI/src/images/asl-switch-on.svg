@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24">
+<defs><linearGradient id="blueKnob" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B7DDE1"/><stop offset="48%" stop-color="#91C8CE"/><stop offset="100%" stop-color="#639DA9"/></linearGradient></defs>
 <rect x="1" y="2" width="46" height="21" rx="9.5" fill="none" stroke="#17242A" stroke-opacity="0.65" stroke-width="1"/>
 <rect x="1" y="1" width="46" height="21" rx="9.5" fill="#28454F" fill-opacity="0.90" stroke="#C1A879" stroke-width="1"/>
 <path d="M4 10Q4 3 12 3H36Q44 3 44 10" stroke="#1D333B" stroke-width="1" fill="none"/>
 <path d="M8.5 11.5l3.5 3.5 6.5-7" fill="none" stroke="#CFEBEE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="36.6" cy="12.6" r="8" fill="#19272C"/>
-<circle cx="36" cy="11.5" r="7.7" fill="#91C8CE" stroke="#C3E1E4" stroke-width="0.8"/>
+<circle cx="36" cy="11.5" r="7.7" fill="url(#blueKnob)" stroke="#C3E1E4" stroke-width="0.8"/>
 </svg>

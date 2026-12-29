@@ -152,10 +152,10 @@ export const AllPathsSection = (props: Props) => {
             color: "rgba(235, 244, 250, 0.94)",
             fontSize: "12rem"
         }}>
-            {wholeCityLabel && <div style={{ fontSize: "13rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>}
+            {wholeCityLabel && <div style={{ fontSize: "14rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>}
             {text.heading && <div style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
-                fontWeight: 700, fontSize: "13rem", marginBottom: "6rem"
+                fontWeight: 700, fontSize: "14rem", marginBottom: "6rem"
             }}>
                 <span onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}
                     style={{ flex: 1, minWidth: "0" }}>{text.heading}</span>
@@ -203,7 +203,7 @@ export const AllPathsSection = (props: Props) => {
                     </div>
                 </div>
             </div>
-            <div style={{ marginTop: "6rem", fontSize: "11rem", lineHeight: "1.3",
+            <div style={{ marginTop: "6rem", fontSize: "12rem", lineHeight: "1.3",
                 color: "rgba(226,236,241,0.78)" }}>
                 {text.description}
             </div>

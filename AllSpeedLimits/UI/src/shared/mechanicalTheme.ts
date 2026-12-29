@@ -43,7 +43,7 @@ export const mechanicalToggleSurface = (active: boolean, hovered: boolean, compa
 // A soft rim and a small diffuse shadow give the steel buttons shallow depth.
 // Avoid contrasting horizontal borders: they form hard stripes across joined controls.
 export const raisedStepperSurface = (disabled: boolean, hovered: boolean): CSSProperties => ({
-    backgroundColor: disabled ? "rgba(55,77,87,0.52)" : hovered ? "rgba(73,97,108,0.85)" : "rgba(55,77,87,0.85)",
+    backgroundColor: disabled ? "rgba(55,77,87,0.52)" : hovered ? "rgba(73,97,108,0.80)" : "rgba(55,77,87,0.80)",
     borderWidth: "1rem",
     borderStyle: "solid",
     borderColor: disabled ? "rgba(193,168,121,0.06)" : hovered ? "rgba(193,168,121,0.30)" : "rgba(193,168,121,0.16)",

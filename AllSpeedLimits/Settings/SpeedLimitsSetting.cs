@@ -86,7 +86,7 @@ namespace RoadRailSpeeds
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
         [SettingsUISlider(min = 100f, max = 140f, step = 5f, unit = Unit.kPercentage)]
-        public int TooltipFontScale { get; set; } = 110;
+        public int TooltipFontScale { get; set; } = 115;
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
         public bool DoubleSpeedDisplay { get; set; }
@@ -446,7 +446,7 @@ namespace RoadRailSpeeds
             DoubleSpeedDisplay = false;
             SyncSliderWithSelection = true;
             PanelSliderIncrement = 10;
-            TooltipFontScale = 110;
+            TooltipFontScale = 115;
             HideSpeedPaint = false;
             HideStreetNameSigns = false;
             HideRoadsideSpeedSigns = false;
