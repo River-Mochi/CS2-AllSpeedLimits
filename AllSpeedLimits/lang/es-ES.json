@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Vía pública",
-  "panel.roadsideInitialAffected": "Objetos afectados al inicio",
+  "panel.roadsideInitialAffected": "Ocultos al activar",
+  "panel.roadsideCountTip": "Se cuentan al activar cada opción. Las carreteras nuevas no aumentan el total.",
   "panel.hideSpeedPaint": "Límites pintados",
   "panel.hideStreetNameSigns": "Placas de calles",
   "panel.hideRoadsideSpeedSigns": "Señales de velocidad",

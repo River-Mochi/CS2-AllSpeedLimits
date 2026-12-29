@@ -79,19 +79,19 @@ export const AllPathsSection = (props: Props) => {
                     onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
                     <Button focusKey={focusKey} variant="neutral" disabled={locked || percent <= min}
                         onSelect={() => onChange(Math.max(min, percent - 10))}
-                        style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
-                        −
+                        style={{ borderColor: "#AA9060", boxShadow: "inset 0 1rem 0 #83919A, 0 2rem 0 #15232B", width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
+                        <img src="Media/Glyphs/ThickStrokeArrowDown.svg" alt="−" style={{ width: "16rem", height: "16rem", filter: "brightness(0) invert(1)", pointerEvents: "none" }} />
                     </Button>
                     <div style={{ width: "46rem", height: "26rem", boxSizing: "border-box", display: "flex",
                         alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "14rem",
                         backgroundColor: "rgba(5,10,14,0.42)", borderWidth: "1rem", borderStyle: "solid",
-                        borderColor: "rgba(78,195,240,0.48)", borderRadius: "3rem" }}>
+                        borderColor: "#AE976C", borderRadius: "3rem" }}>
                         <span>{percent}%</span>
                     </div>
                     <Button focusKey={focusKey} variant="neutral" disabled={locked || percent >= max}
                         onSelect={() => onChange(Math.min(max, percent + 10))}
-                        style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
-                        +
+                        style={{ borderColor: "#AA9060", boxShadow: "inset 0 1rem 0 #83919A, 0 2rem 0 #15232B", width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
+                        <img src="Media/Glyphs/ThickStrokeArrowUp.svg" alt="+" style={{ width: "16rem", height: "16rem", filter: "brightness(0) invert(1)", pointerEvents: "none" }} />
                     </Button>
                 </div>
             </div>
@@ -99,13 +99,13 @@ export const AllPathsSection = (props: Props) => {
                 <div style={{ display: "flex", alignItems: "center", minWidth: "112rem", justifyContent: "flex-end" }}>
                     <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ marginRight: "6rem" }}>
                         <Button focusKey={focusKey} disabled={busy || !canApply}
-                            onSelect={onApply} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
+                            onSelect={onApply} style={{ borderColor: "#BDA477", color: "#FFF0CF", minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
                             {text.apply}
                         </Button>
                     </div>
                     <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip}>
                         <Button focusKey={focusKey} variant="neutral" disabled={busy || !canReset}
-                            onSelect={onReset} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
+                            onSelect={onReset} style={{ borderColor: "#BDA477", color: "#FFF0CF", minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
                             {text.reset}
                         </Button>
                     </div>

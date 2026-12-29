@@ -150,7 +150,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: hoveredTab === view ? "24rem" : "23rem", height: hoveredTab === view ? "20rem" : "19rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "25rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.82, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",
@@ -181,7 +181,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                     onMouseLeave={() => setIsMarkersHovered(false)}
                     style={{
                         position: "relative",
-                        backgroundColor: speedMarkersHidden && isMarkersHovered ? "rgba(245, 188, 64, 0.18)" : isMarkersHovered ? "rgba(120, 190, 220, 0.14)" : "transparent",
+                        backgroundColor: speedMarkersHidden ? "rgba(245, 188, 64, 0.18)" : isMarkersHovered ? "rgba(120, 190, 220, 0.14)" : "transparent",
                         borderWidth: "0",
                         borderStyle: "solid",
                         borderColor: "rgba(255, 255, 255, 0)",

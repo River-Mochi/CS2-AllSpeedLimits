@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Yol kenarı",
-  "panel.roadsideInitialAffected": "İlk etkilenen nesneler",
+  "panel.roadsideInitialAffected": "Başta gizlenenler",
+  "panel.roadsideCountTip": "Her seçenek açıldığında sayım yapılır. Yeni yollar toplamı artırmaz.",
   "panel.hideSpeedPaint": "Yoldaki hız sınırları",
   "panel.hideStreetNameSigns": "Sokak adı levhaları",
   "panel.hideRoadsideSpeedSigns": "Yol kenarı hız levhaları",

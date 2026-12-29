@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Đường phố",
-  "panel.roadsideInitialAffected": "Số đối tượng bị tác động ban đầu",
+  "panel.roadsideInitialAffected": "Đã ẩn ban đầu",
+  "panel.roadsideCountTip": "Đếm khi bật từng tùy chọn. Đường mới không làm tăng tổng số.",
   "panel.hideSpeedPaint": "Số giới hạn tốc độ trên đường",
   "panel.hideStreetNameSigns": "Biển tên đường",
   "panel.hideRoadsideSpeedSigns": "Biển giới hạn tốc độ",

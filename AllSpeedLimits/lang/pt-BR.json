@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Vias",
-  "panel.roadsideInitialAffected": "Objetos afetados inicialmente",
+  "panel.roadsideInitialAffected": "Ocultos ao ativar",
+  "panel.roadsideCountTip": "Cada opção conta os itens ao ser ativada. Novas vias não aumentam o total.",
   "panel.hideSpeedPaint": "Limites pintados na via",
   "panel.hideStreetNameSigns": "Placas com nomes de ruas",
   "panel.hideRoadsideSpeedSigns": "Placas de velocidade",

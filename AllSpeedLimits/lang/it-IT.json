@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Strade",
-  "panel.roadsideInitialAffected": "Oggetti interessati all’inizio",
+  "panel.roadsideInitialAffected": "Nascosti all’attivazione",
+  "panel.roadsideCountTip": "Il conteggio avviene all’attivazione di ogni opzione. Le nuove strade non aumentano il totale.",
   "panel.hideSpeedPaint": "Limiti dipinti",
   "panel.hideStreetNameSigns": "Targhe delle vie",
   "panel.hideRoadsideSpeedSigns": "Cartelli di velocità",

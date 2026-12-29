@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Straßenrand",
-  "panel.roadsideInitialAffected": "Anfangs betroffene Objekte",
+  "panel.roadsideInitialAffected": "Anfangs ausgeblendet",
+  "panel.roadsideCountTip": "Jeder Schalter zählt beim Einschalten. Neue Straßen erhöhen die Summe nicht.",
   "panel.hideSpeedPaint": "Tempomarkierungen",
   "panel.hideStreetNameSigns": "Straßennamenschilder",
   "panel.hideRoadsideSpeedSigns": "Temposchilder",

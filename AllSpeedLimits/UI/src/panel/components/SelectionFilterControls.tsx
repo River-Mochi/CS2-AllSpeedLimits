@@ -118,7 +118,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
             pointerEvents: "none",
             opacity: 1,
             filter: wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter,
-            transform: hovered ? "scale(1.05)" : "none"
+            transform: !mechanical && hovered ? "scale(1.05)" : "none"
           }}
         />
       ) : (

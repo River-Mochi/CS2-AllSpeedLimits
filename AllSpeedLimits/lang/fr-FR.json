@@ -1,6 +1,7 @@
 {
   "panel.markingsTab": "Voirie",
-  "panel.roadsideInitialAffected": "Objets affectés au départ",
+  "panel.roadsideInitialAffected": "Masqués à l’activation",
+  "panel.roadsideCountTip": "Chaque option compte les éléments à son activation. Les nouvelles routes ne modifient pas le total.",
   "panel.hideSpeedPaint": "Vitesses au sol",
   "panel.hideStreetNameSigns": "Plaques de rue",
   "panel.hideRoadsideSpeedSigns": "Panneaux de vitesse",
