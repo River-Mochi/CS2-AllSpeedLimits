@@ -176,7 +176,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
             content = renderTooltipBlock("", text.panel.bicycle.resetTooltip.split("\n"));
         } else if (panelTooltip === "pathSlider") {
             maxWidth = "240rem";
-            content = renderTooltipBlock("", [text.panel.allPaths.sliderTooltip]);
+            content = renderTooltipBlock("", text.panel.allPaths.sliderTooltip.split("\n"));
         } else if (panelTooltip === "pathApply") {
             maxWidth = "215rem";
             content = renderTooltipBlock("", [text.panel.allPaths.applyTooltip]);
