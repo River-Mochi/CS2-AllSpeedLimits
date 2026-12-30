@@ -19,7 +19,7 @@ const panelPath = "M3,15V13H5V15H3M3,11V9H5V11H3M7,15V13H9V15H7M7,11V9H9V11H7M11
 
 export const DragGrip = ({ variant, active }: Props) => {
     const isHint = variant === "hint";
-    const color = active ? (isHint ? "#75DBE7" : "#85D0E1") : "#B5C7D0";
+    const color = active ? "#45E5FF" : "#B5C7D0";
 
     return (
         <svg viewBox={isHint ? "3 8 10 8" : "3 8 14 8"} aria-hidden="true"
