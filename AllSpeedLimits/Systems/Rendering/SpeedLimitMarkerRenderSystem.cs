@@ -166,7 +166,7 @@ namespace RoadRailSpeeds.Systems
         private const float s_MarkerTooltipMinHeightPx = 30f;
         // Keep floating numbers readable at every zoom. These values do not resize the tooltip below.
         private const float s_MarkerReadableCloseHeightPx = 16f;
-        private const float s_MarkerReadableMidHeightPx = 18f;
+        private const float s_MarkerReadableMidHeightPx = 20f;
         // Hidden-network numbers get a small close/mid-zoom bump; others stay unchanged.
         private const float s_InvisibleMarkerReadableCloseHeightPx = 18.5f;
         private const float s_InvisibleMarkerReadableMidHeightPx = 20.5f;
@@ -190,7 +190,7 @@ namespace RoadRailSpeeds.Systems
         private const float s_MarkerHoverOutlineWidth = 0.045f;
         // Keep numbers above the road, track, or water without making them look detached from it.
         // These values move markers vertically without changing their text or tooltip size.
-        private const float s_SurfaceMarkerHeightClose = 1.5f;
+        private const float s_SurfaceMarkerHeightClose = 1.8f;
         private const float s_SurfaceMarkerHeightFar = 4.0f;
         private const float s_SubwayMarkerHeightAboveSurface = 1.0f;
         private const float s_WaterMarkerHeight = 11.4f;
