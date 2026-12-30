@@ -89,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Tooltip-Textgröße" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Dieser Mod erlaubt größeren Text in den Hinweisfeldern, wenn du mit der Maus über Tempolimit-Funktionen fährst.\n" +
-                    "<Standard 110%>"
+                    "<Standard 115%>"
                 },
 
                 // Double speed display
@@ -187,7 +187,7 @@ namespace RoadRailSpeeds
                     "<Ganze Stadt>\n" +
                     "▪ Straßengruppe wählen und neues Tempo anwenden.\n" +
                     "▪ <Rote Reset-Tasten>: Straßen, Schienen, Wasser, Wege oder Alle löschen zugehörige Tempolimits.\n" +
-                    "▪ <Wege>: Das Fahrradtempo auf Radwegen und gemeinsamen Geh- und Radwegen stadtweit einstellen. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
+                    "▪ <Fahrrad-Tab>: Das Fahrradtempo auf Radwegen und gemeinsamen Geh- und Radwegen stadtweit einstellen. 100% = Spielstandard; 200% verdoppelt das Limit.\n" +
                     "▪ <Einzelne Radwege> behalten ihr eigenes Tempo.\n" +
                     "▪ <Stadt speichern>, damit Änderungen beim Laden erhalten bleiben."
                 },
