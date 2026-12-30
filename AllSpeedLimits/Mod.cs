@@ -94,6 +94,7 @@ namespace RoadRailSpeeds
                     localizationManager.AddSource("vi-VN", new LocaleVI(setting));
                     localizationManager.AddSource("tr-TR", new LocaleTR(setting));
                     localizationManager.AddSource("pt-PT", new LocalePT_PT(setting));
+                    localizationManager.AddSource("uk-UA", new LocaleUK(setting));
 
                     InCityLocalization.LoadEmbeddedJsonTranslations(ModId, ModTag, s_Log);
                 }
