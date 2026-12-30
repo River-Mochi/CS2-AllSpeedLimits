@@ -89,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "도움말 글자 크기" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "속도 제한 기능에 마우스를 올릴 때 나오는 도움말 글자를 더 크게 할 수 있습니다.\n" +
-                    "<기본값 110%>"
+                    "<기본값 115%>"
                 },
 
                 // Double speed display
@@ -187,7 +187,7 @@ namespace RoadRailSpeeds
                     "<도시 전체>\n" +
                     "▪ 도로 그룹을 선택하고 새 속도를 적용하세요.\n" +
                     "▪ <빨간 초기화 버튼>: 도로, 철도, 수로, 경로 또는 전체의 개별 속도 삭제.\n" +
-                    "▪ <경로 탭>: 도시 전체의 자전거 전용도로와 보행자 겸용도로에서 자전거 제한 속도를 설정합니다. 100% = 기본값, 200% = 2배.\n" +
+                    "▪ <자전거 탭>: 도시 전체의 자전거 전용도로와 보행자 겸용도로에서 자전거 제한 속도를 설정합니다. 100% = 기본값, 200% = 2배.\n" +
                     "▪ 자전거길 <개별 설정> 우선.\n" +
                     "▪ 다시 불러올 때 유지하려면 <도시 저장>."
                 },
