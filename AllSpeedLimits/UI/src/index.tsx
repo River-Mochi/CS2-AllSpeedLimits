@@ -15,7 +15,6 @@ import { SpeedToolHint } from "./entry/SpeedToolHint";
 import { SpeedMarkerTooltipOverlay } from "./entry/SpeedMarkerTooltipOverlay";
 import { SpeedToolToolbarButton } from "./entry/SpeedToolToolbarButton";
 import { SpeedToolWindow } from "./panel/SpeedToolWindow";
-import "./images/icon-speedlimit30-classic1.svg";
 import "./images/icon-speedlimit30-brass.svg";
 import { PANEL_BUTTON_LOCATION } from "./shared/bindings";
 import { useSafeBinding } from "./shared/useSafeBinding";
