@@ -88,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Tamanho do texto de ajuda" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Este mod permite texto maior nas caixas de ajuda ao passar o cursor sobre recursos de limite de velocidade.\n" +
-                    "<Padrão 110%>"
+                    "<Padrão 115%>"
                 },
 
                 // Double speed display
@@ -186,7 +186,7 @@ namespace RoadRailSpeeds
                     "<Cidade inteira>\n" +
                     "▪ Escolha um grupo de vias e aplique a nova velocidade.\n" +
                     "▪ <Botões vermelhos>: vias, trilhos, água, caminhos ou Todos limpam os ajustes correspondentes.\n" +
-                    "▪ <Caminhos>: Ajuste a velocidade das bicicletas nas ciclovias e vias compartilhadas de toda a cidade. 100% = padrão do jogo; 200% dobra o limite.\n" +
+                    "▪ <Aba Bicicletas>: Ajuste a velocidade das bicicletas nas ciclovias e vias compartilhadas de toda a cidade. 100% = padrão do jogo; 200% dobra o limite.\n" +
                     "▪ <Ajustes individuais> nas ciclovias têm prioridade.\n" +
                     "▪ <Salve a cidade> para manter as alterações ao carregar."
                 },
