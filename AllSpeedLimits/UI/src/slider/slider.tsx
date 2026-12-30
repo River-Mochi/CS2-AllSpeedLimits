@@ -56,7 +56,7 @@ export const Slider = (props: any) => {
         // Right (unfilled) made more transparent so it reads as clearly different from the left.
         "--backgroundColor": "rgba(176, 184, 188, 0.20)",
         // Muted steel-brass fill keeps the slider secondary to the value.
-        "--sliderRangeColor": "#7E7B6D",
+        "--sliderRangeColor": "#938975",
         "--sliderRangeColorFocused": "#A39880",
         "--sliderThumbColor": "#E0D9C8",
         "--sliderThumbColorFocused": "rgba(241, 235, 222, 1)",
