@@ -44,6 +44,7 @@ namespace RoadRailSpeeds.Systems
         private PrefabSystem m_Prefabs = null!;
         private CameraUpdateSystem m_Camera = null!;
         private EntityQuery m_Objects;
+        private EntityQuery m_SecondaryObjects;
         private bool m_GameLoaded;
         private float m_NextReport;
 
@@ -57,6 +58,10 @@ namespace RoadRailSpeeds.Systems
             m_Objects = SystemAPI.QueryBuilder()
                 .WithAll<Game.Objects.Object, PrefabRef>()
                 .WithNone<Deleted, Game.Tools.Temp>()
+                .Build();
+            m_SecondaryObjects = SystemAPI.QueryBuilder()
+                .WithAll<Game.Objects.Object, Game.Objects.Secondary, Owner, PrefabRef>()
+                .WithNone<Deleted>()
                 .Build();
         }
 
@@ -118,6 +123,9 @@ namespace RoadRailSpeeds.Systems
                 LogUtils.Error($"{kTag} Debug control failed; restoring hydrants.", exception);
                 m_Filter.Enabled = false;
                 m_GameLoaded = false;
+
+                // Error path only: rebuild all road furniture once so nothing stays hidden.
+                EntityManager.AddComponent<BatchesUpdated>(m_SecondaryObjects);
             }
         }
 

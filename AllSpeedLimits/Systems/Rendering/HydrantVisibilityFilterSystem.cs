@@ -156,7 +156,7 @@ namespace RoadRailSpeeds.Systems
             base.OnCreate();
             m_PreCulling = World.GetOrCreateSystemManaged<PreCullingSystem>();
             m_ThreadStats = new NativeArray<int>(
-                JobsUtility.MaxJobThreadCount * HydrantFilterStats.kStride, Allocator.Persistent);
+                JobsUtility.ThreadIndexCount * HydrantFilterStats.kStride, Allocator.Persistent);
             Enabled = false;
         }
 
