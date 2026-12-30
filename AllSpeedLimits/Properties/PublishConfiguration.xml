@@ -109,7 +109,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="" />
 <!--Version of the mod-->
-<ModVersion Value="1.4.0" />
+<ModVersion Value="1.4.1" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.7.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -118,12 +118,8 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Roadside tab: hide all street name signs, speed signs, painted speeds numbers and painted lane arrows.
-- Once street signs are initially hidden, the mod is idle.
-- New Options dropdown: pick ASL start button at Top Right, Top Left, or UMM only.
-- New Warm Brass Steampunk theme.
-- Updated all translations and added Ukrainian.
-- Removed ineffective pedestrian speed slider.
+- Updated Options instructions and Unlimited icons to match the Warm Brass theme.
+- Simplified bicycle icon and archived unused artwork.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
