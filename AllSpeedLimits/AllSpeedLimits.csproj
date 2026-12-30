@@ -48,6 +48,11 @@
         <DefineConstants>$(DefineConstants);ASL_MARKINGS_DIAGNOSTICS</DefineConstants>
     </PropertyGroup>
 
+    <!-- Debug-only hotkeys for the hydrant visibility research prototype. -->
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <Reference Include="Unity.InputSystem" Private="false" />
+    </ItemGroup>
+
     <!-- Optional Options scan instrumentation, including diagnostic Release builds. -->
     <PropertyGroup Condition="'$(ASLOptionsDiagnostics)' == 'true'">
         <DefineConstants>$(DefineConstants);ASL_OPTIONS_DIAGNOSTICS</DefineConstants>

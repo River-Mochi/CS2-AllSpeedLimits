@@ -179,6 +179,15 @@ namespace RoadRailSpeeds
                     SystemUpdatePhase.PreCulling);
 
 
+#if DEBUG
+                // Research prototype: hydrant visibility. The filter must run before vanilla
+                // builds render instances; the controls must run before culling.
+                updateSystem.UpdateBefore<HydrantVisibilityFilterSystem, Game.Rendering.BatchInstanceSystem>(
+                    SystemUpdatePhase.Rendering);
+                updateSystem.UpdateBefore<HydrantVisibilityDebugSystem, Game.Rendering.PreCullingSystem>(
+                    SystemUpdatePhase.PreCulling);
+#endif
+
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
                 updateSystem.UpdateAt<InvisibleNetworkRenderSystem>(SystemUpdatePhase.Rendering);
 
