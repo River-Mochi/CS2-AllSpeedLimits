@@ -88,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "提示文字大小" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "本模組可放大滑鼠停留在速限功能上時顯示的提示框文字。\n" +
-                    "<預設 110%>"
+                    "<預設 115%>"
                 },
 
                 // Double speed display
@@ -186,7 +186,7 @@ namespace RoadRailSpeeds
                     "<全城>\n" +
                     "▪ 選擇道路組並套用新速度。\n" +
                     "▪ <紅色重設按鈕>：道路、軌道、水路、路徑或全部，清除相應自訂速限。\n" +
-                    "▪ <路徑分頁>：調整全市自行車道和人車共用步道上的自行車速限。100% = 遊戲預設；200% 速限加倍。\n" +
+                    "▪ <自行車分頁>：調整全市自行車道和人車共用步道上的自行車速限。100% = 遊戲預設；200% 速限加倍。\n" +
                     "▪ <自行車道路段個別修改>優先，保留自己的速限。\n" +
                     "▪ <儲存城市>，重新載入時保留修改。"
                 },
