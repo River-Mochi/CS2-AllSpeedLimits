@@ -99,7 +99,8 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <Thumbnail Value="Properties/thumbnail-asmithphoto01.jpg" />
 <!--Screenshot, can be set multiple times-->
 <Screenshot Value="Properties/10-image-EN.jpg" />
-<Screenshot Value="Properties/15-image-MiniPanel.jpg" />
+<Screenshot Value="Properties/20-image-Roadside-EN.jpg" />
+<Screenshot Value="Properties/25-image-MiniPanel-water01.jpg" />
 <Screenshot Value="Properties/28-image-Invisible.jpg" />
 <Screenshot Value="Properties/30-image-CN-FR.jpg" />
 <!--Tag, can be set multiple times-->
@@ -116,11 +117,10 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- New Roadside tab: independently hide street name signs, speed signs, painted speeds and lane arrows.
-- Batched visibility refresh; idle once applied.
+- New Roadside tab: hide all street name signs, speed signs, painted road speeds and lane arrows.
+   - Once all signs initially updated, the mod is idle as the flag off easily tells vanilla not to place more.
 - Choose the panel button location: top right (default), top left, or Universal Mod Menu only.
-- Warm Brass UI, refined tooltips and remembered panel positions.
-- Removed ineffective pedestrian speed slider.
+- New Warm Brass UI, Steampunk theme. More themes in the future.
 - Added Ukrainian translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
