@@ -88,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Rozmiar tekstu podpowiedzi" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Ten mod pozwala powiększyć tekst w polach pomocy po najechaniu na funkcje limitów prędkości.\n" +
-                    "<Domyślnie 110%>"
+                    "<Domyślnie 115%>"
                 },
 
                 // Double speed display
@@ -186,7 +186,7 @@ namespace RoadRailSpeeds
                     "<Całe miasto>\n" +
                     "▪ Wybierz grupę dróg i zastosuj nową prędkość.\n" +
                     "▪ <Czerwone przyciski resetu>: drogi, tory, woda, ścieżki lub Wszystko usuwają odpowiednie zmiany.\n" +
-                    "▪ <Ścieżki>: Ustaw limity prędkości rowerów na drogach rowerowych i ciągach pieszo-rowerowych w całym mieście. 100% = ustawienie gry; 200% podwaja limit.\n" +
+                    "▪ <Karta Rowery>: Ustaw limity prędkości rowerów na drogach rowerowych i ciągach pieszo-rowerowych w całym mieście. 100% = ustawienie gry; 200% podwaja limit.\n" +
                     "▪ <Indywidualne zmiany> rowerowe mają priorytet.\n" +
                     "▪ <Zapisz miasto>, aby zachować zmiany po wczytaniu."
                 },
