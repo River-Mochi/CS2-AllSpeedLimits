@@ -15,8 +15,6 @@ import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentRe
 import speedLimitIcon from "../../images/icon-speedlimit30-brass.svg";
 import { brass } from "../../shared/mechanicalTheme";
 import closeBrassIcon from "../../images/asl-close-brass.svg";
-import bicycleTabIcon from "../../images/asl-bicycle-tab.svg";
-import bicycleTabHoverIcon from "../../images/asl-bicycle-tab-hover.svg";
 
 type SpeedToolHeaderProps = {
     title: string;
@@ -153,7 +151,13 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                 cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.70, flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <svg viewBox="0 0 32 32" aria-hidden="true" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.70, flexShrink: 0, pointerEvents: "none" }}>
+                                <g fill="none" stroke={hoveredTab === view ? "#F0D9AB" : "#D8C397"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="7.5" cy="21" r="5" />
+                                    <circle cx="24.5" cy="21" r="5" />
+                                    <path d="M7.5 21 12 12 21 12 15 21Z M15 21 10.5 8 M24.5 21 20 7H24 M8 8h5" />
+                                </g>
+                            </svg> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",
