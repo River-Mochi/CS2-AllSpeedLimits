@@ -88,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Yardım metni boyutu" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Bu mod, hız sınırı özelliklerinin üzerine gelince açılan yardım kutularındaki yazıyı büyütebilir.\n" +
-                    "<Varsayılan 110%>"
+                    "<Varsayılan 115%>"
                 },
 
                 // Double speed display
@@ -186,7 +186,7 @@ namespace RoadRailSpeeds
                     "<Tüm şehir>\n" +
                     "▪ Yol grubunu seçin ve yeni hızı uygulayın.\n" +
                     "▪ <Kırmızı sıfırlama düğmeleri>: yollar, raylar, su, patikalar veya tümü ilgili özel hızları temizler.\n" +
-                    "▪ <Yollar>: Şehirdeki bisiklet yollarında ve ortak yollarda bisiklet hız sınırını ayarlayın. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
+                    "▪ <Bisiklet sekmesi>: Şehirdeki bisiklet yollarında ve ortak yollarda bisiklet hız sınırını ayarlayın. %100 = oyun varsayılanı; %200 sınırı ikiye katlar.\n" +
                     "▪ <Tekil bisiklet yolu ayarları> önceliklidir.\n" +
                     "▪ Yüklemede değişiklikleri korumak için <şehri kaydedin>."
                 },
