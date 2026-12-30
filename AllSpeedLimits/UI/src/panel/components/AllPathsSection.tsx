@@ -21,7 +21,6 @@ type Props = {
     percent: number;
     savedPercent: number;
     savedEnabled?: boolean;
-    pendingEnabled?: boolean;
     appliedLabel: string;
     busy: boolean;
     processed: number;
@@ -49,7 +48,7 @@ type Props = {
 };
 
 export const AllPathsSection = (props: Props) => {
-    const { percent, savedPercent, savedEnabled, pendingEnabled, appliedLabel, busy, processed, total, focusKey, text,
+    const { percent, savedPercent, savedEnabled, appliedLabel, busy, processed, total, focusKey, text,
         wholeCityLabel, min = 30, max = 300, disabled = false,
         canApply = percent !== savedPercent, canReset = percent !== 100 || savedPercent !== 100,
         tooltipKinds = { slider: "pathSlider", apply: "pathApply", reset: "pathReset" },
@@ -124,18 +123,23 @@ export const AllPathsSection = (props: Props) => {
     const [feedback, setFeedback] = useState<{ kind: "apply" | "reset"; percent: number; enabled?: boolean } | null>(null);
     const confirmed = feedback !== null && !busy && feedback.percent === savedPercent &&
         (feedback.enabled === undefined || feedback.enabled === savedEnabled);
-    const applied = confirmed && feedback?.kind === "apply";
+    const applied = !disabled && confirmed && feedback?.kind === "apply";
     const reset = confirmed && feedback?.kind === "reset";
     useEffect(() => {
+        if (disabled && feedback?.kind === "apply") {
+            setFeedback(null);
+            return;
+        }
         if (feedback === null || busy) return;
         // Drop unacknowledged requests rather than showing stale feedback later.
         const timeout = window.setTimeout(() => setFeedback(null), confirmed ? 500 : 2000);
         return () => window.clearTimeout(timeout);
-    }, [confirmed, feedback, busy]);
+    }, [confirmed, feedback, busy, disabled]);
 
     const handleApply = () => {
+        if (locked || !canApply || applied) return;
         stopHold();
-        setFeedback({ kind: "apply", percent, enabled: pendingEnabled });
+        setFeedback({ kind: "apply", percent, enabled: savedEnabled });
         onApply();
     };
 
@@ -190,7 +194,7 @@ export const AllPathsSection = (props: Props) => {
             <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
                 <div style={{ display: "flex", alignItems: "center", width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0 }}>
                     <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, marginRight: `${SPEED_ACTION_GAP_REM}rem` }}>
-                        <Button focusKey={focusKey} variant="apply" selected={applied} disabled={busy || !canApply || applied}
+                        <Button focusKey={focusKey} variant="apply" selected={applied} disabled={locked || !canApply || applied}
                             onSelect={handleApply} style={{ boxSizing: "border-box", width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, maxWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, height: "26rem", minHeight: "26rem", paddingLeft: "2rem", paddingRight: "2rem", fontSize: applied ? "12rem" : "14rem", ...(applied ? { opacity: 1 } : {}) }}>
                             {applied ? appliedLabel : text.apply}
                         </Button>

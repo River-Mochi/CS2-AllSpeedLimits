@@ -46,7 +46,33 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
-        private void HandleApplyBicycleSpeed(bool enabled, int percent)
+        private void HandleSetBicycleTuningEnabled(bool enabled)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || !m_SegmentSpeedTool.IsActive || m_Settings.EnableBicycleSpeedTuning == enabled)
+            {
+                return;
+            }
+
+            // Switching on or off must never commit a slider draft.
+            m_Settings.EnableBicycleSpeedTuning = enabled;
+            m_Settings.ApplyAndSave();
+            SyncBicycleSpeedBindings();
+            RequestUpdate();
+        }
+
+        private void HandleApplyBicycleSpeed(int percent)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || !m_SegmentSpeedTool.IsActive || !m_Settings.EnableBicycleSpeedTuning)
+            {
+                return;
+            }
+
+            CommitBicycleSpeedPercent(percent);
+        }
+
+        private void HandleResetBicycleSpeed()
         {
             m_Settings ??= Mod.Settings;
             if (m_Settings == null || !m_SegmentSpeedTool.IsActive)
@@ -54,7 +80,25 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
-            m_Settings.SetBicycleSpeedTuning(enabled, percent);
+            // Reset is an explicit request to remember 100%, even while tuning is off.
+            CommitBicycleSpeedPercent(100);
+        }
+
+        private void CommitBicycleSpeedPercent(int percent)
+        {
+            if (m_Settings == null)
+            {
+                return;
+            }
+
+            int nextPercent = math.clamp(percent, 30, 1000);
+            if (m_Settings.BicycleSpeedPercent == nextPercent)
+            {
+                return;
+            }
+
+            m_Settings.BicycleSpeedPercent = nextPercent;
+            m_Settings.ApplyAndSave();
             SyncBicycleSpeedBindings();
             RequestUpdate();
         }

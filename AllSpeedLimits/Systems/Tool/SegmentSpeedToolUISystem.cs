@@ -246,7 +246,9 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<int, int>("SET_TOOL_PANEL_POSITION", HandleSetToolPanelPosition);
             CreateTrigger<int, int>("SET_HINT_PANEL_POSITION", HandleSetHintPanelPosition);
             CreateTrigger<int>("APPLY_GLOBAL_PATH_PERCENT", HandleApplyGlobalPathPercent);
-            CreateTrigger<bool, int>("APPLY_BICYCLE_SPEED", HandleApplyBicycleSpeed);
+            CreateTrigger<bool>("SET_BICYCLE_TUNING_ENABLED", HandleSetBicycleTuningEnabled);
+            CreateTrigger<int>("APPLY_BICYCLE_SPEED", HandleApplyBicycleSpeed);
+            CreateTrigger("RESET_BICYCLE_SPEED", HandleResetBicycleSpeed);
             CreateTrigger("OPEN_ALL_PATHS", HandleOpenAllPaths);
             CreateTrigger("CLOSE_ALL_PATHS", HandleCloseAllPaths);
 

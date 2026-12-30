@@ -84,7 +84,9 @@ import {
     SetToolActive,
     BICYCLE_TUNING_ENABLED,
     BICYCLE_SPEED_PERCENT,
+    SetBicycleTuningEnabled,
     ApplyBicycleSpeed,
+    ResetBicycleSpeed,
     GLOBAL_PATH_PERCENT,
     GLOBAL_PATH_BUSY,
     GLOBAL_PATH_PROCESSED,
@@ -139,10 +141,8 @@ export const SpeedToolWindow = () => {
     const mainPanelOpen = useSafeBinding(MAIN_PANEL_OPEN, false);
     const savedBicycleEnabled = useSafeBinding(BICYCLE_TUNING_ENABLED, false);
     const savedBicyclePercent = useSafeBinding(BICYCLE_SPEED_PERCENT, 100);
-    const [pendingBicycleEnabled, setPendingBicycleEnabled] = useState(savedBicycleEnabled);
     const [pendingBicyclePercent, setPendingBicyclePercent] = useState(savedBicyclePercent);
     useEffect(() => {
-        setPendingBicycleEnabled(savedBicycleEnabled);
         setPendingBicyclePercent(savedBicyclePercent);
     }, [savedBicycleEnabled, savedBicyclePercent, toolActive]);
     const savedPathPercent = useSafeBinding(GLOBAL_PATH_PERCENT, 100);
@@ -1263,14 +1263,17 @@ export const SpeedToolWindow = () => {
                                             {TEXT.panel.bicycle.heading}
                                         </span>
                                         <div style={{ width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0, marginLeft: "6rem", display: "flex", justifyContent: "center" }}>
-                                            <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
-                                                onSelect={() => setPendingBicycleEnabled(value => !value)}
+                                            <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={savedBicycleEnabled} aria-pressed={savedBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
+                                                onSelect={() => {
+                                                    setPendingBicyclePercent(savedBicyclePercent);
+                                                    SetBicycleTuningEnabled(!savedBicycleEnabled);
+                                                }}
                                                 onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
-                                                style={{ width: "64rem", minWidth: "64rem", minHeight: "24rem", boxSizing: "border-box", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "rgba(40,69,79,0.90)" : "rgba(85,57,54,0.90)", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
-                                                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }}>
-                                                    {<img src={pendingBicycleEnabled ? blueKnob : brassKnob} alt="" style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none" }} />}
+                                                style={{ width: "64rem", minWidth: "64rem", minHeight: "24rem", boxSizing: "border-box", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: savedBicycleEnabled ? "row-reverse" : "row", backgroundColor: savedBicycleEnabled ? "rgba(40,69,79,0.90)" : "rgba(85,57,54,0.90)", color: savedBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
+                                                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: savedBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: savedBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }}>
+                                                    {<img src={savedBicycleEnabled ? blueKnob : brassKnob} alt="" style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none" }} />}
                                                 </span>
-                                                <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
+                                                <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{savedBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
                                             </Button>
                                         </div>
                                     </div>
@@ -1278,14 +1281,13 @@ export const SpeedToolWindow = () => {
                                         percent={pendingBicyclePercent}
                                         savedPercent={savedBicyclePercent}
                                         savedEnabled={savedBicycleEnabled}
-                                        pendingEnabled={pendingBicycleEnabled}
                                         appliedLabel={TEXT.buttons.applied}
                                         busy={false}
                                         processed={0}
                                         total={0}
                                         max={1000}
-                                        disabled={!pendingBicycleEnabled}
-                                        canApply={pendingBicycleEnabled || pendingBicycleEnabled !== savedBicycleEnabled || pendingBicyclePercent !== savedBicyclePercent}
+                                        disabled={!savedBicycleEnabled}
+                                        canApply={savedBicycleEnabled && pendingBicyclePercent !== savedBicyclePercent}
                                         canReset={pendingBicyclePercent !== 100 || savedBicyclePercent !== 100}
                                         focusKey={FOCUS_DISABLED}
                                         text={{ description: TEXT.panel.bicycle.description, apply: TEXT.panel.allPaths.apply, reset: TEXT.panel.allPaths.reset, working: TEXT.panel.allPaths.working }}
@@ -1293,13 +1295,16 @@ export const SpeedToolWindow = () => {
                                         onShowTip={showPanelTooltip}
                                         onHideTip={hidePanelTooltip}
                                         onChange={setPendingBicyclePercent}
-                                        onApply={() => ApplyBicycleSpeed(pendingBicycleEnabled, pendingBicyclePercent)}
+                                        onApply={() => {
+                                            if (savedBicycleEnabled && pendingBicyclePercent !== savedBicyclePercent) {
+                                                ApplyBicycleSpeed(pendingBicyclePercent);
+                                            }
+                                        }}
                                         onReset={() => {
                                             setPendingBicyclePercent(100);
                                             if (savedBicyclePercent !== 100) {
-                                                ApplyBicycleSpeed(savedBicycleEnabled, 100);
+                                                ResetBicycleSpeed();
                                             }
-                                            setPendingBicycleEnabled(savedBicycleEnabled);
                                         }}
                                     />
                                 </div>

@@ -255,15 +255,6 @@ namespace RoadRailSpeeds
             }
         }
 
-        // Commit the two settings together so applying a draft queues only one update.
-        internal void SetBicycleSpeedTuning(bool enabled, int percent)
-        {
-            m_EnableBicycleSpeedTuning = enabled;
-            m_BicycleSpeedPercent = Math.Max(30, Math.Min(1000, percent));
-            RequestBicycleSpeedApply();
-            ApplyAndSave();
-        }
-
         [Exclude]
         [SettingsUISection(kBicycleTab, kPersonalStatusGroup)]
         public string StatusSummary1
