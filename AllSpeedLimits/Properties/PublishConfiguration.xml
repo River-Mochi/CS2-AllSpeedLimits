@@ -118,7 +118,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - New Roadside tab: hide all street name signs, speed signs, painted road speeds and lane arrows.
-   - Once all signs initially updated, the mod is idle as the flag off easily tells vanilla not to place more.
+- Once all signs initially updated, the mod is idle as the flag off easily tells vanilla not to place more.
 - Choose the panel button location: top right (default), top left, or Universal Mod Menu only.
 - New Warm Brass UI, Steampunk theme. More themes in the future.
 - Added Ukrainian translations.
