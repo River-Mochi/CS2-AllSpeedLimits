@@ -101,13 +101,12 @@ import { VanillaComponentResolver } from "../utils/vanilla/VanillaComponentResol
 import { useText } from "../shared/localization";
 import { Button } from "../shared/Button";
 import expandCollapseAllIcon from "../images/icon-expandCollapseAll.svg";
-import dragGripIcon from "../images/asl-drag-grip.svg";
+import { DragGrip } from "../shared/DragGrip";
 import markingIcon0 from "../images/marking-street-name.svg";
 import markingIcon1 from "../images/marking-speed-paint.svg";
 import markingIcon2 from "../images/marking-speed-sign.svg";
 import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
-import gripBike from "../images/asl-grip-bike.svg";
 import switchOn from "../images/asl-switch-on.svg";
 import switchOff from "../images/asl-switch-off.svg";
 import brassKnob from "../images/asl-brass-knob.svg";
@@ -1322,8 +1321,7 @@ export const SpeedToolWindow = () => {
                             style={{ display: "flex", justifyContent: "flex-end", alignItems: "center",
                                 height: "19rem", paddingTop: "6rem", boxSizing: "border-box",
                                 cursor: isDragging ? "grabbing" : "grab" }}>
-                            <img src={isDragging || isDragGripHovered ? gripBike : dragGripIcon} alt="" style={{ width: "26.5rem", height: "11rem",
-                                marginRight: "4rem", opacity: isDragging || isDragGripHovered ? 1 : 0.65, pointerEvents: "none" }} />
+                            <DragGrip variant="panel" active={isDragging || isDragGripHovered} />
                         </div>
                     </div>
                 </Panel>

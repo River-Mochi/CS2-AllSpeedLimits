@@ -45,7 +45,7 @@ namespace RoadRailSpeeds
         public const string kAboutLinksGroup = "AboutLinks";
         public const string kAboutDebugGroup = "AboutDebug";
 
-        private const string UsageIconPath = "coui://ui-mods/images/icon-speedlimit30-brass.svg";
+        private const string UsageIconPath = "coui://ui-mods/images/icon-speedlimit30-classic02.svg";
         private const string kAboutLinksRow = nameof(kAboutLinksRow);
         private const string kAboutDebugRow = nameof(kAboutDebugRow);
         private const string kUrlParadox =

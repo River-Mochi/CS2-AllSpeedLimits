@@ -118,7 +118,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Updated Options instructions and Unlimited icons to match the Warm Brass theme.
+- Improved Options instructions icon readability and updated Unlimited icons to match the Warm Brass theme.
 - Simplified bicycle icon and archived unused artwork.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->

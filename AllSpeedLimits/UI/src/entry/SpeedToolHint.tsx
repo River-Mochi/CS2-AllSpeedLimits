@@ -18,8 +18,7 @@ import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PAN
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { CompactInvisibleNetworkButton } from "../panel/components/SelectionFilterControls";
 import { shouldIgnorePanelDragTarget, useHintPanelPosition } from "../shared/useSharedPanelPosition";
-import dragGripIcon from "../images/asl-hint-drag-grip.svg";
-import dragGripActiveIcon from "../images/asl-hint-drag-grip-active.svg";
+import { DragGrip } from "../shared/DragGrip";
 
 export const SpeedToolHint = () => {
     const TEXT = useText().inCity;
@@ -183,17 +182,7 @@ export const SpeedToolHint = () => {
                             cursor: isDragging ? "grabbing" : "grab"
                         }}
                     >
-                        <img
-                            src={isDragging || isGripHovered ? dragGripActiveIcon : dragGripIcon}
-                            alt=""
-                            aria-hidden="true"
-                            style={{
-                                width: "18rem",
-                                height: "10rem",
-                                opacity: isDragging || isGripHovered ? 1 : 0.7,
-                                pointerEvents: "none"
-                            }}
-                        />
+                        <DragGrip variant="hint" active={isDragging || isGripHovered} />
                     </div>
                     <button
                         onClick={handleClose}
