@@ -7,7 +7,7 @@
 // ================= </copyright> ======================
 
 // File: Localization/LocaleUK.cs
-// Purpose: English locale Options UI settings.
+// Purpose: Ukrainian locale Options UI settings.
 
 using System.Collections.Generic;
 using Colossal;
