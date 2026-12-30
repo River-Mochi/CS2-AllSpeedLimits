@@ -31,6 +31,7 @@ namespace RoadRailSpeeds.Systems
         private Game.City.CityConfigurationSystem m_CityConfigurationSystem = null!;
         private SpeedLimitMarkerRenderSystem m_SpeedLimitMarkerRenderSystem = null!;
         private GlobalPathSpeedSystem m_GlobalPathSpeedSystem = null!;
+        private RoadMarkingVisibilitySystem m_RoadMarkingVisibilitySystem = null!;
 
         private Entity m_SelectedEntity;
         private Entity m_LastCheckedEntity;
@@ -45,6 +46,7 @@ namespace RoadRailSpeeds.Systems
         private EntityQuery m_AdjustableEdgeQuery;
 
         private ValueBindingHelper<float> m_InitialSpeedBinding = null!;
+        private ValueBindingHelper<int> m_PanelButtonLocationBinding = null!;
         private ValueBindingHelper<bool> m_ToolActiveBinding = null!;
         private ValueBindingHelper<int> m_SelectionCounterBinding = null!;
         private ValueBindingHelper<bool> m_MainPanelOpenBinding = null!;
@@ -71,6 +73,11 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<bool> m_SyncSliderWithSelectionBinding = null!;
         private ValueBindingHelper<int> m_PanelSliderIncrementBinding = null!;
         private ValueBindingHelper<int> m_TooltipFontScaleBinding = null!;
+        private ValueBindingHelper<int> m_RoadsideInitialAffectedBinding = null!;
+        private ValueBindingHelper<bool> m_HideSpeedPaintBinding = null!;
+        private ValueBindingHelper<bool> m_HideStreetNameSignsBinding = null!;
+        private ValueBindingHelper<bool> m_HideRoadsideSpeedSignsBinding = null!;
+        private ValueBindingHelper<bool> m_HideLaneArrowsBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedMarkersBinding = null!;
         private ValueBindingHelper<int> m_CityCarTotalBinding = null!;
         private ValueBindingHelper<int> m_CityCarActiveBinding = null!;
@@ -100,7 +107,10 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<float> m_SelectionClickXBinding = null!;
         private ValueBindingHelper<float> m_SelectionClickYBinding = null!;
         private ValueBindingHelper<int> m_ToolPanelXBinding = null!;
+        private ValueBindingHelper<int> m_HintPanelXBinding = null!;
         private ValueBindingHelper<int> m_ToolPanelYBinding = null!;
+        private ValueBindingHelper<int> m_HintPanelYBinding = null!;
+        private ValueBindingHelper<int> m_LastPanelTabBinding = null!;
         private ValueBindingHelper<bool> m_SelectionInfoExpandedBinding = null!;
         private ValueBindingHelper<bool> m_SliderExpandedBinding = null!;
         private ValueBindingHelper<bool> m_WholeCityExpandedBinding = null!;
@@ -124,6 +134,7 @@ namespace RoadRailSpeeds.Systems
             m_CityConfigurationSystem = World.GetOrCreateSystemManaged<Game.City.CityConfigurationSystem>();
             m_SpeedLimitMarkerRenderSystem = World.GetOrCreateSystemManaged<SpeedLimitMarkerRenderSystem>();
             m_GlobalPathSpeedSystem = World.GetOrCreateSystemManaged<GlobalPathSpeedSystem>();
+            m_RoadMarkingVisibilitySystem = World.GetOrCreateSystemManaged<RoadMarkingVisibilitySystem>();
             m_Settings = Mod.Settings;
 
             m_AdjustableEdgeQuery = SystemAPI.QueryBuilder()
@@ -134,6 +145,7 @@ namespace RoadRailSpeeds.Systems
             // These keys are read by the React/COHTML UI.
             m_InitialSpeedBinding = CreateBinding("INFOPANEL_ROAD_SPEED", 50f);
             m_ToolActiveBinding = CreateBinding("TOOL_ACTIVE", false);
+            m_PanelButtonLocationBinding = CreateBinding("PANEL_BUTTON_LOCATION", m_Settings?.PanelButtonLocation ?? (int)SpeedLimitsSetting.ButtonLocation.TopRight);
             m_SelectionCounterBinding = CreateBinding("SELECTION_COUNTER", 0);
             m_MainPanelOpenBinding = CreateBinding("MAIN_PANEL_OPEN", false);
             m_ShowMetricBinding = CreateBinding("SHOW_METRIC", true);
@@ -147,6 +159,11 @@ namespace RoadRailSpeeds.Systems
             m_SyncSliderWithSelectionBinding = CreateBinding("SYNC_SLIDER_WITH_SELECTION", true);
             m_PanelSliderIncrementBinding = CreateBinding("PANEL_SLIDER_INCREMENT", 10);
             m_TooltipFontScaleBinding = CreateBinding("TOOLTIP_FONT_SCALE", 110);
+            m_RoadsideInitialAffectedBinding = CreateBinding("ROADSIDE_INITIAL_AFFECTED", 0);
+            m_HideSpeedPaintBinding = CreateBinding("HIDE_SPEED_PAINT", false);
+            m_HideStreetNameSignsBinding = CreateBinding("HIDE_STREET_NAME_SIGNS", false);
+            m_HideRoadsideSpeedSignsBinding = CreateBinding("HIDE_ROADSIDE_SPEED_SIGNS", false);
+            m_HideLaneArrowsBinding = CreateBinding("HIDE_LANE_ARROWS", false);
             m_HideSpeedMarkersBinding = CreateBinding("HIDE_SPEED_MARKERS", false);
             m_CityCarTotalBinding = CreateBinding("CITY_CAR_TOTAL", 0);
             m_CityCarActiveBinding = CreateBinding("CITY_CAR_ACTIVE", 0);
@@ -176,7 +193,10 @@ namespace RoadRailSpeeds.Systems
             m_SelectionClickXBinding = CreateBinding("SELECTION_CLICK_X", 0f);
             m_SelectionClickYBinding = CreateBinding("SELECTION_CLICK_Y", 0f);
             m_ToolPanelXBinding = CreateBinding("TOOL_PANEL_X", -1);
+            m_HintPanelXBinding = CreateBinding("HINT_PANEL_X", -1);
             m_ToolPanelYBinding = CreateBinding("TOOL_PANEL_Y", -1);
+            m_HintPanelYBinding = CreateBinding("HINT_PANEL_Y", -1);
+            m_LastPanelTabBinding = CreateBinding("LAST_PANEL_TAB", m_Settings?.LastPanelTab ?? 0);
             m_SelectionInfoExpandedBinding = CreateBinding("SELECTION_INFO_EXPANDED", true);
             m_SliderExpandedBinding = CreateBinding("SLIDER_EXPANDED", true);
             m_WholeCityExpandedBinding = CreateBinding("WHOLE_CITY_EXPANDED", true);
@@ -203,7 +223,12 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger("TOGGLE_UNIT", HandleToggleUnit);
             CreateTrigger<bool>("SET_PANEL_SPEED_UNIT", HandleSetPanelSpeedUnit);
             CreateTrigger<bool>("ACTIVATE_TOOL", HandleActivateTool);
+            CreateTrigger<bool>("SET_HIDE_SPEED_PAINT", HandleSetHideSpeedPaint);
+            CreateTrigger<bool>("SET_HIDE_STREET_NAME_SIGNS", HandleSetHideStreetNameSigns);
+            CreateTrigger<bool>("SET_HIDE_ROADSIDE_SPEED_SIGNS", HandleSetHideRoadsideSpeedSigns);
+            CreateTrigger<bool>("SET_HIDE_LANE_ARROWS", HandleSetHideLaneArrows);
             CreateTrigger<bool>("SET_HIDE_SPEED_MARKERS", HandleSetHideSpeedMarkers);
+            CreateTrigger<int>("SET_LAST_PANEL_TAB", HandleSetLastPanelTab);
             CreateTrigger<bool>("SET_SELECTION_INFO_EXPANDED", HandleSetSelectionInfoExpanded);
             CreateTrigger<bool>("SET_SLIDER_EXPANDED", HandleSetSliderExpanded);
             CreateTrigger<bool>("SET_WHOLE_CITY_EXPANDED", HandleSetWholeCityExpanded);
@@ -219,6 +244,7 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("SET_SELECT_RAILS", HandleSetSelectRails);
             CreateTrigger<bool>("SET_SELECT_WATER", HandleSetSelectWater);
             CreateTrigger<int, int>("SET_TOOL_PANEL_POSITION", HandleSetToolPanelPosition);
+            CreateTrigger<int, int>("SET_HINT_PANEL_POSITION", HandleSetHintPanelPosition);
             CreateTrigger<int>("APPLY_GLOBAL_PATH_PERCENT", HandleApplyGlobalPathPercent);
             CreateTrigger<bool, int>("APPLY_BICYCLE_SPEED", HandleApplyBicycleSpeed);
             CreateTrigger("OPEN_ALL_PATHS", HandleOpenAllPaths);
@@ -238,6 +264,10 @@ namespace RoadRailSpeeds.Systems
             m_SyncSliderWithSelectionBinding.Value = m_Settings?.SyncSliderWithSelection ?? true;
             m_PanelSliderIncrementBinding.Value = GetPanelSliderIncrement();
             m_TooltipFontScaleBinding.Value = GetTooltipFontScale();
+            m_HideSpeedPaintBinding.Value = m_Settings?.HideSpeedPaint ?? false;
+            m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
+            m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
+            m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
             m_CityCarTotalBinding.Value = 0;
             m_CityCarActiveBinding.Value = 0;
@@ -261,7 +291,10 @@ namespace RoadRailSpeeds.Systems
             m_SelectionClickXBinding.Value = 0f;
             m_SelectionClickYBinding.Value = 0f;
             m_ToolPanelXBinding.Value = m_Settings?.ToolPanelPositionX ?? -1;
+            m_HintPanelXBinding.Value = m_Settings?.HintPanelPositionX ?? -1;
             m_ToolPanelYBinding.Value = m_Settings?.ToolPanelPositionY ?? -1;
+            m_HintPanelYBinding.Value = m_Settings?.HintPanelPositionY ?? -1;
+            m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
             m_SelectionInfoExpandedBinding.Value = m_Settings?.SelectionInfoExpanded ?? true;
             m_SliderExpandedBinding.Value = m_Settings?.SliderExpanded ?? true;
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
@@ -293,7 +326,12 @@ namespace RoadRailSpeeds.Systems
             m_VanillaSpeedMixedBinding.Value = false;
             m_IsTrackTypeBinding.Value = false;
             m_IsWaterwayTypeBinding.Value = false;
+            m_HideSpeedPaintBinding.Value = m_Settings?.HideSpeedPaint ?? false;
+            m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
+            m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
+            m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
+            m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
             m_SelectionInfoExpandedBinding.Value = m_Settings?.SelectionInfoExpanded ?? true;
             m_SliderExpandedBinding.Value = m_Settings?.SliderExpanded ?? true;
             m_WholeCityExpandedBinding.Value = m_Settings?.WholeCityExpanded ?? true;
@@ -384,6 +422,12 @@ namespace RoadRailSpeeds.Systems
 
             m_Settings ??= Mod.Settings;
 
+            int buttonLocation = m_Settings?.PanelButtonLocation ?? (int)SpeedLimitsSetting.ButtonLocation.TopRight;
+            if (m_PanelButtonLocationBinding.Value != buttonLocation)
+            {
+                m_PanelButtonLocationBinding.Value = buttonLocation;
+            }
+
             SyncBicycleSpeedBindings();
 
             // Sync global pathway work progress only while the batch is active.
@@ -409,6 +453,11 @@ namespace RoadRailSpeeds.Systems
             }
 
             bool toolActive = m_SegmentSpeedTool.IsActive;
+            // Read the cached one-shot total only while the tool is open. No entity scan.
+            if (toolActive && m_RoadsideInitialAffectedBinding.Value != m_RoadMarkingVisibilitySystem.InitialAffectedCount)
+            {
+                m_RoadsideInitialAffectedBinding.Value = m_RoadMarkingVisibilitySystem.InitialAffectedCount;
+            }
             bool toolStateChanged = m_ToolActiveBinding.Value != toolActive;
             if (!toolActive)
             {
@@ -499,6 +548,24 @@ namespace RoadRailSpeeds.Systems
             if (m_ToolPanelYBinding.Value != toolPanelY)
             {
                 m_ToolPanelYBinding.Value = toolPanelY;
+            }
+
+            int hintPanelX = m_Settings?.HintPanelPositionX ?? -1;
+            if (m_HintPanelXBinding.Value != hintPanelX)
+            {
+                m_HintPanelXBinding.Value = hintPanelX;
+            }
+
+            int hintPanelY = m_Settings?.HintPanelPositionY ?? -1;
+            if (m_HintPanelYBinding.Value != hintPanelY)
+            {
+                m_HintPanelYBinding.Value = hintPanelY;
+            }
+
+            int lastPanelTab = m_Settings?.LastPanelTab ?? 0;
+            if (m_LastPanelTabBinding.Value != lastPanelTab)
+            {
+                m_LastPanelTabBinding.Value = lastPanelTab;
             }
 
             bool selectionInfoExpanded = m_Settings?.SelectionInfoExpanded ?? true;

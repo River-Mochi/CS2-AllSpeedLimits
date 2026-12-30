@@ -55,6 +55,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "'설정 안 됨'을 클릭해 키를 지정하세요. ASL을 닫아도 사용할 수 있습니다." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "패널 버튼 위치" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "오른쪽 또는 왼쪽 상단 모서리나 범용 모드 메뉴(UMM)만 선택합니다." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "오른쪽 상단 + UMM (기본값)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "왼쪽 상단 + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "범용 모드 메뉴(UMM)만" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "속도 단위" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "패널과 떠 있는 표지의 단위를 선택합니다.\n" +
@@ -83,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "도움말 글자 크기" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "속도 제한 기능에 마우스를 올릴 때 나오는 도움말 글자를 더 크게 할 수 있습니다.\n" +
-                    "<기본값 110%>"
+                    "<기본값 115%>"
                 },
 
                 // Double speed display
@@ -181,7 +187,7 @@ namespace RoadRailSpeeds
                     "<도시 전체>\n" +
                     "▪ 도로 그룹을 선택하고 새 속도를 적용하세요.\n" +
                     "▪ <빨간 초기화 버튼>: 도로, 철도, 수로, 경로 또는 전체의 개별 속도 삭제.\n" +
-                    "▪ <경로 탭>: 도시 전체의 자전거 전용도로와 보행자 겸용도로에서 자전거 제한 속도를 설정합니다. 100% = 기본값, 200% = 2배.\n" +
+                    "▪ <자전거 탭>: 도시 전체의 자전거 전용도로와 보행자 겸용도로에서 자전거 제한 속도를 설정합니다. 100% = 기본값, 200% = 2배.\n" +
                     "▪ 자전거길 <개별 설정> 우선.\n" +
                     "▪ 다시 불러올 때 유지하려면 <도시 저장>."
                 },

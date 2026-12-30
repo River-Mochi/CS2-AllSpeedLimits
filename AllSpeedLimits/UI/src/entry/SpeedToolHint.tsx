@@ -11,16 +11,15 @@
 
 import { Tooltip } from "cs2/ui";
 import type { MouseEvent } from "react";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { VanillaComponentResolver } from "../utils/vanilla/VanillaComponentResolver";
 import { useText } from "../shared/localization";
-import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN } from "../shared/bindings";
+import { SELECTION_COUNTER, SetToolActive, TOOL_ACTIVE, OPEN_ALL_PATHS, MAIN_PANEL_OPEN, HINT_PANEL_X, HINT_PANEL_Y, PANEL_BUTTON_LOCATION, SaveHintPanelPosition } from "../shared/bindings";
 import { useSafeBinding } from "../shared/useSafeBinding";
 import { CompactInvisibleNetworkButton } from "../panel/components/SelectionFilterControls";
 import { shouldIgnorePanelDragTarget, useHintPanelPosition } from "../shared/useSharedPanelPosition";
-
-// Switch to true to compare the bottom-right layout during UI development.
-const kInvisibleButtonOnRight = false;
+import dragGripIcon from "../images/asl-hint-drag-grip.svg";
+import dragGripActiveIcon from "../images/asl-hint-drag-grip-active.svg";
 
 export const SpeedToolHint = () => {
     const TEXT = useText().inCity;
@@ -32,15 +31,53 @@ export const SpeedToolHint = () => {
     // Only show when tool is active but no selection has been made yet
     const shouldShow = toolActive && selectionCounter === 0 && !allPathsOpen && !mainPanelOpen;
 
-    const { panelRef, position, isDragging, startDragging } = useHintPanelPosition();
+    const launcherLocation = useSafeBinding<number>(PANEL_BUTTON_LOCATION, 1);
+    const savedX = useSafeBinding(HINT_PANEL_X, -1);
+    const savedY = useSafeBinding(HINT_PANEL_Y, -1);
+    const { panelRef, position, isDragging, startDragging, moveTo } = useHintPanelPosition(
+        { x: savedX, y: savedY }, next => SaveHintPanelPosition(next.x, next.y)
+    );
     const [isCloseHovered, setIsCloseHovered] = useState(false);
+    const [isGripHovered, setIsGripHovered] = useState(false);
+    // Only automatically position a hint that the player has never dragged.
+    // Measure the actual panel width so translated text and UI scale stay on-screen.
+    useLayoutEffect(() => {
+        if (!shouldShow) {
+            setIsGripHovered(false);
+            return;
+        }
+        const panel = panelRef.current?.getBoundingClientRect();
+        if (panel === undefined) return;
+
+        const margin = 10;
+        const maxX = Math.max(margin, window.innerWidth - panel.width - margin);
+        const maxY = Math.max(0, window.innerHeight - panel.height - margin);
+
+        if (savedX >= 0 && savedY >= 0) {
+            moveTo({
+                x: Math.min(Math.max(margin, savedX), maxX),
+                y: Math.min(Math.max(0, savedY), maxY)
+            });
+            return;
+        }
+
+        const toolbar = document.querySelector('[data-asl-toolbar-icon="true"]')?.getBoundingClientRect();
+        const leftCorner = launcherLocation === 0;
+        // UMM-only uses the upper right rather than covering the bottom-right menu.
+        const x = leftCorner ? margin : (toolbar?.right ?? window.innerWidth - margin) - panel.width;
+        const y = toolbar === undefined ? 100 : Math.max(100, toolbar.bottom + 12);
+        moveTo({
+            x: Math.min(Math.max(margin, x), maxX),
+            y: Math.min(Math.max(0, y), maxY)
+        });
+    }, [shouldShow, launcherLocation, savedX, savedY]);
 
     const handleClose = () => {
         SetToolActive(false);
     };
 
     const handleMouseDown = (event: MouseEvent) => {
-        if (shouldIgnorePanelDragTarget(event.target)) {
+        if (event.button !== 0 || shouldIgnorePanelDragTarget(event.target)) {
             return;
         }
 
@@ -59,25 +96,27 @@ export const SpeedToolHint = () => {
     const guideLines = [firstGuideLine, TEXT.hint.drag, ...otherGuideLines];
     const instructions = (
         <div style={{
-            paddingTop: "8rem",
+            paddingTop: "10rem",
             paddingRight: "8rem",
             paddingBottom: "9rem",
             paddingLeft: "8rem",
-            textAlign: kInvisibleButtonOnRight ? "left" : "center"
+            textAlign: "center"
         }}>
             <div style={{
-                paddingLeft: kInvisibleButtonOnRight ? "0" : "34rem",
-                paddingRight: kInvisibleButtonOnRight ? "22rem" : "34rem",
+                paddingLeft: "0",
+                paddingRight: "63rem",
+                textAlign: "left",
                 fontSize: "18rem",
                 fontWeight: 700,
-                color: "rgba(229, 244, 252, 0.90)",
+                color: "#BCE9FF",
                 lineHeight: "1.2"
             }}>
                 {TEXT.hint.instruction}
             </div>
             <div style={{
                 marginTop: "4rem",
-                paddingRight: kInvisibleButtonOnRight ? "34rem" : "0",
+                paddingRight: "18rem",
+                paddingLeft: "18rem",
                 fontSize: "14rem",
                 color: "rgba(226, 236, 241, 0.90)",
                 lineHeight: "1.3"
@@ -123,12 +162,37 @@ export const SpeedToolHint = () => {
                     >
                         {instructions}
                     </Tooltip>
-                    <div style={kInvisibleButtonOnRight
-                        ? { position: "absolute", right: "4rem", bottom: "4rem" }
-                        : { position: "absolute", left: "2rem", top: "2rem" }}>
+                    <div style={{ position: "absolute", right: "32rem", top: "7rem" }}>
                         <CompactInvisibleNetworkButton
                             text={TEXT.panel.showInvisible}
                             tooltip={!isDragging ? TEXT.tooltips.showInvisible : undefined}
+                        />
+                    </div>
+                    <div
+                        onMouseEnter={() => setIsGripHovered(true)}
+                        onMouseLeave={() => setIsGripHovered(false)}
+                        style={{
+                            position: "absolute",
+                            right: "3rem",
+                            bottom: "1rem",
+                            width: "24rem",
+                            height: "16rem",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: isDragging ? "grabbing" : "grab"
+                        }}
+                    >
+                        <img
+                            src={isDragging || isGripHovered ? dragGripActiveIcon : dragGripIcon}
+                            alt=""
+                            aria-hidden="true"
+                            style={{
+                                width: "18rem",
+                                height: "10rem",
+                                opacity: isDragging || isGripHovered ? 1 : 0.7,
+                                pointerEvents: "none"
+                            }}
                         />
                     </div>
                     <button
@@ -140,8 +204,8 @@ export const SpeedToolHint = () => {
                         title={TEXT.buttons.close}
                         style={{
                             position: "absolute",
-                            top: "2rem",
-                            right: "2rem",
+                            top: "6rem",
+                            right: "4rem",
                             backgroundColor: isCloseHovered ? "rgba(255, 255, 255, 0.12)" : "transparent",
                             borderWidth: "0",
                             borderStyle: "solid",

@@ -159,7 +159,7 @@ export const SelectionSection = (props: SelectionSectionProps) => {
             backgroundColor: "rgba(255, 255, 255, 0.02)",
             borderWidth: "1rem",
             borderStyle: "solid",
-            borderColor: "rgba(78, 195, 240, 0.54)",
+            borderColor: "rgba(131,166,170,0.58)",
             borderRadius: "4rem",
             boxSizing: "border-box"
         }}>
@@ -169,9 +169,9 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                 justifyContent: "center"
             }}>
                 <span style={{
-                    fontSize: "11.6rem",
+                    fontSize: "12.5rem",
                     fontWeight: 800,
-                    color: "rgba(78, 215, 255, 0.98)",
+                    color: "#8DD1DA",
                     whiteSpace: "nowrap",
                     lineHeight: "1.05"
                 }}>
@@ -227,15 +227,15 @@ export const SelectionSection = (props: SelectionSectionProps) => {
                             paddingRight: "0",
                             paddingBottom: "0",
                             paddingLeft: "0",
-                            backgroundColor: unitHovered ? "rgba(255, 255, 255, 0.09)" : "transparent",
+                            backgroundColor: unitHovered ? "rgba(170,215,241,0.15)" : "transparent",
                             borderWidth: "1rem",
                             borderStyle: "solid",
-                            borderColor: unitHovered ? "rgba(255, 255, 255, 0.24)" : "rgba(255, 255, 255, 0.11)",
+                            borderColor: unitHovered ? "rgba(170,215,241,0.55)" : "rgba(225,240,250,0.14)",
                             borderRadius: "3rem",
                             boxSizing: "border-box",
-                            fontSize: unitHovered ? "16.9rem" : "16.2rem",
+                            fontSize: "16.2rem",
                             fontWeight: 800,
-                            color: unitHovered ? "rgba(255, 255, 255, 0.98)" : unitToggleIdleColor,
+                            color: unitHovered ? "#E5F5FF" : unitToggleIdleColor,
                             lineHeight: "1"
                         }}
                     >

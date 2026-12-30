@@ -99,7 +99,7 @@ namespace RoadRailSpeeds.Systems
             m_ApplyRequested = true;
 
             LogUtils.Info(
-                () => $"{Mod.ModTag} Road-group speed apply requested. group={roadGroup}, targetKmh={m_TargetSpeedKmh:0.##}");
+                () => $"{Mod.ModTag} Requested citywide {roadGroup} road speed: {m_TargetSpeedKmh:0.##} km/h.");
         }
 
         public void RequestApplyTrainSpeed(float speedKmh)
@@ -125,7 +125,7 @@ namespace RoadRailSpeeds.Systems
             m_ApplyRequested = true;
 
             LogUtils.Info(
-                () => $"{Mod.ModTag} Rail speed apply requested. target={target}, targetKmh={m_TargetSpeedKmh:0.##}");
+                () => $"{Mod.ModTag} Requested citywide {target} speed: {m_TargetSpeedKmh:0.##} km/h.");
         }
 
         [Preserve]
@@ -216,7 +216,7 @@ namespace RoadRailSpeeds.Systems
             if (m_PendingApplyEntities.Count == 0)
             {
                 LogUtils.Info(
-                    () => $"{Mod.ModTag} No segments matched the citywide apply request. target={m_ApplyTarget}, group={m_RoadGroup}.");
+                    () => $"{Mod.ModTag} No segments matched the citywide speed request ({DescribeTarget(m_ApplyTarget, m_RoadGroup)}).");
                 ResetApplyState();
                 return;
             }
@@ -226,8 +226,10 @@ namespace RoadRailSpeeds.Systems
             m_AppliedCount = 0;
             m_ApplyInProgress = true;
 
+#if DEBUG
             LogUtils.Info(
                 () => $"{Mod.ModTag} Applying {m_TargetSpeedKmh:0.##} km/h to {m_ApplyTotal} segments (target={m_ApplyTarget}, group={m_RoadGroup}) in batches of {kApplyRoadGroupBatchSize}.");
+#endif
         }
 
         private void ProcessApplyBatch()
@@ -288,12 +290,17 @@ namespace RoadRailSpeeds.Systems
             PersistentSpeedLimitStorage.Save();
 
             int appliedCount = m_AppliedCount;
-            ApplyTarget target = m_ApplyTarget;
+            string target = DescribeTarget(m_ApplyTarget, m_RoadGroup);
             float targetSpeed = m_TargetSpeedKmh;
             ResetApplyState();
 
             LogUtils.Info(
-                () => $"{Mod.ModTag} Applied {targetSpeed:0.##} km/h to {appliedCount} segments (target={target}).");
+                () => $"{Mod.ModTag} Applied {targetSpeed:0.##} km/h to {appliedCount:N0} segments ({target}).");
+        }
+
+        private static string DescribeTarget(ApplyTarget target, RoadGroup group)
+        {
+            return target == ApplyTarget.RoadGroup ? $"{group} roads" : $"{target} tracks";
         }
 
         private void ResetApplyState()

@@ -13,6 +13,7 @@ import { bindValue, trigger } from "cs2/api";
 import mod from "mod.json";
 
 export const MOD_ID = mod.id;
+export const PANEL_BUTTON_LOCATION = bindValue<number>(MOD_ID, "BINDING:PANEL_BUTTON_LOCATION", 1);
 
 // Global pathway speed setting, independent from individual selected edge speeds.
 export const MAIN_PANEL_OPEN = bindValue<boolean>(MOD_ID, "BINDING:MAIN_PANEL_OPEN");
@@ -211,6 +212,9 @@ export const TOOL_PANEL_Y = bindValue<number>(
   MOD_ID,
   "BINDING:TOOL_PANEL_Y"
 );
+export const HINT_PANEL_X = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_X");
+export const HINT_PANEL_Y = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_Y");
+export const LAST_PANEL_TAB = bindValue<number>(MOD_ID, "BINDING:LAST_PANEL_TAB");
 export const SELECTION_INFO_EXPANDED = bindValue<boolean>(
   MOD_ID,
   "BINDING:SELECTION_INFO_EXPANDED"
@@ -276,6 +280,27 @@ export function SetPanelSpeedUnit(showMetric: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_PANEL_SPEED_UNIT", showMetric);
 }
 
+export const ROADSIDE_INITIAL_AFFECTED = bindValue<number>(MOD_ID, "BINDING:ROADSIDE_INITIAL_AFFECTED", 0);
+export const HIDE_SPEED_PAINT = bindValue<boolean>(MOD_ID, "BINDING:HIDE_SPEED_PAINT");
+export function SetHideSpeedPaint(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_PAINT", hidden);
+}
+
+export const HIDE_STREET_NAME_SIGNS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_STREET_NAME_SIGNS");
+export function SetHideStreetNameSigns(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_NAME_SIGNS", hidden);
+}
+
+export const HIDE_ROADSIDE_SPEED_SIGNS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_ROADSIDE_SPEED_SIGNS");
+export function SetHideRoadsideSpeedSigns(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_ROADSIDE_SPEED_SIGNS", hidden);
+}
+
+export const HIDE_LANE_ARROWS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LANE_ARROWS");
+export function SetHideLaneArrows(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_LANE_ARROWS", hidden);
+}
+
 export function SetHideSpeedMarkers(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_SPEED_MARKERS", hidden);
 }
@@ -286,6 +311,14 @@ export function SetStatsExpanded(expanded: boolean) {
 
 export function SaveToolPanelPosition(x: number, y: number) {
   trigger(MOD_ID, "TRIGGER:SET_TOOL_PANEL_POSITION", Math.round(x), Math.round(y));
+}
+
+export function SaveHintPanelPosition(x: number, y: number) {
+  trigger(MOD_ID, "TRIGGER:SET_HINT_PANEL_POSITION", Math.round(x), Math.round(y));
+}
+
+export function SetLastPanelTab(tab: number) {
+  trigger(MOD_ID, "TRIGGER:SET_LAST_PANEL_TAB", tab);
 }
 
 export function SetSelectionInfoExpanded(expanded: boolean) {
@@ -344,7 +377,8 @@ function defaultPanelPosition() {
   return { x: window.innerWidth - 600, y: 100 };
 }
 
-let hintPanelPosition = clampToViewport(defaultPanelPosition());
+// The first-use prompt belongs below the GameTopLeft toolbar.
+let hintPanelPosition = clampToViewport({ x: PANEL_LEFT_MARGIN_PX, y: 100 });
 
 export function getHintPanelPosition() {
   hintPanelPosition = clampToViewport(hintPanelPosition);
@@ -380,3 +414,4 @@ export function SetShowInvisible(enabled: boolean) {
 export function ResetCityPathDefaults() {
   trigger(MOD_ID, "TRIGGER:RESET_CITY_PATHS");
 }
+

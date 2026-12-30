@@ -54,6 +54,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "點擊「未設定」並指定按鍵。關閉 ASL 面板後仍可使用。" },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "面板按鈕位置" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "選擇右上角、左上角，或僅使用通用模組選單（UMM）。" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "右上角 + UMM（預設）" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "左上角 + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "僅通用模組選單（UMM）" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "速度單位" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "選擇面板和浮動標誌的單位。\n" +
@@ -82,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "提示文字大小" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "本模組可放大滑鼠停留在速限功能上時顯示的提示框文字。\n" +
-                    "<預設 110%>"
+                    "<預設 115%>"
                 },
 
                 // Double speed display
@@ -180,7 +186,7 @@ namespace RoadRailSpeeds
                     "<全城>\n" +
                     "▪ 選擇道路組並套用新速度。\n" +
                     "▪ <紅色重設按鈕>：道路、軌道、水路、路徑或全部，清除相應自訂速限。\n" +
-                    "▪ <路徑分頁>：調整全市自行車道和人車共用步道上的自行車速限。100% = 遊戲預設；200% 速限加倍。\n" +
+                    "▪ <自行車分頁>：調整全市自行車道和人車共用步道上的自行車速限。100% = 遊戲預設；200% 速限加倍。\n" +
                     "▪ <自行車道路段個別修改>優先，保留自己的速限。\n" +
                     "▪ <儲存城市>，重新載入時保留修改。"
                 },

@@ -11,13 +11,14 @@
 
 import { Button } from "cs2/ui";
 import { memo, useState } from "react";
+import { raisedStepperSurface } from "../../shared/mechanicalTheme";
+import { SPEED_STEPPER_WIDTH_REM, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_STEPPER_NUMBER_WIDTH_REM } from "../constants";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 
 type PreciseSpeedStepperProps = {
-    widthRem: number;
-    buttonWidthRem: number;
-    numberWidthRem: number;
     displaySpeed: number;
+    valueSuffix?: string;
+    locked?: boolean;
     sliderMin: number;
     sliderMax: number;
     decreaseTitle?: string;
@@ -32,10 +33,9 @@ type PreciseSpeedStepperProps = {
 
 export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
     const {
-        widthRem,
-        buttonWidthRem,
-        numberWidthRem,
         displaySpeed,
+        valueSuffix = "",
+        locked = false,
         sliderMin,
         sliderMax,
         decreaseTitle,
@@ -54,9 +54,9 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
 
     const renderSpeedStepButton = (direction: number, label: string | undefined) => {
         const icon = direction < 0 ? "ThickStrokeArrowDown.svg" : "ThickStrokeArrowUp.svg";
-        const disabled = direction < 0
+        const disabled = locked || (direction < 0
             ? displaySpeed <= sliderMin + 0.01
-            : displaySpeed >= sliderMax - 0.01;
+            : displaySpeed >= sliderMax - 0.01);
         const hovered = !disabled && hoveredDirection === direction;
 
         return (
@@ -94,25 +94,25 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
                 title={label}
                 disabled={disabled}
                 style={{
-                    width: `${buttonWidthRem}rem`,
-                    minWidth: `${buttonWidthRem}rem`,
+                    width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    maxWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`,
+                    flexGrow: 0,
+                    flexShrink: 0,
                     boxSizing: "border-box",
                     height: controlHeight,
                     minHeight: controlHeight,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: disabled ? "rgba(255, 255, 255, 0.035)" : hovered ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 255, 255, 0.08)",
-                    borderWidth: "1rem",
-                    borderStyle: "solid",
-                    borderColor: disabled ? "rgba(255, 255, 255, 0.04)" : hovered ? "rgba(255, 255, 255, 0.34)" : "rgba(255, 255, 255, 0.14)",
+                    ...raisedStepperSurface(disabled, hovered),
                     borderRadius: "4rem",
                     cursor: disabled ? "default" : "pointer",
                     paddingTop: "0",
                     paddingRight: "0",
                     paddingBottom: "0",
                     paddingLeft: "0",
-                    opacity: disabled ? 0.5 : hovered ? 1 : 0.9
+                    opacity: 1
                 }}
             >
                 <img
@@ -133,37 +133,47 @@ export const PreciseSpeedStepper = memo((props: PreciseSpeedStepperProps) => {
         <div
             title={groupTitle}
             style={{
-                width: `${widthRem}rem`,
-                minWidth: `${widthRem}rem`,
+                width: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`,
+                flexGrow: 0,
                 flexShrink: 0,
+                boxSizing: "border-box",
+                backgroundColor: "rgba(38,55,65,0.50)",
+                borderRadius: "4rem",
                 marginLeft: "0",
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "space-between"
+                justifyContent: "flex-start"
             }}
         >
             {renderSpeedStepButton(-1, decreaseTitle)}
             <div
                 style={{
-                    width: `${numberWidthRem}rem`,
-                    minWidth: `${numberWidthRem}rem`,
+                    // Cohtml can resolve a flexible value field to its minimum width.
+                    // Pin all three segments to the same dimensions as the action row.
+                    width: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    minWidth: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    maxWidth: `${SPEED_STEPPER_NUMBER_WIDTH_REM}rem`,
+                    flexGrow: 0,
+                    flexShrink: 0,
                     boxSizing: "border-box",
                     height: controlHeight,
                     minHeight: controlHeight,
-                    backgroundColor: "rgba(5, 10, 14, 0.42)",
-                    borderWidth: "1rem",
-                    borderStyle: "solid",
-                    borderColor: "rgba(78, 195, 240, 0.48)",
-                    borderRadius: "3rem",
+                    backgroundColor: "transparent",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    whiteSpace: "nowrap",
                     color: "#fff",
                     fontSize: "13rem",
                     fontWeight: "bold",
-                    lineHeight: controlHeight,
+                    lineHeight: "1",
                     textAlign: "center"
                 }}
             >
-                {Math.round(displaySpeed)}
+                {`${Math.round(displaySpeed)}${valueSuffix}`}
             </div>
             {renderSpeedStepButton(1, increaseTitle)}
         </div>

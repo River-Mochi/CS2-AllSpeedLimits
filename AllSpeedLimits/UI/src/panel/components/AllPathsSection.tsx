@@ -9,13 +9,20 @@
 // File: UI/src/panel/components/AllPathsSection.tsx
 // Citywide bicycle limits for bike-only and mixed paths.
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../shared/Button";
+import { PreciseSpeedStepper } from "./PreciseSpeedStepper";
+import { PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, SPEED_STEPPER_WIDTH_REM, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_ACTION_GAP_REM, SPEED_APPLY_WIDTH_REM } from "../constants";
+import resetIcon from "../../images/asl-reset-brass.svg";
 import { Slider } from "../../slider/slider";
 import type { PanelTooltipKind } from "../types";
 
 type Props = {
     percent: number;
     savedPercent: number;
+    savedEnabled?: boolean;
+    pendingEnabled?: boolean;
+    appliedLabel: string;
     busy: boolean;
     processed: number;
     total: number;
@@ -42,12 +49,101 @@ type Props = {
 };
 
 export const AllPathsSection = (props: Props) => {
-    const { percent, savedPercent, busy, processed, total, focusKey, text,
+    const { percent, savedPercent, savedEnabled, pendingEnabled, appliedLabel, busy, processed, total, focusKey, text,
         wholeCityLabel, min = 30, max = 300, disabled = false,
         canApply = percent !== savedPercent, canReset = percent !== 100 || savedPercent !== 100,
         tooltipKinds = { slider: "pathSlider", apply: "pathApply", reset: "pathReset" },
         onChange, onApply, onReset, onShowTip, onHideTip } = props;
     const locked = busy || disabled;
+    const valueRef = useRef(percent);
+    valueRef.current = percent;
+    const mouseDownRef = useRef(false);
+    const holdDelayRef = useRef<number | null>(null);
+    const repeatRef = useRef<number | null>(null);
+
+    const stopHold = useCallback(() => {
+        if (holdDelayRef.current !== null) {
+            window.clearTimeout(holdDelayRef.current);
+            holdDelayRef.current = null;
+        }
+        if (repeatRef.current !== null) {
+            window.clearInterval(repeatRef.current);
+            repeatRef.current = null;
+        }
+    }, []);
+
+    const stepPercent = (direction: number): boolean => {
+        if (locked) return false;
+        const next = Math.max(min, Math.min(max, valueRef.current + direction * 10));
+        if (next !== valueRef.current) {
+            valueRef.current = next;
+            onChange(next);
+        }
+        return direction < 0 ? next > min : next < max;
+    };
+
+    const startHold = (direction: number) => {
+        stopHold();
+        if (!stepPercent(direction)) return;
+        holdDelayRef.current = window.setTimeout(() => {
+            holdDelayRef.current = null;
+            repeatRef.current = window.setInterval(() => {
+                if (!stepPercent(direction)) stopHold();
+            }, PRECISE_STEP_REPEAT_MS);
+        }, PRECISE_STEP_HOLD_DELAY_MS);
+    };
+
+    const clickFallback = (direction: number, stepDisabled: boolean) => {
+        if (mouseDownRef.current) {
+            mouseDownRef.current = false;
+            return;
+        }
+        if (!stepDisabled) stepPercent(direction);
+    };
+
+    useEffect(() => {
+        const onRelease = () => stopHold();
+        const onBlur = () => { mouseDownRef.current = false; stopHold(); };
+        document.addEventListener("mouseup", onRelease);
+        window.addEventListener("blur", onBlur);
+        return () => {
+            stopHold();
+            document.removeEventListener("mouseup", onRelease);
+            window.removeEventListener("blur", onBlur);
+        };
+    }, [stopHold]);
+
+    useEffect(() => {
+        if (locked) {
+            mouseDownRef.current = false;
+            stopHold();
+        }
+    }, [locked, stopHold]);
+
+    // Confirm a saved setting (and completed citywide refresh), not just the UI click.
+    const [feedback, setFeedback] = useState<{ kind: "apply" | "reset"; percent: number; enabled?: boolean } | null>(null);
+    const confirmed = feedback !== null && !busy && feedback.percent === savedPercent &&
+        (feedback.enabled === undefined || feedback.enabled === savedEnabled);
+    const applied = confirmed && feedback?.kind === "apply";
+    const reset = confirmed && feedback?.kind === "reset";
+    useEffect(() => {
+        if (feedback === null || busy) return;
+        // Drop unacknowledged requests rather than showing stale feedback later.
+        const timeout = window.setTimeout(() => setFeedback(null), confirmed ? 500 : 2000);
+        return () => window.clearTimeout(timeout);
+    }, [confirmed, feedback, busy]);
+
+    const handleApply = () => {
+        stopHold();
+        setFeedback({ kind: "apply", percent, enabled: pendingEnabled });
+        onApply();
+    };
+
+    const handleReset = () => {
+        stopHold();
+        setFeedback({ kind: "reset", percent: 100, enabled: savedEnabled });
+        onReset();
+    };
 
     return (
         <div style={{
@@ -56,15 +152,15 @@ export const AllPathsSection = (props: Props) => {
             color: "rgba(235, 244, 250, 0.94)",
             fontSize: "12rem"
         }}>
-            {wholeCityLabel && <div style={{ fontSize: "13rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>}
+            {wholeCityLabel && <div style={{ fontSize: "14rem", color: "rgba(226,236,241,0.74)", marginBottom: "10rem" }}>{wholeCityLabel}</div>}
             {text.heading && <div style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
-                fontWeight: 700, fontSize: "13rem", marginBottom: "6rem"
+                fontWeight: 700, fontSize: "14rem", marginBottom: "6rem"
             }}>
                 <span onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}
                     style={{ flex: 1, minWidth: "0" }}>{text.heading}</span>
             </div>}
-            <div style={{ display: "flex", alignItems: "center", marginBottom: "8rem" }}>
+            <div style={{ display: "flex", alignItems: "center", width: "100%", marginBottom: "8rem" }}>
                 <div style={{ flex: 1, minWidth: "0", marginRight: "8rem" }}
                     onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
                     <Slider start={min} end={max} step={10} value={percent} disabled={locked}
@@ -75,43 +171,39 @@ export const AllPathsSection = (props: Props) => {
                     </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-                    width: "112rem", minWidth: "112rem", flexShrink: 0, position: "relative", top: "-4rem" }}
+                    width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0, position: "relative", top: "-4rem" }}
                     onMouseEnter={() => onShowTip(tooltipKinds.slider)} onMouseLeave={onHideTip}>
-                    <Button focusKey={focusKey} variant="neutral" disabled={locked || percent <= min}
-                        onSelect={() => onChange(Math.max(min, percent - 10))}
-                        style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
-                        −
-                    </Button>
-                    <div style={{ width: "46rem", height: "26rem", boxSizing: "border-box", display: "flex",
-                        alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "14rem",
-                        backgroundColor: "rgba(5,10,14,0.42)", borderWidth: "1rem", borderStyle: "solid",
-                        borderColor: "rgba(78,195,240,0.48)", borderRadius: "3rem" }}>
-                        <span>{percent}%</span>
-                    </div>
-                    <Button focusKey={focusKey} variant="neutral" disabled={locked || percent >= max}
-                        onSelect={() => onChange(Math.min(max, percent + 10))}
-                        style={{ width: "28rem", minWidth: "28rem", height: "26rem", minHeight: "26rem", paddingLeft: "0", paddingRight: "0" }}>
-                        +
-                    </Button>
+                    <PreciseSpeedStepper
+                        displaySpeed={percent}
+                        valueSuffix="%"
+                        sliderMin={min}
+                        sliderMax={max}
+                        locked={locked}
+                        onStep={stepPercent}
+                        onStepHoldStart={startHold}
+                        onStepHoldStop={stopHold}
+                        onStepClickFallback={clickFallback}
+                        preciseStepMouseDownRef={mouseDownRef}
+                    />
                 </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <div style={{ display: "flex", alignItems: "center", minWidth: "112rem", justifyContent: "flex-end" }}>
-                    <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ marginRight: "6rem" }}>
-                        <Button focusKey={focusKey} disabled={busy || !canApply}
-                            onSelect={onApply} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
-                            {text.apply}
+            <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
+                <div style={{ display: "flex", alignItems: "center", width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0 }}>
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.apply)} onMouseLeave={onHideTip} style={{ width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, marginRight: `${SPEED_ACTION_GAP_REM}rem` }}>
+                        <Button focusKey={focusKey} variant="apply" selected={applied} disabled={busy || !canApply || applied}
+                            onSelect={handleApply} style={{ boxSizing: "border-box", width: `${SPEED_APPLY_WIDTH_REM}rem`, minWidth: `${SPEED_APPLY_WIDTH_REM}rem`, maxWidth: `${SPEED_APPLY_WIDTH_REM}rem`, flexShrink: 0, height: "26rem", minHeight: "26rem", paddingLeft: "2rem", paddingRight: "2rem", fontSize: applied ? "12rem" : "14rem", ...(applied ? { opacity: 1 } : {}) }}>
+                            {applied ? appliedLabel : text.apply}
                         </Button>
                     </div>
-                    <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip}>
-                        <Button focusKey={focusKey} variant="neutral" disabled={busy || !canReset}
-                            onSelect={onReset} style={{ minWidth: "53rem", height: "26rem", minHeight: "26rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
-                            {text.reset}
+                    <div onMouseEnter={() => onShowTip(tooltipKinds.reset)} onMouseLeave={onHideTip} style={{ width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, flexShrink: 0 }}>
+                        <Button focusKey={focusKey} variant="metalReset" title={text.reset} selected={reset} disabled={busy || !canReset || reset}
+                            onSelect={handleReset} style={{ boxSizing: "border-box", width: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_BUTTON_WIDTH_REM}rem`, flexShrink: 0, height: "26rem", minHeight: "26rem", paddingLeft: "3rem", paddingRight: "3rem", ...(reset ? { opacity: 1 } : {}) }}>
+                            {reset ? <span style={{ fontSize: "15rem", color: "#FFF0CF" }}>✓</span> : <img src={resetIcon} alt={text.reset} style={{ width: "18rem", height: "18rem", transform: "scaleX(-1)", pointerEvents: "none" }} />}
                         </Button>
                     </div>
                 </div>
             </div>
-            <div style={{ marginTop: "6rem", fontSize: "11rem", lineHeight: "1.3",
+            <div style={{ marginTop: "6rem", fontSize: "12rem", lineHeight: "1.3",
                 color: "rgba(226,236,241,0.78)" }}>
                 {text.description}
             </div>

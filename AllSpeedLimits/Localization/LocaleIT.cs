@@ -55,6 +55,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "Clicca su «non impostato» e scegli un tasto. Funziona anche con ASL chiuso." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Posizione del pulsante del pannello" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Scegli l'angolo superiore destro o sinistro, oppure solo il menu universale dei mod (UMM)." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "In alto a destra + UMM (predefinito)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "In alto a sinistra + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "Solo menu universale dei mod (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "Unità velocità" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "Scegli le unità per il pannello e i cartelli flottanti.\n" +
@@ -83,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Dimensione testo aiuti" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Questo mod permette un testo più grande nelle caselle di aiuto quando passi sulle funzioni dei limiti di velocità.\n" +
-                    "<Predefinito 110%>"
+                    "<Predefinito 115%>"
                 },
 
                 // Double speed display
@@ -181,7 +187,7 @@ namespace RoadRailSpeeds
                     "<Intera città>\n" +
                     "▪ Scegli un gruppo stradale e applica la nuova velocità.\n" +
                     "▪ <Pulsanti rossi>: strade, binari, acqua, percorsi o Tutti cancellano i relativi limiti personalizzati.\n" +
-                    "▪ <Percorsi>: Regola la velocità delle bici su piste ciclabili e percorsi condivisi in tutta la città. 100% = valore del gioco; 200% raddoppia il limite.\n" +
+                    "▪ <Scheda Bici>: Regola la velocità delle bici su piste ciclabili e percorsi condivisi in tutta la città. 100% = valore del gioco; 200% raddoppia il limite.\n" +
                     "▪ I <tratti ciclabili personalizzati> mantengono la velocità.\n" +
                     "▪ <Salva la città> per mantenere le modifiche al caricamento."
                 },

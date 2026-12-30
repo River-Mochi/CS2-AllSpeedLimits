@@ -55,6 +55,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "Haz clic en «sin asignar» y elige una tecla. Funciona también con ASL cerrado." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Ubicación del botón del panel" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Elige la esquina superior derecha o izquierda, o solo el menú universal de mods (UMM)." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "Arriba a la derecha + UMM (predeterminado)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "Arriba a la izquierda + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "Solo menú universal de mods (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "Unidades de velocidad" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "Elige las unidades del panel y los letreros flotantes.\n" +
@@ -83,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Tamaño del texto de ayuda" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Este mod permite texto más grande en los cuadros de ayuda al pasar el cursor sobre las funciones de límite de velocidad.\n" +
-                    "<Predeterminado 110%>"
+                    "<Predeterminado 115%>"
                 },
 
                 // Double speed display
@@ -181,7 +187,7 @@ namespace RoadRailSpeeds
                     "<Toda la ciudad>\n" +
                     "▪ Elige un grupo de carreteras y aplica la nueva velocidad.\n" +
                     "▪ <Botones rojos>: carreteras, vías, agua, caminos o Todo eliminan sus límites personalizados.\n" +
-                    "▪ <Caminos>: Ajusta la velocidad de las bicicletas en vías ciclistas y compartidas de toda la ciudad. 100% = valor del juego; 200% duplica el límite.\n" +
+                    "▪ <Pestaña Bicicletas>: Ajusta la velocidad de las bicicletas en vías ciclistas y compartidas de toda la ciudad. 100% = valor del juego; 200% duplica el límite.\n" +
                     "▪ <Tramos ciclistas personalizados> conservan su velocidad.\n" +
                     "▪ <Guarda la ciudad> para conservar los cambios al cargar."
                 },

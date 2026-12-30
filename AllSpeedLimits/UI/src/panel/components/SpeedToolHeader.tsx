@@ -10,32 +10,32 @@
 // Purpose: Title-bar UI for the speed tool panel.
 
 import { Button, Tooltip } from "cs2/ui";
-import type { Dispatch, MouseEvent, SetStateAction } from "react";
+import { useState, type Dispatch, type MouseEvent, type SetStateAction } from "react";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
-import speedLimitIcon from "../../images/icon-speedlimit30-classic1.svg";
+import speedLimitIcon from "../../images/icon-speedlimit30-brass.svg";
+import { brass } from "../../shared/mechanicalTheme";
+import closeBrassIcon from "../../images/asl-close-brass.svg";
 import bicycleTabIcon from "../../images/asl-bicycle-tab.svg";
-import advisorInfoIcon from "../../images/AdvisorInfoViewWhite.svg";
+import bicycleTabHoverIcon from "../../images/asl-bicycle-tab-hover.svg";
 
 type SpeedToolHeaderProps = {
     title: string;
     speedLimitsTab: string;
+    markingsTab: string;
     allPathsTab: string;
-    activeView: "limits" | "paths";
-    onViewChange: (view: "limits" | "paths") => void;
+    activeView: "limits" | "paths" | "markings";
+    onViewChange: (view: "limits" | "paths" | "markings") => void;
     closeTooltip: string;
     draggableTooltip: string;
     markersTooltip: string;
     speedMarkersHidden: boolean;
     isDragging: boolean;
     isCloseHovered: boolean;
-    isGuideHovered: boolean;
-    isHelpHovered: boolean;
     isMarkersHovered: boolean;
     setIsCloseHovered: Dispatch<SetStateAction<boolean>>;
     setIsGuideHovered: Dispatch<SetStateAction<boolean>>;
-    setIsHelpHovered: Dispatch<SetStateAction<boolean>>;
     setIsMarkersHovered: Dispatch<SetStateAction<boolean>>;
-    onMouseDown: (event: MouseEvent) => void;
+    onMouseDown: (event: MouseEvent, onTap?: () => void) => void;
     onClose: () => void;
     onToggleMarkers: () => void;
     hidePanelTooltip: () => void;
@@ -55,12 +55,9 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
         speedMarkersHidden,
         isDragging,
         isCloseHovered,
-        isGuideHovered,
-        isHelpHovered,
         isMarkersHovered,
         setIsCloseHovered,
         setIsGuideHovered,
-        setIsHelpHovered,
         setIsMarkersHovered,
         onMouseDown,
         onClose,
@@ -69,44 +66,35 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
         showBikesTooltip
     } = props;
 
+    const [hoveredTab, setHoveredTab] = useState<"limits" | "paths" | "markings" | null>(null);
     const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
     const disabledIconColor = "#FFD264";
 
     return (
         <div
-            onMouseDown={onMouseDown}
+            onMouseDown={event => onMouseDown(event)}
             style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 width: "100%",
-                minHeight: "24rem",
+                minHeight: "32rem",
                 cursor: isDragging ? "grabbing" : "grab"
             }}
         >
             <div style={{ display: "flex", alignItems: "center", paddingLeft: "4rem", flex: 1, minWidth: "0", overflow: "hidden" }}>
-                <img
-                    src={speedLimitIcon}
-                    alt=""
-                    onMouseEnter={() => {
-                        hidePanelTooltip();
-                        setIsGuideHovered(true);
-                    }}
-                    onMouseLeave={() => {
-                        setIsGuideHovered(false);
-                    }}
-                    style={{
-                        width: isGuideHovered ? "25rem" : "23rem",
-                        height: isGuideHovered ? "25rem" : "23rem",
-                        marginRight: "5rem",
-                        flexShrink: 0,
-                        marginLeft: "-2rem",
-                        opacity: isGuideHovered ? 1 : 0.92
-                    }}
-                />
-                <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
+                <div
+                    onMouseEnter={() => { hidePanelTooltip(); setIsGuideHovered(true); }}
+                    onMouseLeave={() => setIsGuideHovered(false)}
+                    style={{ width: "27rem", height: "27rem", marginRight: "5rem", flexShrink: 0,
+                        display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                    <img src={speedLimitIcon} alt="" style={{ width: "27rem", height: "27rem", opacity: 0.84, pointerEvents: "none" }} />
+                </div>
+                <div style={{ display: "flex", alignItems: "flex-end", height: "32rem", flex: 1, minWidth: "0", overflow: "hidden" }} title={title} role="tablist">
                     {([
                         ["limits", speedLimitsTab],
+                        ["markings", props.markingsTab],
                         ["paths", allPathsTab]
                     ] as const).map(([view, label]) => (
                         <button
@@ -116,42 +104,56 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                             aria-selected={activeView === view}
                             title={label}
                             aria-label={label}
-                            onMouseDown={(event: MouseEvent) => event.stopPropagation()}
-                            onClick={() => { hidePanelTooltip(); onViewChange(view); }}
-                            onMouseEnter={view === "paths" ? showBikesTooltip : undefined}
-                            onMouseLeave={view === "paths" ? hidePanelTooltip : undefined}
+                            onMouseDown={(event: MouseEvent) => onMouseDown(event, () => { hidePanelTooltip(); onViewChange(view); })}
+                            onKeyDown={event => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    if (!event.repeat) { hidePanelTooltip(); onViewChange(view); }
+                                }
+                            }}
+                            onMouseEnter={() => {
+                                setHoveredTab(view);
+                                if (view === "paths") showBikesTooltip();
+                            }}
+                            onMouseLeave={() => {
+                                setHoveredTab(null);
+                                if (view === "paths") hidePanelTooltip();
+                            }}
                             style={{
-                                color: activeView === view ? "#EFFAFF" : "rgba(218, 235, 244, 0.77)",
+                                color: hoveredTab === view || activeView === view ? brass.bright : "rgba(216,195,151,0.74)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "12rem",
                                 fontWeight: activeView === view ? 700 : 550,
-                                backgroundColor: activeView === view
-                                    ? "rgba(92, 161, 192, 0.22)" : "rgba(92, 161, 192, 0.08)",
-                                borderWidth: "0",
-                                borderStyle: "solid",
+                                backgroundColor: hoveredTab === view ? "rgba(162, 132, 78, 0.22)" : activeView === view
+                                    ? "rgba(162, 132, 78, 0.15)" : "rgba(80, 98, 107, 0.15)",
+                                borderTopWidth: "1rem",
+                                borderTopStyle: "solid",
+                                borderTopColor: activeView === view || hoveredTab === view ? brass.lightEdge : "rgba(193,168,121,0.36)",
                                 position: "relative",
                                 borderTopLeftRadius: "5rem",
                                 borderTopRightRadius: "5rem",
                                 borderBottomLeftRadius: "0",
                                 borderBottomRightRadius: "0",
-                                minHeight: "25rem",
-                                paddingTop: "3rem",
-                                paddingBottom: "4rem",
-                                paddingLeft: "4rem",
-                                paddingRight: "4rem",
-                                marginRight: view === "limits" ? "3rem" : "0",
+                                height: "28rem",
+                                minHeight: "28rem",
+                                boxSizing: "border-box",
+                                paddingTop: "2rem",
+                                paddingBottom: "2rem",
+                                paddingLeft: "6rem",
+                                paddingRight: "6rem",
+                                marginRight: view === "paths" ? "0" : "4rem",
                                 flexShrink: 1,
                                 minWidth: "0",
                                 maxWidth: "135rem",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
                                 whiteSpace: "nowrap",
-                                cursor: "pointer"
+                                cursor: isDragging ? "grabbing" : "pointer"
                             }}
                         >
-                            {view === "paths" ? <img src={bicycleTabIcon} alt="" style={{ width: "23rem", height: "19rem", flexShrink: 0, pointerEvents: "none" }} /> : label}
+                            {view === "paths" ? <img src={hoveredTab === view ? bicycleTabHoverIcon : bicycleTabIcon} alt="" style={{ width: "27rem", height: "23rem", opacity: hoveredTab === view || activeView === view ? 1 : 0.70, flexShrink: 0, pointerEvents: "none" }} /> : label}
                             {activeView === view && (
                                 <span style={{
                                     position: "absolute",
@@ -159,7 +161,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                                     right: "0",
                                     bottom: "0",
                                     height: "2rem",
-                                    backgroundColor: "rgba(255, 255, 255, 0.48)",
+                                    backgroundColor: "#64B9C6",
                                     pointerEvents: "none"
                                 }} />
                             )}
@@ -168,7 +170,7 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                 </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", flexShrink: 0, minWidth: "80rem" }}>
+            <div style={{ display: "flex", alignItems: "center", flexShrink: 0, minWidth: "58rem" }}>
                 <Button
                     as="button"
                     focusKey={focusDisabled}
@@ -182,14 +184,14 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                     onMouseLeave={() => setIsMarkersHovered(false)}
                     style={{
                         position: "relative",
-                        backgroundColor: speedMarkersHidden && isMarkersHovered ? "rgba(245, 188, 64, 0.18)" : isMarkersHovered ? "rgba(120, 190, 220, 0.14)" : "transparent",
+                        backgroundColor: speedMarkersHidden ? "rgba(245, 188, 64, 0.18)" : isMarkersHovered ? "rgba(120, 190, 220, 0.14)" : "transparent",
                         borderWidth: "0",
                         borderStyle: "solid",
                         borderColor: "rgba(255, 255, 255, 0)",
                         borderRadius: "50%",
-                        width: "26rem",
-                        height: "26rem",
-                        minHeight: "26rem",
+                        width: "30rem",
+                        height: "30rem",
+                        minHeight: "30rem",
                         boxSizing: "border-box",
                         display: "flex",
                         alignItems: "center",
@@ -203,53 +205,14 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                     }}
                 >
                     <span style={{
-                        fontSize: isMarkersHovered ? "19rem" : "17rem",
+                        fontSize: "17rem",
                         fontWeight: 700,
                         lineHeight: "1",
-                        color: speedMarkersHidden ? disabledIconColor : "#FFFFFF",
+                        color: speedMarkersHidden ? disabledIconColor : brass.text,
                         opacity: speedMarkersHidden ? 1 : isMarkersHovered ? 0.96 : 0.64,
                         pointerEvents: "none"
                     }}>№</span>
                 </Button>
-
-                <div
-                    onMouseEnter={() => {
-                        hidePanelTooltip();
-                        setIsHelpHovered(true);
-                    }}
-                    onMouseLeave={() => setIsHelpHovered(false)}
-                    style={{
-                        backgroundColor: isHelpHovered ? "rgba(120, 190, 220, 0.14)" : "transparent",
-                        borderWidth: "0",
-                        borderStyle: "solid",
-                        borderColor: "rgba(255, 255, 255, 0)",
-                        borderRadius: "50%",
-                        width: "28rem",
-                        height: "28rem",
-                        minHeight: "28rem",
-                        boxSizing: "border-box",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: isDragging ? "grabbing" : "grab",
-                        paddingTop: "0",
-                        paddingRight: "0",
-                        paddingBottom: "0",
-                        paddingLeft: "0",
-                        marginRight: "1rem"
-                    }}
-                >
-                    <img
-                        src={advisorInfoIcon}
-                        alt=""
-                        style={{
-                            width: isHelpHovered ? "26rem" : "24.5rem",
-                            height: isHelpHovered ? "26rem" : "24.5rem",
-                            opacity: isHelpHovered ? 0.96 : 0.64,
-                            pointerEvents: "none"
-                        }}
-                    />
-                </div>
 
                 <Tooltip tooltip={closeTooltip} direction="up">
                     <Button
@@ -260,12 +223,12 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                         onMouseEnter={() => setIsCloseHovered(true)}
                         onMouseLeave={() => setIsCloseHovered(false)}
                         style={{
-                            backgroundColor: isCloseHovered ? "rgba(255, 255, 255, 0.12)" : "transparent",
+                            backgroundColor: isCloseHovered ? "rgba(216,195,151,0.22)" : "rgba(216,195,151,0.09)",
                             borderWidth: "0",
                             borderStyle: "solid",
-                            width: "24rem",
-                            height: "24rem",
-                            minHeight: "24rem",
+                            width: "26rem",
+                            height: "26rem",
+                            minHeight: "26rem",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -279,13 +242,13 @@ export const SpeedToolHeader = (props: SpeedToolHeaderProps) => {
                         }}
                     >
                         <img
-                            src="Media/Glyphs/Close.svg"
+                            src={closeBrassIcon}
                             alt=""
                             style={{
-                                width: isCloseHovered ? "14rem" : "13rem",
-                                height: isCloseHovered ? "14rem" : "13rem",
-                                filter: "brightness(0) invert(1)",
-                                opacity: isCloseHovered ? 1 : 0.45
+                                width: "13rem",
+                                height: "13rem",
+                                opacity: isCloseHovered ? 0.96 : 0.64,
+                                pointerEvents: "none"
                             }}
                         />
                     </Button>

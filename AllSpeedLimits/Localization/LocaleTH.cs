@@ -54,6 +54,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "คลิก «ยังไม่ตั้งค่า» แล้วเลือกปุ่ม ใช้ได้แม้ปิดหน้าต่าง ASL" },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "ตำแหน่งปุ่มแผง" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "เลือกมุมขวาบนหรือซ้ายบน หรือใช้เฉพาะเมนูม็อดสากล (UMM)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "ขวาบน + UMM (ค่าเริ่มต้น)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "ซ้ายบน + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "เฉพาะเมนูม็อดสากล (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "หน่วยความเร็ว" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "เลือกหน่วยในแผงและป้ายลอย\n" +
@@ -82,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "ขนาดข้อความช่วยเหลือ" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "ม็อดนี้ขยายข้อความในกล่องคำแนะนำเมื่อชี้เมาส์ที่ฟีเจอร์จำกัดความเร็วได้\n" +
-                    "<ค่าเริ่มต้น 110%>"
+                    "<ค่าเริ่มต้น 115%>"
                 },
 
                 // Double speed display
@@ -180,7 +186,7 @@ namespace RoadRailSpeeds
                     "<ทั้งเมือง>\n" +
                     "▪ เลือกกลุ่มถนนแล้วใช้ความเร็วใหม่\n" +
                     "▪ <ปุ่มคืนค่าสีแดง>: ถนน ราง ทางน้ำ ทางเดิน หรือทั้งหมด ล้างความเร็วที่ตั้งเองตามประเภท\n" +
-                    "▪ <ทางเดิน>: ตั้งค่าความเร็วจำกัดของจักรยานบนทางจักรยานและทางที่ใช้ร่วมกับคนเดินทั่วเมือง 100% = ค่าเริ่มต้น 200% = ขีดจำกัดสองเท่า\n" +
+                    "▪ <แท็บจักรยาน>: ตั้งค่าความเร็วจำกัดของจักรยานบนทางจักรยานและทางที่ใช้ร่วมกับคนเดินทั่วเมือง 100% = ค่าเริ่มต้น 200% = ขีดจำกัดสองเท่า\n" +
                     "▪ <ค่ารายช่วงของทางจักรยาน> มีความสำคัญกว่า\n" +
                     "▪ <บันทึกเมือง> เพื่อเก็บการแก้ไขเมื่อโหลดใหม่"
                 },

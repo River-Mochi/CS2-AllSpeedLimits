@@ -54,6 +54,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "Clique em «não definido» e escolha uma tecla. Funciona mesmo com o ASL fechado." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Localização do botão do painel" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Escolha o canto superior direito ou esquerdo, ou apenas o menu universal de mods (UMM)." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "Canto superior direito + UMM (predefinição)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "Canto superior esquerdo + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "Apenas menu universal de mods (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "Unidades de velocidade" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "Escolhe as unidades do painel e dos sinais flutuantes.\n" +
@@ -82,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Tamanho do texto de ajuda" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Este mod permite texto maior nas caixas de ajuda ao passar o cursor sobre funções de limite de velocidade.\n" +
-                    "<Predefinição 110%>"
+                    "<Predefinição 115%>"
                 },
 
                 // Double speed display
@@ -180,7 +186,7 @@ namespace RoadRailSpeeds
                     "<Cidade inteira>\n" +
                     "▪ Escolha um grupo de vias e aplique a nova velocidade.\n" +
                     "▪ <Botões vermelhos>: vias, carris, água, caminhos ou Todos limpam os ajustes correspondentes.\n" +
-                    "▪ <Caminhos>: Ajuste a velocidade das bicicletas nas ciclovias e vias partilhadas de toda a cidade. 100% = padrão do jogo; 200% duplica o limite.\n" +
+                    "▪ <Separador Bicicletas>: Ajuste a velocidade das bicicletas nas ciclovias e vias partilhadas de toda a cidade. 100% = padrão do jogo; 200% duplica o limite.\n" +
                     "▪ <Ajustes individuais> nas ciclovias têm prioridade.\n" +
                     "▪ <Guarde a cidade> para manter as alterações ao carregar."
                 },

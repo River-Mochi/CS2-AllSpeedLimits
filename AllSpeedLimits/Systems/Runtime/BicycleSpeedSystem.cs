@@ -63,7 +63,7 @@ namespace RoadRailSpeeds.Systems
             Enabled = mode == GameMode.Game && (TuningEnabled || m_OwnedValues.Count != 0);
             if (mode == GameMode.Game && !Enabled)
             {
-                LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter tuning disabled; no prefab writes.");
+                LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter tuning is off; game speeds left unchanged.");
             }
         }
 
@@ -168,7 +168,7 @@ namespace RoadRailSpeeds.Systems
                     m_OwnedValues.Remove(entity);
                 }
 
-                LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter speed: {percent}% prefabs={eligible} changed={changed}.");
+                LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter speed: {percent}% of vanilla; adjusted {changed:N0} of {eligible:N0} eligible vehicle prefabs.");
             }
             catch (System.Exception exception)
             {
@@ -251,7 +251,7 @@ namespace RoadRailSpeeds.Systems
             }
 
             m_OwnedValues.Clear();
-            LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter tuning disabled: restoredPrefabs={restored}, externalFieldsPreserved={externalFieldsPreserved}.");
+            LogUtils.Info(() => $"{Mod.ModTag} Bicycle and scooter tuning off; restored {restored:N0} vehicle prefabs and preserved {externalFieldsPreserved:N0} fields changed externally.");
         }
 
         public void LogBicycleReport()

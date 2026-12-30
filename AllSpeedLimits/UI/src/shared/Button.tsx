@@ -14,11 +14,14 @@
 import React, { CSSProperties, useState } from "react";
 import { Button as VanillaButton } from "cs2/ui";
 import type { FocusKey } from "cs2/ui";
+import { raisedStepperSurface } from "./mechanicalTheme";
 
-type ButtonVariant = "default" | "neutral" | "city" | "danger";
+type ButtonVariant = "default" | "neutral" | "city" | "danger" | "stepper" | "apply" | "metalReset" | "cityReset";
 
 type ButtonProps = {
     selected?: boolean;
+    "aria-label"?: string;
+    "aria-pressed"?: boolean;
     disabled?: boolean;
     style?: CSSProperties;
     className?: string;
@@ -32,6 +35,15 @@ type ButtonProps = {
 };
 
 const getColors = (variant: ButtonVariant, selected: boolean, hovered: boolean) => {
+    if (variant === "cityReset") {
+        return { backgroundColor: selected ? "#795342" : hovered ? "#684940" : "#553936", borderColor: hovered || selected ? "rgba(193,168,121,0.72)" : "transparent" };
+    }
+    if (variant === "apply" || variant === "metalReset") {
+        return {
+            backgroundColor: variant === "apply" ? (selected ? "#367D91" : hovered ? "#31788A" : "rgba(42,166,203,0.52)") : (selected ? "#4B5B60" : hovered ? "#53636B" : "rgba(255,255,255,0.08)"),
+            borderColor: hovered ? "#E8CCA0" : "#C1A879"
+        };
+    }
     if (variant === "danger") {
         return {
             backgroundColor: selected ? "rgba(183, 96, 96, 0.82)" : hovered ? "rgba(169, 90, 90, 0.82)" : "rgba(142, 71, 71, 0.72)",
@@ -42,7 +54,7 @@ const getColors = (variant: ButtonVariant, selected: boolean, hovered: boolean) 
     if (variant === "city") {
         return {
             backgroundColor: selected ? "rgba(207, 148, 59, 0.86)" : hovered ? "rgba(200, 137, 47, 0.86)" : "rgba(168, 111, 34, 0.78)",
-            borderColor: selected ? "rgba(255, 255, 255, 0.38)" : hovered ? "rgba(255, 241, 214, 0.48)" : "rgba(255, 255, 255, 0)"
+            borderColor: selected || hovered ? "rgba(193,168,121,0.72)" : "transparent"
         };
     }
 
@@ -89,6 +101,8 @@ export const Button = (props: ButtonProps) => {
             as="button"
             focusKey={focusKey as FocusKey}
             selected={selected}
+            aria-label={props["aria-label"]}
+            aria-pressed={props["aria-pressed"]}
             disabled={disabled}
             className={className}
             // Empty theme class strips the default game button styling so our inline styles win;
@@ -118,13 +132,14 @@ export const Button = (props: ButtonProps) => {
                 borderColor: colors.borderColor,
                 borderRadius: "4rem",
                 backgroundColor: colors.backgroundColor,
-                color: "#fff",
+                color: variant === "cityReset" ? (hovered && !disabled ? "#E8D2A9" : "#D3BE9B") : variant === "apply" || variant === "metalReset" ? "#FFF0CF" : "#fff",
                 fontSize: "14rem",
                 fontWeight: 700,
                 cursor: disabled ? "default" : "pointer",
                 whiteSpace: "nowrap",
                 lineHeight: "1",
                 opacity: disabled ? 0.5 : 1,
+                ...(variant === "stepper" ? raisedStepperSurface(disabled, hovered && !disabled) : {}),
                 ...style
             }}
         >

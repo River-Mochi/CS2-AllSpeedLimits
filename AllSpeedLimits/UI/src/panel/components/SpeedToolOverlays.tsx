@@ -36,8 +36,8 @@ type SpeedToolOverlaysProps = {
     markersTooltipText: string;
     expandAllTooltipText: string;
     speedMarkersHidden: boolean;
+    roadsideHidden: Record<"hideSpeedPaint" | "hideStreetNameSigns" | "hideRoadsideSpeedSigns" | "hideLaneArrows", boolean>;
     isGuideHovered: boolean;
-    isHelpHovered: boolean;
     isMarkersHovered: boolean;
     getRoadGroupTooltip: (kind: PanelTooltipKind) => RoadGroupTooltip | null;
 };
@@ -53,8 +53,8 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         markersTooltipText,
         expandAllTooltipText,
         speedMarkersHidden,
+        roadsideHidden,
         isGuideHovered,
-        isHelpHovered,
         isMarkersHovered,
         getRoadGroupTooltip
     } = props;
@@ -154,6 +154,15 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
                 topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 24);
             }
             content = renderTooltipBlock("", [text.tooltips.draggable]);
+        } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideLaneArrows") {
+            maxWidth = "237rem";
+            content = renderTooltipBlock(text.panel[panelTooltip], [roadsideHidden[panelTooltip] ? text.panel.roadsideHidden : text.panel.roadsideShown, text.tooltips[panelTooltip]]);
+        } else if (panelTooltip === "roadsideCount") {
+            maxWidth = "237rem";
+            if (panelBounds?.bottom !== undefined) {
+                topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 52);
+            }
+            content = renderTooltipBlock(text.panel.roadsideInitialAffected, [text.panel.roadsideCountTip]);
         } else if (panelTooltip === "bikesTab") {
             content = renderTooltipBlock(text.panel.allPathsTab, []);
         } else if (panelTooltip === "bicycleTuning") {
@@ -167,7 +176,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
             content = renderTooltipBlock("", text.panel.bicycle.resetTooltip.split("\n"));
         } else if (panelTooltip === "pathSlider") {
             maxWidth = "240rem";
-            content = renderTooltipBlock("", [text.panel.allPaths.sliderTooltip]);
+            content = renderTooltipBlock("", text.panel.allPaths.sliderTooltip.split("\n"));
         } else if (panelTooltip === "pathApply") {
             maxWidth = "215rem";
             content = renderTooltipBlock("", [text.panel.allPaths.applyTooltip]);
@@ -215,7 +224,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
 
     return (
         <>
-            {(isGuideHovered || isHelpHovered) && (
+            {isGuideHovered && (
                 <PanelSideTooltip
                     visible={true}
                     panelBounds={panelBounds}

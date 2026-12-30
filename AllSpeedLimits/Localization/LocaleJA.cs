@@ -55,6 +55,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "「未設定」をクリックしてキーを割り当てます。ASLを閉じていても使用できます。" },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "パネルボタンの位置" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "右上または左上、もしくはユニバーサルMODメニュー（UMM）のみを選択します。" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "右上 + UMM（既定）" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "左上 + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "ユニバーサルMODメニュー（UMM）のみ" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "速度単位" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "パネルと浮動標識の単位を選びます。\n" +
@@ -83,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "ヘルプ文字サイズ" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "速度制限機能にカーソルを合わせた時のヘルプ文字を大きくできます。\n" +
-                    "<既定 110%>"
+                    "<既定 115%>"
                 },
 
                 // Double speed display
@@ -181,7 +187,7 @@ namespace RoadRailSpeeds
                     "<市内全体>\n" +
                     "▪ 道路グループを選び、新しい速度を適用。\n" +
                     "▪ <赤いリセットボタン>：道路、線路、水路、経路、全ての個別設定を解除。\n" +
-                    "▪ <経路タブ>：市内全体の自転車道と歩行者・自転車共用道で、自転車の制限速度を設定。100% = ゲーム標準、200%で2倍。\n" +
+                    "▪ <自転車タブ>：市内全体の自転車道と歩行者・自転車共用道で、自転車の制限速度を設定。100% = ゲーム標準、200%で2倍。\n" +
                     "▪ 自転車道の<個別設定>を優先。\n" +
                     "▪ 変更後は<セーブ>して再ロード時に保持。"
                 },

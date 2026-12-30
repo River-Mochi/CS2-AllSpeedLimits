@@ -14,9 +14,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "../../shared/Button";
 import { Slider } from "../../slider/slider";
+import { SPEED_STEPPER_WIDTH_REM, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_ACTION_GAP_REM, SPEED_APPLY_WIDTH_REM } from "../constants";
 // Game's own reset-arrow icon. Its arrow curls clockwise as-shipped; mirrored horizontally below
 // (scaleX(-1)) so it reads as counter-clockwise, the more common "revert/reset" convention.
-import resetIcon from "../../images/Reset_Button.svg";
+import resetIcon from "../../images/asl-reset-brass.svg";
 
 type MainSpeedSectionProps = {
     focusKey: unknown;
@@ -30,7 +31,6 @@ type MainSpeedSectionProps = {
     hasSelection: boolean;
     isApplying: boolean;
     isResetting: boolean;
-    stepperWidthRem: number;
     stepper: ReactNode;
     onApplyMouseEnter?: () => void;
     onResetMouseEnter?: () => void;
@@ -53,7 +53,6 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
         hasSelection,
         isApplying,
         isResetting,
-        stepperWidthRem,
         stepper,
         onApplyMouseEnter,
         onResetMouseEnter,
@@ -65,14 +64,14 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
 
     const [resetHovered, setResetHovered] = useState(false);
     const controlHeight = "26rem";
-    const resetWidthRem = 28;
-    const controlGapRem = 6;
-    const applyWidthRem = stepperWidthRem - resetWidthRem - controlGapRem;
+    const resetWidthRem = SPEED_STEPPER_BUTTON_WIDTH_REM;
+    const controlGapRem = SPEED_ACTION_GAP_REM;
+    const applyWidthRem = SPEED_APPLY_WIDTH_REM;
 
     return (
         <div style={{ marginBottom: "8rem" }}>
             {/* Row 1: slider with min/max labels and precise stepper. */}
-            <div style={{ display: "flex", alignItems: "center", marginBottom: "8rem" }}>
+            <div style={{ display: "flex", alignItems: "center", width: "100%", marginBottom: "8rem" }}>
                 <div style={{ flex: 1, minWidth: "0", marginRight: "8rem" }}>
                     <Slider
                         start={sliderMin}
@@ -92,48 +91,54 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
                         <span>{sliderMax} {unitLabel}</span>
                     </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0 }}>
                     {stepper}
 
                 </div>
             </div>
             {/* Row 2: Apply and Reset are adjacent, away from the stepper. */}
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <Button
-                    focusKey={focusKey}
-                    selected={isApplying}
-                    disabled={!hasSelection || isApplying}
-                    onSelect={onApply}
-                    onMouseEnter={onApplyMouseEnter}
-                    onMouseLeave={onControlMouseLeave}
-                    style={{
-                        width: `${applyWidthRem}rem`,
-                        minWidth: `${applyWidthRem}rem`,
-                        minHeight: controlHeight,
-                        height: controlHeight,
-                        boxSizing: "border-box",
-                        paddingTop: "0",
-                        paddingRight: "0",
-                        paddingBottom: "0",
-                        paddingLeft: "0",
-                        fontSize: "15rem",
-                        fontWeight: 800
-                    }}
-                >
-                    {applyButtonText}
-                </Button>
+            <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
+                <div style={{ display: "flex", width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0 }}>
+                    <Button
+                        focusKey={focusKey}
+                        variant="apply"
+                        selected={isApplying}
+                        disabled={!hasSelection || isApplying}
+                        onSelect={onApply}
+                        onMouseEnter={onApplyMouseEnter}
+                        onMouseLeave={onControlMouseLeave}
+                        style={{
+                            width: `${applyWidthRem}rem`,
+                            minWidth: `${applyWidthRem}rem`,
+                            maxWidth: `${applyWidthRem}rem`,
+                            flexShrink: 0,
+                            minHeight: controlHeight,
+                            height: controlHeight,
+                            boxSizing: "border-box",
+                            paddingTop: "0",
+                            paddingRight: "0",
+                            paddingBottom: "0",
+                            paddingLeft: "0",
+                            fontSize: "15rem",
+                            fontWeight: 800
+                        }}
+                    >
+                        {applyButtonText}
+                    </Button>
                     <Button
                         focusKey={focusKey}
                         selected={isResetting}
                         disabled={!hasSelection || isResetting}
                         onSelect={onReset}
-                        variant="neutral"
+                        variant="metalReset"
                         title={resetTitle}
                         onMouseEnter={() => { setResetHovered(true); onResetMouseEnter?.(); }}
                         onMouseLeave={() => { setResetHovered(false); onControlMouseLeave?.(); }}
                         style={{
                             width: `${resetWidthRem}rem`,
                             minWidth: `${resetWidthRem}rem`,
+                            maxWidth: `${resetWidthRem}rem`,
+                            flexShrink: 0,
                             minHeight: controlHeight,
                             height: controlHeight,
                             marginLeft: `${controlGapRem}rem`,
@@ -146,7 +151,7 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
                         }}
                     >
                         {isResetting ? (
-                            <span style={{ fontSize: "15rem", fontWeight: "bold", color: "#fff" }}>✓</span>
+                            <span style={{ fontSize: "15rem", fontWeight: "bold", color: "#FFF0CF" }}>✓</span>
                         ) : (
                             <img
                                 src={resetIcon}
@@ -164,6 +169,7 @@ export const MainSpeedSection = (props: MainSpeedSectionProps) => {
                             />
                         )}
                     </Button>
+                </div>
             </div>
         </div>
     );

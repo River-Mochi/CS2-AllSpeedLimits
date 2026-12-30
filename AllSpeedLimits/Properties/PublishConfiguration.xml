@@ -13,11 +13,9 @@
 ## Adjust All Speed Limits
 ...and Invisible roads and Paths now too 🥳
 
-自由调整全路网限速，隐形道路也能改！ 中文详情见下方 ↓
-
 Is a powerful, easy toolkit to fine-tune how fast vehicles travel on any network type.
 
-Open ASL, then click a road or any network to open the full panel.
+Open ASL, then click a road or any network to open the full panel. Choose the launcher location in Options.
 
 ## 🌄 Key Features
 
@@ -34,6 +32,21 @@ Open ASL, then click a road or any network to open the full panel.
 - **Bikes tab (bicycle icon):** Adjust bicycle speed limits citywide on bike-only and mixed paths. Individual bike path edits override the citywide slider.
 - **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
+
+### Roadside tab — whole city
+
+- Hide street name signs and poles.
+- Hide roadside speed limit signs and poles.
+- Hide painted speed limit numbers on roads.
+- Hide painted lane direction arrows.
+
+- **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
+- **Performance:** Existing objects refresh in small batches, then the system goes idle — even while items are hidden.
+- **Save-safe:** Visibility preferences are stored in mod settings, not in the city save. Loading without ASL restores normal visibility.
+
+The initial hidden total is a snapshot, not a live count.
+
+These visibility controls do not change speed limits or traffic rules. No road regeneration.
 
 ## Important
 
@@ -66,45 +79,19 @@ Huge appreciation hugs and waves to everyone
 
 Languages
 
-English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Português (Portugal), Türkçe, ไทย Thai, Tiếng Việt, 日本語, 한국어, 简体中文, 繁體中文.
+English, Français, Deutsch, Español, Italiano, Polski, Português (Brasil), Português (Portugal), Türkçe, ไทย Thai, Tiếng Việt, 日本語, 한국어, 简体中文, 繁體中文, Українська.
 
 ┌─────────────────────────────────────────────────────┐
 
 ### 全路网限速调整
 
-自由调整城市中各类道路和交通线路的限速！
+原版限速不够灵活？ASL 让你轻松调整道路、铁路、航道、自行车道及隐形道路的限速！单击或拖动选择路段，也能批量调整全城限速。
 
-打开 ASL，点击任意道路即可进入操作面板。支持简体中文界面和提示。
+还可独立隐藏路名牌、限速牌、路面限速数字和车道箭头，让城市画面更清爽。只隐藏、不删除，不改变交通规则。
 
-### 🌄 主要功能
+操作简单，支持中文界面和提示。可安全卸载；如需恢复原版限速，请先重置并保存城市。
 
-- **单击选择路段，拖动批量选择。** 轻松修改限速。
-- 🚗 **道路** 🚊 **有轨电车** 🚆 **铁路** 🚇 **地铁** ⛵ **航道** 🚲 **自行车道**
-- 👁 **隐形道路：** 显示并修改隐形道路和自行车道。在模组选项中设置快捷键，无需打开 ASL 面板即可显示隐形路网。
-
-### 附加功能
-
-- **自行车标签页（自行车图标）：** 调整全城自行车道和人行与自行车共用道上的自行车限速。单独设置的路段限速优先。
-- **自行车标签页：** 可调整自行车和电动滑板车速度。默认关闭，以避免与其他车辆速度模组产生潜在冲突。
-- **游戏选项菜单：** 个人车辆统计（汽车和自行车），来自已停止维护的 Bikes + Paths 模组。
-
-### 使用须知
-
-- 如已安装旧模组 Road Speed Adjuster（RSA），请先卸载（去年已停止维护）。
-- 如已安装 Bikes + Paths 模组（已停止维护），请先卸载，无需重置。
-- 车辆实际速度仍受车型最高速度限制。
-- **可安全卸载。** 已修改的路段限速会保留。如需恢复原版限速，请使用重置按钮并保存城市。
-- **轻量高效：** 统计仅在面板打开时运行，路径限速调整完成后即休眠。
-
-### ❤️ 支持与反馈
-
-欢迎点击右上角的 👍 点赞支持！免费分享，无需捐款。
-
-问题反馈：[Discord](https://discord.gg/gwXgvtyhjc) | [GitHub](https://github.com/River-Mochi/CS2-AllSpeedLimits) | [Forum](https://forum.paradoxplaza.com/forum/threads/adjust-all-speed-limits.1933054/)
-
-模组作者：River-mochi
-
-感谢所有参与测试和提供反馈的玩家！
+模组作者：River-Mochi。喜欢的话，请点击右上角 👍 点赞支持！
 
 tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invisible roads, invisible paths
 </LongDescription>
@@ -112,7 +99,8 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <Thumbnail Value="Properties/thumbnail-asmithphoto01.jpg" />
 <!--Screenshot, can be set multiple times-->
 <Screenshot Value="Properties/10-image-EN.jpg" />
-<Screenshot Value="Properties/15-image-MiniPanel.jpg" />
+<Screenshot Value="Properties/20-image-Roadside-EN.jpg" />
+<Screenshot Value="Properties/25-image-MiniPanel-water01.jpg" />
 <Screenshot Value="Properties/28-image-Invisible.jpg" />
 <Screenshot Value="Properties/30-image-CN-FR.jpg" />
 <!--Tag, can be set multiple times-->
@@ -120,7 +108,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="" />
 <!--Version of the mod-->
-<ModVersion Value="1.3.3" />
+<ModVersion Value="1.4.0" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.7.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -129,11 +117,11 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Updated for game version 1.7.0
-- New bicycle tab combines bike path and bicycle/scooter speed controls.
-- Removed pedestrian path slider because vanilla pathfinding overrides it.
-- Improved compatibility with other vehicle-speed mods.
-- Minor internal refactor.
+- New Roadside tab: hide all street name signs, speed signs, painted road speeds and lane arrows.
+   - Once all signs initially updated, the mod is idle as the flag off easily tells vanilla not to place more.
+- Choose the panel button location: top right (default), top left, or Universal Mod Menu only.
+- New Warm Brass UI, Steampunk theme. More themes in the future.
+- Added Ukrainian translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

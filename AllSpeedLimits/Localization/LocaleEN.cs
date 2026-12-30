@@ -55,6 +55,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "Click 'not set', then press a shortcut. Works anywhere in the city, even with ASL closed. Leave unassigned to disable." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Panel button location" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Choose where the ASL button appears. The Universal Mod Menu (UMM) is always available from the Paradox icon at the bottom right." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "Top right + UMM (default)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "Top left + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "Universal mod menu only (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "Speed Units" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "Choose panel and floating sign units.\n" +
@@ -83,7 +89,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Tooltip Text Size" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "This mod allows bigger text in the hint boxes while hovering speed limit features.\n" +
-                    "<Default 110%>" },
+                    "<Default 115%>" },
 
                 // Double speed display
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.DoubleSpeedDisplay)), "Show Game Doubled Speeds" },
@@ -179,7 +185,7 @@ namespace RoadRailSpeeds
                     "<Whole City>\n" +
                     "▪ Choose a road group, then apply New speed to that group.\n" +
                     "▪ <Red reset buttons>: Roads, Rails, Water, Paths or All clear related custom speeds.\n" +
-                    "▪ <Paths Tab>: Set bike speed limits citywide on bike and mixed paths. 100% = game default; 200% doubles the limit.\n" +
+                    "▪ <Bike tab>: Set bike speed limits citywide on bike and mixed paths. 100% = game default; 200% doubles the limit.\n" +
                     "▪ <Custom Bike edits>: individual bike segments keep their own speed, overriding the global slider.\n" +
                     "▪ <Save city> after changes to keep them when reloading."
                 },

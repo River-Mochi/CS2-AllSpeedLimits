@@ -24,6 +24,15 @@ import {
     SYNC_SLIDER_WITH_SELECTION,
     PANEL_SLIDER_INCREMENT,
     TOOLTIP_FONT_SCALE,
+    HIDE_SPEED_PAINT,
+    ROADSIDE_INITIAL_AFFECTED,
+    SetHideSpeedPaint,
+    HIDE_STREET_NAME_SIGNS,
+    SetHideStreetNameSigns,
+    HIDE_ROADSIDE_SPEED_SIGNS,
+    HIDE_LANE_ARROWS,
+    SetHideRoadsideSpeedSigns,
+    SetHideLaneArrows,
     HIDE_SPEED_MARKERS,
     UNIT_MODE,
     CITY_CAR_TOTAL,
@@ -49,6 +58,7 @@ import {
     CITY_APPLY_TOTAL,
     SELECTION_CLICK_X,
     SELECTION_CLICK_Y,
+    LAST_PANEL_TAB,
     SELECTION_INFO_EXPANDED,
     SLIDER_EXPANDED,
     WHOLE_CITY_EXPANDED,
@@ -66,6 +76,7 @@ import {
     ToggleUnit,
     SetPanelSpeedUnit,
     SetHideSpeedMarkers,
+    SetLastPanelTab,
     SetSelectionInfoExpanded,
     SetSliderExpanded,
     SetWholeCityExpanded,
@@ -89,11 +100,21 @@ import { useText } from "../shared/localization";
 import { Button } from "../shared/Button";
 import expandCollapseAllIcon from "../images/icon-expandCollapseAll.svg";
 import dragGripIcon from "../images/asl-drag-grip.svg";
+import markingIcon0 from "../images/marking-street-name.svg";
+import markingIcon1 from "../images/marking-speed-paint.svg";
+import markingIcon2 from "../images/marking-speed-sign.svg";
+import arrowIcon from "../images/marking-arrow.svg";
 import { useSafeBinding } from "../shared/useSafeBinding";
+import gripBike from "../images/asl-grip-bike.svg";
+import switchOn from "../images/asl-switch-on.svg";
+import switchOff from "../images/asl-switch-off.svg";
+import brassKnob from "../images/asl-brass-knob.svg";
+import blueKnob from "../images/asl-blue-knob.svg";
+import { brass } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
 import { CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
-import { PANEL_CLICK_OFFSET_PX, PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_BUTTON_WIDTH_REM, SPEED_STEPPER_NUMBER_WIDTH_REM, SPEED_STEPPER_WIDTH_REM } from "./constants";
+import { PANEL_CLICK_OFFSET_PX, PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_WIDTH_REM } from "./constants";
 import { CityActionModal } from "./components/CityActionModal";
 import { PresetControls } from "./components/PresetControls";
 import { MainSpeedSection } from "./components/MainSpeedSection";
@@ -106,6 +127,10 @@ import { TargetSpeedUnitToggleButton } from "./components/TargetSpeedUnitToggleB
 import { SpeedToolOverlays } from "./components/SpeedToolOverlays";
 import { WholeCityStatsSection } from "./components/WholeCityStatsSection";
 import type { CityActionInfo, CityActionKind, PanelTooltipKind, RoadGroupKind } from "./types";
+
+type SpeedToolView = "limits" | "paths" | "markings";
+
+const viewFromTab = (tab: number): SpeedToolView => tab === 1 ? "markings" : tab === 2 ? "paths" : "limits";
 
 export const SpeedToolWindow = () => {
     const TEXT = useText().inCity;
@@ -124,16 +149,24 @@ export const SpeedToolWindow = () => {
     const globalPathBusy = useSafeBinding(GLOBAL_PATH_BUSY, false);
     const globalPathProcessed = useSafeBinding(GLOBAL_PATH_PROCESSED, 0);
     const globalPathTotal = useSafeBinding(GLOBAL_PATH_TOTAL, 0);
-    const [activeView, setActiveView] = useState<"limits" | "paths">("limits");
+    const savedPanelTab = useSafeBinding(LAST_PANEL_TAB, 0);
+    const [activeView, setView] = useState<SpeedToolView>(() => viewFromTab(savedPanelTab));
+    useEffect(() => {
+        setView(viewFromTab(savedPanelTab));
+    }, [savedPanelTab]);
+    const setActiveView = (view: SpeedToolView): void => {
+        setView(view);
+        const tab = view === "markings" ? 1 : view === "paths" ? 2 : 0;
+        // The C# handler saves only when the preference actually changes.
+        SetLastPanelTab(tab);
+    };
     const [pendingPathPercent, setPendingPathPercent] = useState(100);
     useEffect(() => {
         setPendingPathPercent(savedPathPercent);
     }, [savedPathPercent]);
 
     useEffect(() => {
-        if (!toolActive) {
-            setActiveView("limits");
-        } else if (allPathsOpen) {
+        if (toolActive && allPathsOpen) {
             setActiveView("paths");
         }
     }, [toolActive, allPathsOpen]);
@@ -150,7 +183,12 @@ export const SpeedToolWindow = () => {
     const vanillaSpeedMixed = useSafeBinding(VANILLA_SPEED_MIXED, false);
     const syncSliderWithSelection = useSafeBinding(SYNC_SLIDER_WITH_SELECTION, true);
     const panelSliderIncrement = Math.max(5, Math.min(25, useSafeBinding(PANEL_SLIDER_INCREMENT, 10)));
-    const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 110)));
+    const tooltipFontScale = Math.max(100, Math.min(140, useSafeBinding(TOOLTIP_FONT_SCALE, 115)));
+    const hideSpeedPaint = useSafeBinding(HIDE_SPEED_PAINT, false);
+    const roadsideInitialAffected = useSafeBinding<number>(ROADSIDE_INITIAL_AFFECTED, 0);
+    const hideStreetNameSigns = useSafeBinding(HIDE_STREET_NAME_SIGNS, false);
+    const hideRoadsideSpeedSigns = useSafeBinding(HIDE_ROADSIDE_SPEED_SIGNS, false);
+    const hideLaneArrows = useSafeBinding(HIDE_LANE_ARROWS, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -203,9 +241,9 @@ export const SpeedToolWindow = () => {
         nextPosition => SaveToolPanelPosition(nextPosition.x, nextPosition.y)
     );
 
+    const [hoveredMarking, setHoveredMarking] = useState<string | null>(null);
     const [isCloseHovered, setIsCloseHovered] = useState(false);
     const [isGuideHovered, setIsGuideHovered] = useState(false);
-    const [isHelpHovered, setIsHelpHovered] = useState(false);
     const [isMarkersHovered, setIsMarkersHovered] = useState(false);
     const [isDragGripHovered, setIsDragGripHovered] = useState(false);
     const [isExpandAllHovered, setIsExpandAllHovered] = useState(false);
@@ -217,7 +255,6 @@ export const SpeedToolWindow = () => {
         setPanelTooltip(null);
         setIsGuideHovered(false);
         setIsMarkersHovered(false);
-        setIsHelpHovered(false);
     }, [activeView, toolActive]);
     // Default OPEN on first install so the "First segment selected" summary is discoverable. These
     // states are persisted through hidden ModSetting values, not COHTML/browser localStorage.
@@ -667,15 +704,15 @@ export const SpeedToolWindow = () => {
         SetStatsExpanded(nextValue);
     };
 
-    const handleMouseDown = (event: React.MouseEvent) => {
-        if (shouldIgnorePanelDragTarget(event.target)) {
+    const handleMouseDown = (event: React.MouseEvent, onTap?: () => void) => {
+        if (event.button !== 0 || (!onTap && shouldIgnorePanelDragTarget(event.target))) {
             return;
         }
 
         event.preventDefault();
         event.stopPropagation();
         hidePanelTooltip();
-        startDragging(event.clientX, event.clientY);
+        startDragging(event.clientX, event.clientY, onTap, onTap ? event.currentTarget.getBoundingClientRect() : undefined);
     };
 
     useEffect(() => {
@@ -717,8 +754,8 @@ export const SpeedToolWindow = () => {
     const expandAllTooltipText = anySectionExpanded ? TEXT.buttons.collapseAll : TEXT.buttons.expandAll;
     const speedMarkersTooltipText = hideSpeedMarkers ? TEXT.tooltips.markersShow : TEXT.tooltips.markersHide;
     const panelWidth = PANEL_WIDTH_REM;
-    const tooltipFontSize = `${10 * tooltipFontScale / 100}rem`;
-    const tooltipLineHeight = `${1.35 * tooltipFontScale / 100}`;
+    const tooltipFontSize = `${12 * tooltipFontScale / 100}rem`;
+    const tooltipLineHeight = "1.35";
     const confirmFontSize = `${10.5 * tooltipFontScale / 100}rem`;
     const confirmTitleFontSize = `${12.5 * tooltipFontScale / 100}rem`;
 
@@ -726,11 +763,11 @@ export const SpeedToolWindow = () => {
         position: "fixed" as const,
         backgroundColor: "rgba(30, 33, 38, 0.97)",
         color: "#fff",
-        paddingTop: "10rem",
+        paddingTop: "7rem",
         paddingRight: "12rem",
-        paddingBottom: "10rem",
+        paddingBottom: "7rem",
         paddingLeft: "12rem",
-        borderRadius: "4rem",
+        borderRadius: "6rem",
         fontSize: tooltipFontSize,
         lineHeight: tooltipLineHeight,
         zIndex: 1000000,
@@ -825,6 +862,7 @@ export const SpeedToolWindow = () => {
                         <SpeedToolHeader
                             title={TEXT.panel.title}
                             speedLimitsTab={TEXT.panel.speedLimitsTab}
+                            markingsTab={TEXT.panel.markingsTab}
                             allPathsTab={TEXT.panel.allPathsTab}
                             activeView={activeView}
                             onViewChange={nextView => {
@@ -843,12 +881,9 @@ export const SpeedToolWindow = () => {
                             speedMarkersHidden={hideSpeedMarkers}
                             isDragging={isDragging}
                             isCloseHovered={isCloseHovered}
-                            isGuideHovered={isGuideHovered}
-                            isHelpHovered={isHelpHovered}
                             isMarkersHovered={isMarkersHovered}
                             setIsCloseHovered={setIsCloseHovered}
                             setIsGuideHovered={setIsGuideHovered}
-                            setIsHelpHovered={setIsHelpHovered}
                             setIsMarkersHovered={setIsMarkersHovered}
                             onMouseDown={handleMouseDown}
                             onClose={handleClose}
@@ -1108,12 +1143,8 @@ export const SpeedToolWindow = () => {
                                 hasSelection={hasSelection}
                                 isApplying={isApplying}
                                 isResetting={isResetting}
-                                stepperWidthRem={SPEED_STEPPER_WIDTH_REM}
                                 stepper={
                                     <PreciseSpeedStepper
-                                        widthRem={SPEED_STEPPER_WIDTH_REM}
-                                        buttonWidthRem={SPEED_STEPPER_BUTTON_WIDTH_REM}
-                                        numberWidthRem={SPEED_STEPPER_NUMBER_WIDTH_REM}
                                         displaySpeed={displaySpeed}
                                         sliderMin={sliderMin}
                                         sliderMax={sliderMax}
@@ -1176,6 +1207,32 @@ export const SpeedToolWindow = () => {
                             focusKey={FOCUS_DISABLED}
                         />
                             </>
+                        ) : activeView === "markings" ? (
+                            <div>
+                                <div style={{ marginBottom: "10rem", fontSize: "14.5rem", color: "rgba(226,236,241,0.82)", fontWeight: 400 }}>{TEXT.panel.hideWholeCity}</div>
+                                {([
+                                    [TEXT.panel.hideStreetNameSigns, hideStreetNameSigns, SetHideStreetNameSigns, "hideStreetNameSigns", markingIcon0],
+                                    [TEXT.panel.hideRoadsideSpeedSigns, hideRoadsideSpeedSigns, SetHideRoadsideSpeedSigns, "hideRoadsideSpeedSigns", markingIcon2],
+                                    [TEXT.panel.hideSpeedPaint, hideSpeedPaint, SetHideSpeedPaint, "hideSpeedPaint", markingIcon1],
+                                    [TEXT.panel.hideLaneArrows, hideLaneArrows, SetHideLaneArrows, "hideLaneArrows", arrowIcon],
+                                ] as const).map(([label, hidden, setHidden, tip, icon]) => (
+                                    <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
+                                        <img src={icon} alt="" style={{ width: "30rem", height: "30rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
+                                        <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
+                                            aria-label={label} aria-pressed={hidden} onSelect={() => setHidden(!hidden)}
+                                            style={{ width: "48rem", height: "24rem", flexShrink: 0, paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent" }}>
+                                            <img src={hidden ? switchOn : switchOff} alt="" style={{ width: "48rem", height: "24rem", filter: hoveredMarking === tip ? "brightness(1.06)" : "none", pointerEvents: "none" }} />
+                                        </Button>
+                                    </div>
+                                ))}
+                                {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows) && (
+                                    <div onMouseEnter={() => showPanelTooltip("roadsideCount")} onMouseLeave={hidePanelTooltip} style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                        <span style={{ fontSize: "13.5rem", color: "rgba(226,236,241,0.82)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
+                                        <span style={{ fontSize: "15rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
+                                    </div>
+                                )}
+                            </div>
                         ) : (
                             <>
                                 <AllPathsSection
@@ -1186,6 +1243,7 @@ export const SpeedToolWindow = () => {
                                     total={globalPathTotal}
                                     focusKey={FOCUS_DISABLED}
                                     text={TEXT.panel.allPaths}
+                                    appliedLabel={TEXT.buttons.applied}
                                     wholeCityLabel={TEXT.panel.wholeCity}
                                     onShowTip={showPanelTooltip}
                                     onHideTip={hidePanelTooltip}
@@ -1200,20 +1258,28 @@ export const SpeedToolWindow = () => {
                                 />
                                 <div style={{ borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(226,236,241,0.22)", marginTop: "5rem", paddingTop: "8rem" }}>
                                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "5rem" }}>
-                                        <span style={{ fontSize: "13rem", fontWeight: 700, color: "rgba(235,244,250,0.94)", flex: 1, minWidth: "0" }}
+                                        <span style={{ fontSize: "14rem", fontWeight: 700, color: "rgba(235,244,250,0.94)", flex: 1, minWidth: "0" }}
                                             onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}>
                                             {TEXT.panel.bicycle.heading}
                                         </span>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled}
-                                            onSelect={() => setPendingBicycleEnabled(value => !value)}
-                                            onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
-                                            style={{ minWidth: "48rem", minHeight: "24rem", marginLeft: "6rem" }}>
-                                            {pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}
-                                        </Button>
+                                        <div style={{ width: `${SPEED_STEPPER_WIDTH_REM}rem`, minWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, maxWidth: `${SPEED_STEPPER_WIDTH_REM}rem`, flexShrink: 0, marginLeft: "6rem", display: "flex", justifyContent: "center" }}>
+                                            <Button focusKey={FOCUS_DISABLED} variant="neutral" selected={pendingBicycleEnabled} aria-pressed={pendingBicycleEnabled} aria-label={TEXT.panel.bicycle.heading}
+                                                onSelect={() => setPendingBicycleEnabled(value => !value)}
+                                                onMouseEnter={() => showPanelTooltip("bicycleTuning")} onMouseLeave={hidePanelTooltip}
+                                                style={{ width: "64rem", minWidth: "64rem", minHeight: "24rem", boxSizing: "border-box", paddingTop: "2rem", paddingBottom: "2rem", paddingLeft: "4rem", paddingRight: "4rem", flexShrink: 0, justifyContent: "space-between", flexDirection: pendingBicycleEnabled ? "row-reverse" : "row", backgroundColor: pendingBicycleEnabled ? "rgba(40,69,79,0.90)" : "rgba(85,57,54,0.90)", color: pendingBicycleEnabled ? "#CFEBEE" : "#E5D0A7", borderColor: brass.lightEdge, borderRadius: "12rem", boxShadow: "inset 0 1rem 2rem rgba(15,26,32,0.45)", fontSize: "12rem" }}>
+                                                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, borderRadius: "50%", backgroundColor: pendingBicycleEnabled ? "#91C8CE" : "#B6A17A", borderWidth: "1rem", borderStyle: "solid", borderColor: pendingBicycleEnabled ? "#C3E1E4" : "#D1BE98", boxShadow: "1rem 1rem 1rem rgba(10,20,25,0.42)", pointerEvents: "none" }}>
+                                                    {<img src={pendingBicycleEnabled ? blueKnob : brassKnob} alt="" style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none" }} />}
+                                                </span>
+                                                <span style={{ flex: 1, textAlign: "center", marginLeft: "3rem", marginRight: "3rem", pointerEvents: "none" }}>{pendingBicycleEnabled ? TEXT.panel.bicycle.on : TEXT.panel.bicycle.off}</span>
+                                            </Button>
+                                        </div>
                                     </div>
                                     <AllPathsSection
                                         percent={pendingBicyclePercent}
                                         savedPercent={savedBicyclePercent}
+                                        savedEnabled={savedBicycleEnabled}
+                                        pendingEnabled={pendingBicycleEnabled}
+                                        appliedLabel={TEXT.buttons.applied}
                                         busy={false}
                                         processed={0}
                                         total={0}
@@ -1251,7 +1317,7 @@ export const SpeedToolWindow = () => {
                             style={{ display: "flex", justifyContent: "flex-end", alignItems: "center",
                                 height: "19rem", paddingTop: "6rem", boxSizing: "border-box",
                                 cursor: isDragging ? "grabbing" : "grab" }}>
-                            <img src={dragGripIcon} alt="" style={{ width: "26.5rem", height: "11rem",
+                            <img src={isDragging || isDragGripHovered ? gripBike : dragGripIcon} alt="" style={{ width: "26.5rem", height: "11rem",
                                 marginRight: "4rem", opacity: isDragging || isDragGripHovered ? 1 : 0.65, pointerEvents: "none" }} />
                         </div>
                     </div>
@@ -1284,8 +1350,8 @@ export const SpeedToolWindow = () => {
                 markersTooltipText={speedMarkersTooltipText}
                 expandAllTooltipText={expandAllTooltipText}
                 speedMarkersHidden={hideSpeedMarkers}
+                roadsideHidden={{ hideSpeedPaint, hideStreetNameSigns, hideRoadsideSpeedSigns, hideLaneArrows }}
                 isGuideHovered={isGuideHovered}
-                isHelpHovered={isHelpHovered}
                 isMarkersHovered={isMarkersHovered}
                 getRoadGroupTooltip={getRoadGroupTooltip}
             />

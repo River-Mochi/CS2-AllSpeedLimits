@@ -54,6 +54,12 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.ToggleInvisibleMarkersBinding)), "Nhấp vào 'chưa đặt' rồi chọn phím. Dùng được cả khi đóng bảng ASL." },
 
                 // Speed unit preference
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Vị trí nút bảng" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PanelButtonLocation)), "Chọn góc trên bên phải hoặc trái, hoặc chỉ dùng menu mod chung (UMM)." },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopRight), "Góc trên bên phải + UMM (mặc định)" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.TopLeft), "Góc trên bên trái + UMM" },
+                { m_Setting.GetEnumValueLocaleID(SpeedLimitsSetting.ButtonLocation.UniversalMenu), "Chỉ menu mod chung (UMM)" },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)), "Đơn vị tốc độ" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.SpeedUnitPreference)),
                     "Chọn đơn vị cho bảng và biển nổi.\n" +
@@ -82,7 +88,7 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)), "Cỡ chữ trợ giúp" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.TooltipFontScale)),
                     "Mod này cho phép chữ lớn hơn trong ô trợ giúp khi trỏ chuột lên các tính năng giới hạn tốc độ.\n" +
-                    "<Mặc định 110%>"
+                    "<Mặc định 115%>"
                 },
 
                 // Double speed display
@@ -180,7 +186,7 @@ namespace RoadRailSpeeds
                     "<Toàn thành phố>\n" +
                     "▪ Chọn nhóm đường rồi áp dụng tốc độ mới.\n" +
                     "▪ <Nút đặt lại màu đỏ>: đường bộ, đường sắt, đường thủy, lối đi hoặc tất cả xóa tốc độ tùy chỉnh tương ứng.\n" +
-                    "▪ <Đường đi>: Đặt giới hạn tốc độ xe đạp trên đường xe đạp và đường dùng chung trong toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
+                    "▪ <Tab Xe đạp>: Đặt giới hạn tốc độ xe đạp trên đường xe đạp và đường dùng chung trong toàn thành phố. 100% = mặc định; 200% gấp đôi giới hạn.\n" +
                     "▪ <Chỉnh riêng đường xe đạp> được ưu tiên.\n" +
                     "▪ <Lưu thành phố> để giữ thay đổi khi tải lại."
                 },

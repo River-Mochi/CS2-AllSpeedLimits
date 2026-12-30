@@ -14,6 +14,7 @@ import { useState } from "react";
 import type { PanelTooltipKind } from "../types";
 import { VanillaComponentResolver } from "../../utils/vanilla/VanillaComponentResolver";
 import { useSafeBinding } from "../../shared/useSafeBinding";
+import { mechanicalToggleSurface } from "../../shared/mechanicalTheme";
 import {
   SELECT_PATHS,
   SHOW_INVISIBLE,
@@ -57,12 +58,14 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
   // floods the log with duplicate-focus errors.
   const focusDisabled = VanillaComponentResolver.instance.FOCUS_DISABLED;
 
-  // No lighter wash on hover — it washed out the icon. Hover feedback is the border glow + icon grow.
+  // Enabled filters retain recognizable colors and a small cyan state dot.
+  // Inactive filters use grayscale and a quieter steel edge.
+  const mechanical = tipKind === "showInvisible";
   const backgroundColor = "rgba(60, 82, 98, 0.42)";
   const borderColor = active
-    ? "rgba(110, 200, 235, 0.55)"
-    : (hovered ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0)");
-  const boxShadow = active ? "0 0 4rem rgba(110, 200, 235, 0.45)" : "none";
+    ? (hovered ? "#C0AF8F" : "#9F9177")
+    : (hovered ? "#B3A58B" : "#71828C");
+  const boxShadow = "none";
   const iconFilter = hovered
     ? "contrast(1.2) saturate(1.3) brightness(1.12)"
     : "contrast(1.2) saturate(1.3)";
@@ -91,9 +94,13 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
         borderRadius: "4rem",
         borderWidth: "1rem",
         borderStyle: "solid",
-        borderColor,
+        borderTopColor: borderColor,
+        borderLeftColor: borderColor,
+        borderBottomColor: borderColor,
+        borderRightColor: borderColor,
         backgroundColor,
         boxShadow,
+        ...(mechanical ? mechanicalToggleSurface(active, hovered, compact) : {}),
         boxSizing: "border-box",
         cursor: "pointer",
         transitionProperty: "background-color, border-color, box-shadow, transform",
@@ -109,9 +116,9 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
             width: compact ? "24rem" : wideIcon ? "36rem" : "26rem",
             height: compact ? "18rem" : "26rem",
             pointerEvents: "none",
-            opacity: 1,
-            filter: wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter,
-            transform: hovered ? "scale(1.05)" : "none"
+            opacity: !mechanical && !active ? (hovered ? 1 : 0.86) : 1,
+            filter: mechanical ? (wideIcon && !active ? (hovered ? "brightness(1.12)" : "none") : iconFilter) : active ? iconFilter : "grayscale(1)",
+            transform: !mechanical && hovered ? "scale(1.05)" : "none"
           }}
         />
       ) : (
@@ -129,7 +136,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
           height: compact ? "4rem" : "5.5rem",
           borderRadius: "50%",
           backgroundColor: kSelectedAccent,
-          boxShadow: "0 0 2rem rgba(110, 200, 235, 0.85)",
+          boxShadow: "none",
           pointerEvents: "none"
         }} />
       )}

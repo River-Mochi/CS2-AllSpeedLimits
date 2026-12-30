@@ -32,6 +32,62 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void HandleSetHideSpeedPaint(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideSpeedPaint == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideSpeedPaint = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideSpeedPaintBinding.Value = hidden;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideStreetNameSigns(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideStreetNameSigns == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideStreetNameSigns = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideStreetNameSignsBinding.Value = hidden;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideRoadsideSpeedSigns(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideRoadsideSpeedSigns == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideRoadsideSpeedSigns = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideRoadsideSpeedSignsBinding.Value = hidden;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideLaneArrows(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideLaneArrows == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideLaneArrows = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideLaneArrowsBinding.Value = hidden;
+            RequestUpdate();
+        }
+
         private void HandleSetToolPanelPosition(int x, int y)
         {
             m_Settings ??= Mod.Settings;
@@ -52,6 +108,43 @@ namespace RoadRailSpeeds.Systems
             m_Settings.ApplyAndSave();
             m_ToolPanelXBinding.Value = x;
             m_ToolPanelYBinding.Value = y;
+            RequestUpdate();
+        }
+
+        private void HandleSetHintPanelPosition(int x, int y)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null)
+            {
+                return;
+            }
+
+            x = ClampPanelPosition(x);
+            y = ClampPanelPosition(y);
+            if (m_Settings.HintPanelPositionX == x && m_Settings.HintPanelPositionY == y)
+            {
+                return;
+            }
+
+            m_Settings.HintPanelPositionX = x;
+            m_Settings.HintPanelPositionY = y;
+            m_Settings.ApplyAndSave();
+            m_HintPanelXBinding.Value = x;
+            m_HintPanelYBinding.Value = y;
+            RequestUpdate();
+        }
+
+        private void HandleSetLastPanelTab(int tab)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || tab < 0 || tab > 2 || m_Settings.LastPanelTab == tab)
+            {
+                return;
+            }
+
+            m_Settings.LastPanelTab = tab;
+            m_Settings.ApplyAndSave();
+            m_LastPanelTabBinding.Value = tab;
             RequestUpdate();
         }
 

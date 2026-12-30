@@ -13,13 +13,17 @@
 // Purpose: UI-facing cached status lines for Options UI.
 
 using System;
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
 using System.Diagnostics;
+#endif
 using System.Reflection;
 using Colossal.UI.Binding;
 using CS2Shared.RiverMochi;   // PersonalVehicleLocale
 using Game;                   // IsGame()
 using Game.SceneFlow;         // GameManager
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
 using Game.Simulation;
+#endif
 using Game.UI.InGame;
 using Game.UI.Menu;
 using Unity.Entities;         // World
@@ -60,11 +64,13 @@ namespace RoadRailSpeeds.Systems
         private static readonly FieldInfo? s_SectionField = typeof(OptionsUISystem).GetField(
             "m_ActiveSectionBinding", BindingFlags.Instance | BindingFlags.NonPublic);
         private static bool s_HasSnapshot;
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
         private static int s_VisitNumber;
         private static int s_VisitScanCount;
         private static int s_TotalScanCount;
         private static uint? s_SnapshotFrame;
         private static long s_VisitStartTimestamp;
+#endif
         private static World? s_World;
         private static ValueBinding<string>? s_PageBinding;
         private static ValueBinding<string>? s_SectionBinding;
@@ -73,6 +79,7 @@ namespace RoadRailSpeeds.Systems
 
         public static void InvalidateCache()
         {
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
             if (s_HasSnapshot)
             {
                 uint? currentFrame = s_World != null && s_World.IsCreated
@@ -82,9 +89,10 @@ namespace RoadRailSpeeds.Systems
                 LogUtils.Info(() => $"{Mod.ModTag} Options personal status visit={s_VisitNumber} END scans={s_VisitScanCount} totalScans={s_TotalScanCount} " +
                     $"startFrame={s_SnapshotFrame} endFrame={currentFrame} durationSec={visitSeconds:0.0}.");
             }
+            s_SnapshotFrame = null;
+#endif
 
             s_HasSnapshot = false;
-            s_SnapshotFrame = null;
             s_World = null;
             s_PageBinding = null;
             s_SectionBinding = null;
@@ -178,10 +186,12 @@ namespace RoadRailSpeeds.Systems
             }
 
             s_HasSnapshot = true;
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
             s_VisitNumber++;
             s_VisitScanCount = 0;
             s_SnapshotFrame = world.GetExistingSystemManaged<SimulationSystem>()?.frameIndex;
             s_VisitStartTimestamp = Stopwatch.GetTimestamp();
+#endif
             BuildSnapshotSafe(world);
             // Only observe the active Options visit; never schedule another scan.
             world.GetOrCreateSystemManaged<PersonalVehicleStatusSystem>().Enabled = true;
@@ -191,13 +201,17 @@ namespace RoadRailSpeeds.Systems
         {
             try
             {
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
                 s_VisitScanCount++;
                 s_TotalScanCount++;
                 LogUtils.Info(() => $"{Mod.ModTag} Options personal status visit={s_VisitNumber} scan={s_VisitScanCount} BEGIN totalScans={s_TotalScanCount} frame={s_SnapshotFrame}.");
+#endif
                 BuildAndApplySnapshot(world);
+#if DEBUG || ASL_OPTIONS_DIAGNOSTICS
                 double elapsedMs = (Stopwatch.GetTimestamp() - s_VisitStartTimestamp) * 1000.0 / Stopwatch.Frequency;
                 LogUtils.Info(() => $"{Mod.ModTag} Options personal status visit={s_VisitNumber} scan={s_VisitScanCount} COMPLETE " +
                     $"screen=Options frame={s_SnapshotFrame} durationMs={elapsedMs:0.00} page={s_Page ?? "fallback"} section={s_Section ?? "fallback"}.");
+#endif
             }
             catch (Exception exception)
             {

@@ -19,6 +19,7 @@ using Game.Modding;              // IMod
 using Game.SceneFlow;            // GameManager
 using Game.Settings;             // ModSetting, settings attributes
 using Game.UI;                   // Unit
+using Game.UI.Widgets;           // DropdownItem
 using RoadRailSpeeds.Systems;    // ClearCustomSpeedsSystem, SegmentSpeedToolUISystem
 using Unity.Entities;            // World
 
@@ -55,6 +56,27 @@ namespace RoadRailSpeeds
         {
         }
 
+        private int m_PanelButtonLocation = (int)ButtonLocation.TopRight;
+
+        [SettingsUIDropdown(typeof(SpeedLimitsSetting), nameof(GetPanelButtonLocationItems))]
+        [SettingsUISection(kMainTab, kDisplayGroup)]
+        public int PanelButtonLocation
+        {
+            get => m_PanelButtonLocation;
+            set => m_PanelButtonLocation = value == (int)ButtonLocation.TopLeft || value == (int)ButtonLocation.UniversalMenu
+                ? value : (int)ButtonLocation.TopRight;
+        }
+
+        public DropdownItem<int>[] GetPanelButtonLocationItems()
+        {
+            return new[]
+            {
+                new DropdownItem<int> { value = (int)ButtonLocation.TopRight, displayName = GetEnumValueLocaleID(ButtonLocation.TopRight) },
+                new DropdownItem<int> { value = (int)ButtonLocation.TopLeft, displayName = GetEnumValueLocaleID(ButtonLocation.TopLeft) },
+                new DropdownItem<int> { value = (int)ButtonLocation.UniversalMenu, displayName = GetEnumValueLocaleID(ButtonLocation.UniversalMenu) },
+            };
+        }
+
         [SettingsUISection(kMainTab, kDisplayGroup)]
         public SpeedUnit SpeedUnitPreference { get; set; } = SpeedUnit.Auto;
 
@@ -64,7 +86,7 @@ namespace RoadRailSpeeds
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
         [SettingsUISlider(min = 100f, max = 140f, step = 5f, unit = Unit.kPercentage)]
-        public int TooltipFontScale { get; set; } = 110;
+        public int TooltipFontScale { get; set; } = 115;
 
         [SettingsUISection(kMainTab, kDisplayGroup)]
         public bool DoubleSpeedDisplay { get; set; }
@@ -80,6 +102,82 @@ namespace RoadRailSpeeds
             set { }
         }
 
+        private bool m_HideSpeedPaint;
+        private bool m_HideStreetNameSigns;
+        private bool m_HideRoadsideSpeedSigns;
+        private bool m_HideLaneArrows;
+
+        [SettingsUIHidden]
+        public bool HideSpeedPaint
+        {
+            get => m_HideSpeedPaint;
+            set
+            {
+                if (m_HideSpeedPaint != value)
+                {
+                    m_HideSpeedPaint = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideStreetNameSigns
+        {
+            get => m_HideStreetNameSigns;
+            set
+            {
+                if (m_HideStreetNameSigns != value)
+                {
+                    m_HideStreetNameSigns = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideRoadsideSpeedSigns
+        {
+            get => m_HideRoadsideSpeedSigns;
+            set
+            {
+                if (m_HideRoadsideSpeedSigns != value)
+                {
+                    m_HideRoadsideSpeedSigns = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideLaneArrows
+        {
+            get => m_HideLaneArrows;
+            set
+            {
+                if (m_HideLaneArrows != value)
+                {
+                    m_HideLaneArrows = value;
+                    RequestMarkingVisibilityRefresh();
+                }
+            }
+        }
+
+        private void RequestMarkingVisibilityRefresh()
+        {
+            // Deserialization/default settings instances must not wake the live system.
+            if (!ReferenceEquals(Mod.Settings, this))
+            {
+                return;
+            }
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world != null && world.IsCreated)
+            {
+                world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>()?.RequestRefresh();
+            }
+        }
+
         // Toggled from the panel title bar. Hides the floating speed numbers over roads/rails/water.
         [SettingsUIHidden]
         public bool HideSpeedMarkers { get; set; }
@@ -89,6 +187,16 @@ namespace RoadRailSpeeds
 
         [SettingsUIHidden]
         public int ToolPanelPositionY { get; set; } = -1;
+
+        [SettingsUIHidden]
+        public int HintPanelPositionX { get; set; } = -1;
+
+        [SettingsUIHidden]
+        public int HintPanelPositionY { get; set; } = -1;
+
+        // 0 = Speed Limits, 1 = Roadside, 2 = Bicycle.
+        [SettingsUIHidden]
+        public int LastPanelTab { get; set; }
 
         [SettingsUIHidden]
         public bool SelectionInfoExpanded { get; set; } = true;
@@ -333,14 +441,22 @@ namespace RoadRailSpeeds
 
         public override void SetDefaults()
         {
+            PanelButtonLocation = (int)ButtonLocation.TopRight;
             SpeedUnitPreference = SpeedUnit.Auto;
             DoubleSpeedDisplay = false;
             SyncSliderWithSelection = true;
             PanelSliderIncrement = 10;
-            TooltipFontScale = 110;
+            TooltipFontScale = 115;
+            HideSpeedPaint = false;
+            HideStreetNameSigns = false;
+            HideRoadsideSpeedSigns = false;
+            HideLaneArrows = false;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;
+            HintPanelPositionX = -1;
+            HintPanelPositionY = -1;
+            LastPanelTab = 0;
             SelectionInfoExpanded = true;
             SliderExpanded = true;
             WholeCityExpanded = true;
@@ -383,7 +499,6 @@ namespace RoadRailSpeeds
                 }
 
                 clearSystem.RequestClearAllCustomSpeeds();
-                LogUtils.Info(() => $"{Mod.ModTag} Requested clear all custom speeds.");
             }
             catch (Exception ex)
             {
@@ -434,6 +549,13 @@ namespace RoadRailSpeeds
         private bool HideUsageText()
         {
             return !ShowUsage;
+        }
+
+        public enum ButtonLocation
+        {
+            TopRight = 1,
+            TopLeft = 0,
+            UniversalMenu = 2
         }
 
         public enum SpeedUnit

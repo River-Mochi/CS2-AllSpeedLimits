@@ -18,7 +18,7 @@
         <PublishConfigScript>$(MSBuildProjectDirectory)\Scripts\Update-PublishConfig.ps1</PublishConfigScript>
 
         <!-- Versioning: single source of truth -->
-        <Version>1.3.3</Version>
+        <Version>1.4.0</Version>
         <AssemblyVersion>$(Version).0</AssemblyVersion>
         <FileVersion>$(Version).0</FileVersion>
 
@@ -42,6 +42,16 @@
     <!-- Imports must come after PropertyGroup -->
     <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.props" />
     <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.targets" />
+
+    <!-- Verbose one-shot marking diagnostics are opt-in and Debug-only. -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(ASLMarkingsDiagnostics)' == 'true'">
+        <DefineConstants>$(DefineConstants);ASL_MARKINGS_DIAGNOSTICS</DefineConstants>
+    </PropertyGroup>
+
+    <!-- Optional Options scan instrumentation, including diagnostic Release builds. -->
+    <PropertyGroup Condition="'$(ASLOptionsDiagnostics)' == 'true'">
+        <DefineConstants>$(DefineConstants);ASL_OPTIONS_DIAGNOSTICS</DefineConstants>
+    </PropertyGroup>
 
     <!-- Keep bin/ out of the C# compile set. -->
     <ItemGroup>
