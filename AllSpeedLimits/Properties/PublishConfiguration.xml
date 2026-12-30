@@ -11,11 +11,13 @@
 <!--LongDescription Value="This is a long description" /-->
 <LongDescription>
 ## Adjust All Speed Limits
-...and Invisible roads and Paths now too 🥳
+中文说明见下方 ↓
 
-Is a powerful, easy toolkit to fine-tune how fast vehicles travel on any network type.
+NEW: Hide roadside signs and painted road markings! 🥳
 
-Open ASL, then click a road or any network to open the full panel. Choose the launcher location in Options.
+This is an easy, powerful toolkit to fine-tune travel on any network type, and adjust global visibility of Road features.
+
+Open ASL, then click a road or any network to open the full panel. Start button can be in Top Right or Top Left.
 
 ## 🌄 Key Features
 
@@ -33,24 +35,23 @@ Open ASL, then click a road or any network to open the full panel. Choose the la
 - **Bikes tab:** Optional bicycle and scooter vehicle speeds. OFF by default to avoid any potential conflicts with other vehicle-speed mods.
 - **Options menu:** Personal vehicle statistics (cars + bikes), migrated from the retired Bikes + Paths mod.
 
-### Roadside tab — whole city
+### 🆕 Roadside tab - whole city
 
-- Hide street name signs and poles.
-- Hide roadside speed limit signs and poles.
-- Hide painted speed limit numbers on roads.
-- Hide painted lane direction arrows.
+All optional to hide:
+- ✅ Street name signs and poles.
+- ✅ Speed limit signs and poles.
+- ✅ Painted speed numbers.
+- ✅ Painted lane arrows.
 
-- **Non-destructive:** Objects are hidden, not deleted. Restore visibility anytime.
-- **Performance:** Existing objects refresh in small batches, then the system goes idle — even while items are hidden.
-- **Save-safe:** Visibility preferences are stored in mod settings, not in the city save. Loading without ASL restores normal visibility.
+**Only hidden, not deleted.** Show them again anytime.
 
-The initial hidden total is a snapshot, not a live count.
+**Lightweight design** - very performant, no need to constantly scan and update hidden items.
 
-These visibility controls do not change speed limits or traffic rules. No road regeneration.
+Removing ASL restores normal visibility. These visibility controls do not change speed limits or traffic rules. No road regeneration.
 
 ## Important
 
-* Remove old "Road Speed Adjuster" (RSA) mod before installing this (modder retired).
+* Remove old "Road Speed Adjuster" (RSA) mod before installing this (mod is retired).
 * Existing custom speeds should remain and can be edited/reset per segment in new mod.
 * Path limits do not change citizen walking speed.
 * Remove Bikes + Paths mod (retired) when using ASL; no reset is required.
@@ -122,6 +123,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 - New Options dropdown: pick ASL start button at Top Right, Top Left, or UMM only.
 - New Warm Brass Steampunk theme.
 - Updated all translations and added Ukrainian.
+- Removed ineffective pedestrian speed slider.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
