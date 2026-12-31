@@ -36,7 +36,7 @@ type SpeedToolOverlaysProps = {
     markersTooltipText: string;
     expandAllTooltipText: string;
     speedMarkersHidden: boolean;
-    roadsideHidden: Record<"hideSpeedPaint" | "hideStreetNameSigns" | "hideRoadsideSpeedSigns" | "hideLaneArrows", boolean>;
+    roadsideHidden: Record<"hideSpeedPaint" | "hideStreetNameSigns" | "hideRoadsideSpeedSigns" | "hideLaneArrows" | "hideRoadHydrants" | "hideRoadElectricalBoxes", boolean>;
     isGuideHovered: boolean;
     isMarkersHovered: boolean;
     getRoadGroupTooltip: (kind: PanelTooltipKind) => RoadGroupTooltip | null;
@@ -154,9 +154,12 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
                 topOffset = Math.max(0, panelBounds.bottom - panelBounds.top - 24);
             }
             content = renderTooltipBlock("", [text.tooltips.draggable]);
-        } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideLaneArrows") {
+        } else if (panelTooltip === "hideSpeedPaint" || panelTooltip === "hideStreetNameSigns" || panelTooltip === "hideRoadsideSpeedSigns" || panelTooltip === "hideLaneArrows" || panelTooltip === "hideRoadHydrants" || panelTooltip === "hideRoadElectricalBoxes") {
             maxWidth = "237rem";
             content = renderTooltipBlock(text.panel[panelTooltip], [roadsideHidden[panelTooltip] ? text.panel.roadsideHidden : text.panel.roadsideShown, text.tooltips[panelTooltip]]);
+        } else if (panelTooltip === "hideStreetLamps") {
+            maxWidth = "237rem";
+            content = renderTooltipBlock(text.panel.hideStreetLamps, [text.tooltips.hideStreetLamps]);
         } else if (panelTooltip === "roadsideCount") {
             maxWidth = "237rem";
             if (panelBounds?.bottom !== undefined) {

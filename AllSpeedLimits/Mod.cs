@@ -179,13 +179,16 @@ namespace RoadRailSpeeds
                     SystemUpdatePhase.PreCulling);
 
 
-#if DEBUG
-                // Research prototype: hydrant visibility. The filter must run before vanilla
-                // builds render instances; the controls must run before culling.
-                updateSystem.UpdateBefore<HydrantVisibilityFilterSystem, Game.Rendering.BatchInstanceSystem>(
-                    SystemUpdatePhase.Rendering);
-                updateSystem.UpdateBefore<HydrantVisibilityDebugSystem, Game.Rendering.PreCullingSystem>(
+// Road-generated props: settings are applied before culling; the two filters run
+                // just before the vanilla systems that draw meshes and lights.
+                updateSystem.UpdateBefore<RoadPropVisibilitySystem, Game.Rendering.PreCullingSystem>(
                     SystemUpdatePhase.PreCulling);
+                updateSystem.UpdateBefore<RoadPropRenderFilterSystem, Game.Rendering.BatchInstanceSystem>(
+                    SystemUpdatePhase.Rendering);
+                updateSystem.UpdateBefore<RoadLampLightFilterSystem, Game.Effects.LightCullingSystem>(
+                    SystemUpdatePhase.Rendering);
+#if ASL_PERF_TEST
+                updateSystem.UpdateAt<RoadPropPerfSystem>(SystemUpdatePhase.UIUpdate);
 #endif
 
                 world.GetOrCreateSystemManaged<InvisibleNetworkRenderSystem>();
@@ -226,6 +229,7 @@ namespace RoadRailSpeeds
                     RoadMarkingVisibilitySystem markings = world.GetExistingSystemManaged<RoadMarkingVisibilitySystem>();
                     markings?.SetVisibility(false, false, false, false);
                     markings?.DrainRefresh(int.MaxValue);
+                    world.GetExistingSystemManaged<RoadPropVisibilitySystem>()?.RestoreEverything();
                 }
 
                 Settings.UnregisterInOptionsUI();

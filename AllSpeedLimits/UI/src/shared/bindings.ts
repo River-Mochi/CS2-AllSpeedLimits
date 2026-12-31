@@ -304,6 +304,22 @@ export function SetHideRoadsideSpeedSigns(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_ROADSIDE_SPEED_SIGNS", hidden);
 }
 
+export const HIDE_ROAD_HYDRANTS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_ROAD_HYDRANTS", false);
+export function SetHideRoadHydrants(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_ROAD_HYDRANTS", hidden);
+}
+
+export const HIDE_ROAD_ELECTRICAL_BOXES = bindValue<boolean>(MOD_ID, "BINDING:HIDE_ROAD_ELECTRICAL_BOXES", false);
+export function SetHideRoadElectricalBoxes(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_ROAD_ELECTRICAL_BOXES", hidden);
+}
+
+// 0 = off, 1 = all roads, 2 = alleys only, 3 = small roads and alleys.
+export const HIDE_STREET_LAMPS = bindValue<number>(MOD_ID, "BINDING:HIDE_STREET_LAMPS", 0);
+export function SetHideStreetLamps(scope: number) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_LAMPS", scope);
+}
+
 export const HIDE_LANE_ARROWS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LANE_ARROWS");
 export function SetHideLaneArrows(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_LANE_ARROWS", hidden);

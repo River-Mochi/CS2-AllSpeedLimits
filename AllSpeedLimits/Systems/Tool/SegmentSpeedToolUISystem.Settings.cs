@@ -32,6 +32,48 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void HandleSetHideRoadHydrants(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideRoadHydrants == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideRoadHydrants = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideRoadHydrantsBinding.Value = m_Settings.HideRoadHydrants;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideRoadElectricalBoxes(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideRoadElectricalBoxes == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideRoadElectricalBoxes = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideRoadElectricalBoxesBinding.Value = m_Settings.HideRoadElectricalBoxes;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideStreetLamps(int scope)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideStreetLampsScope == scope)
+            {
+                return;
+            }
+
+            m_Settings.HideStreetLampsScope = scope;
+            m_Settings.ApplyAndSave();
+            m_HideStreetLampsBinding.Value = m_Settings.HideStreetLampsScope;
+            RequestUpdate();
+        }
+
         private void HandleSetHideSpeedPaint(bool hidden)
         {
             m_Settings ??= Mod.Settings;

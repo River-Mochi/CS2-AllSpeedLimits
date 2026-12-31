@@ -208,6 +208,12 @@ namespace RoadRailSpeeds
                     "Writes a one-time report to Logs/AllSpeedLimits.log."
                 },
  
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Roadside Report" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Not needed for normal gameplay.>\n" +
+                    "Writes one summary of road-generated props and street lamps to Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Open Log" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Open <Logs/AllSpeedLimits.log>. Falls back to the Logs folder if the file does not exist." },

@@ -163,6 +163,69 @@ namespace RoadRailSpeeds
             }
         }
 
+        private bool m_HideRoadHydrants;
+        private bool m_HideRoadElectricalBoxes;
+        private int m_HideStreetLampsScope;
+
+        [SettingsUIHidden]
+        public bool HideRoadHydrants
+        {
+            get => m_HideRoadHydrants;
+            set
+            {
+                if (m_HideRoadHydrants != value)
+                {
+                    m_HideRoadHydrants = value;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideRoadElectricalBoxes
+        {
+            get => m_HideRoadElectricalBoxes;
+            set
+            {
+                if (m_HideRoadElectricalBoxes != value)
+                {
+                    m_HideRoadElectricalBoxes = value;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        // 0 = off, 1 = all roads, 2 = alleys only, 3 = small roads and alleys.
+        [SettingsUIHidden]
+        public int HideStreetLampsScope
+        {
+            get => m_HideStreetLampsScope;
+            set
+            {
+                int scope = value >= 0 && value <= 3 ? value : 0;
+                if (m_HideStreetLampsScope != scope)
+                {
+                    m_HideStreetLampsScope = scope;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        private void RequestRoadPropRefresh()
+        {
+            // Deserialization/default settings instances must not wake the live system.
+            if (!ReferenceEquals(Mod.Settings, this))
+            {
+                return;
+            }
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world != null && world.IsCreated)
+            {
+                world.GetExistingSystemManaged<RoadPropVisibilitySystem>()?.RequestRefresh();
+            }
+        }
+
         private void RequestMarkingVisibilityRefresh()
         {
             // Deserialization/default settings instances must not wake the live system.
@@ -411,6 +474,20 @@ namespace RoadRailSpeeds
         [SettingsUIButtonGroup(kAboutDebugRow)]
         [SettingsUIButton]
         [SettingsUISection(kAboutTab, kAboutDebugGroup)]
+        public bool RoadsideReportToLog
+        {
+            set
+            {
+                if (value)
+                {
+                    RoadsideReportAction();
+                }
+            }
+        }
+
+        [SettingsUIButtonGroup(kAboutDebugRow)]
+        [SettingsUIButton]
+        [SettingsUISection(kAboutTab, kAboutDebugGroup)]
         public bool OpenLog
         {
             set
@@ -442,6 +519,9 @@ namespace RoadRailSpeeds
             HideStreetNameSigns = false;
             HideRoadsideSpeedSigns = false;
             HideLaneArrows = false;
+            HideRoadHydrants = false;
+            HideRoadElectricalBoxes = false;
+            HideStreetLampsScope = 0;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;
@@ -522,6 +602,26 @@ namespace RoadRailSpeeds
             catch (Exception ex)
             {
                 LogUtils.Error(() => $"{Mod.ModTag} Failed to write debug report: {ex.GetType().Name}: {ex.Message}", ex);
+            }
+        }
+
+        private static void RoadsideReportAction()
+        {
+            try
+            {
+                World? world = World.DefaultGameObjectInjectionWorld;
+                RoadPropVisibilitySystem? roadProps = world?.GetExistingSystemManaged<RoadPropVisibilitySystem>();
+                if (roadProps == null)
+                {
+                    LogUtils.Error(() => $"{Mod.ModTag} Cannot write roadside report: system not found.");
+                    return;
+                }
+
+                roadProps.LogReport();
+            }
+            catch (Exception ex)
+            {
+                LogUtils.Error(() => $"{Mod.ModTag} Failed to write roadside report: {ex.GetType().Name}: {ex.Message}", ex);
             }
         }
 

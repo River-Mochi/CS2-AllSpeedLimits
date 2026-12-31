@@ -32,6 +32,7 @@ namespace RoadRailSpeeds.Systems
         private SpeedLimitMarkerRenderSystem m_SpeedLimitMarkerRenderSystem = null!;
         private GlobalPathSpeedSystem m_GlobalPathSpeedSystem = null!;
         private RoadMarkingVisibilitySystem m_RoadMarkingVisibilitySystem = null!;
+        private RoadPropVisibilitySystem m_RoadPropVisibilitySystem = null!;
 
         private Entity m_SelectedEntity;
         private Entity m_LastCheckedEntity;
@@ -78,6 +79,9 @@ namespace RoadRailSpeeds.Systems
         private ValueBindingHelper<bool> m_HideStreetNameSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideRoadsideSpeedSignsBinding = null!;
         private ValueBindingHelper<bool> m_HideLaneArrowsBinding = null!;
+        private ValueBindingHelper<bool> m_HideRoadHydrantsBinding = null!;
+        private ValueBindingHelper<bool> m_HideRoadElectricalBoxesBinding = null!;
+        private ValueBindingHelper<int> m_HideStreetLampsBinding = null!;
         private ValueBindingHelper<bool> m_HideSpeedMarkersBinding = null!;
         private ValueBindingHelper<int> m_CityCarTotalBinding = null!;
         private ValueBindingHelper<int> m_CityCarActiveBinding = null!;
@@ -135,6 +139,7 @@ namespace RoadRailSpeeds.Systems
             m_SpeedLimitMarkerRenderSystem = World.GetOrCreateSystemManaged<SpeedLimitMarkerRenderSystem>();
             m_GlobalPathSpeedSystem = World.GetOrCreateSystemManaged<GlobalPathSpeedSystem>();
             m_RoadMarkingVisibilitySystem = World.GetOrCreateSystemManaged<RoadMarkingVisibilitySystem>();
+            m_RoadPropVisibilitySystem = World.GetOrCreateSystemManaged<RoadPropVisibilitySystem>();
             m_Settings = Mod.Settings;
 
             m_AdjustableEdgeQuery = SystemAPI.QueryBuilder()
@@ -164,6 +169,9 @@ namespace RoadRailSpeeds.Systems
             m_HideStreetNameSignsBinding = CreateBinding("HIDE_STREET_NAME_SIGNS", false);
             m_HideRoadsideSpeedSignsBinding = CreateBinding("HIDE_ROADSIDE_SPEED_SIGNS", false);
             m_HideLaneArrowsBinding = CreateBinding("HIDE_LANE_ARROWS", false);
+            m_HideRoadHydrantsBinding = CreateBinding("HIDE_ROAD_HYDRANTS", false);
+            m_HideRoadElectricalBoxesBinding = CreateBinding("HIDE_ROAD_ELECTRICAL_BOXES", false);
+            m_HideStreetLampsBinding = CreateBinding("HIDE_STREET_LAMPS", 0);
             m_HideSpeedMarkersBinding = CreateBinding("HIDE_SPEED_MARKERS", false);
             m_CityCarTotalBinding = CreateBinding("CITY_CAR_TOTAL", 0);
             m_CityCarActiveBinding = CreateBinding("CITY_CAR_ACTIVE", 0);
@@ -227,6 +235,9 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("SET_HIDE_STREET_NAME_SIGNS", HandleSetHideStreetNameSigns);
             CreateTrigger<bool>("SET_HIDE_ROADSIDE_SPEED_SIGNS", HandleSetHideRoadsideSpeedSigns);
             CreateTrigger<bool>("SET_HIDE_LANE_ARROWS", HandleSetHideLaneArrows);
+            CreateTrigger<bool>("SET_HIDE_ROAD_HYDRANTS", HandleSetHideRoadHydrants);
+            CreateTrigger<bool>("SET_HIDE_ROAD_ELECTRICAL_BOXES", HandleSetHideRoadElectricalBoxes);
+            CreateTrigger<int>("SET_HIDE_STREET_LAMPS", HandleSetHideStreetLamps);
             CreateTrigger<bool>("SET_HIDE_SPEED_MARKERS", HandleSetHideSpeedMarkers);
             CreateTrigger<int>("SET_LAST_PANEL_TAB", HandleSetLastPanelTab);
             CreateTrigger<bool>("SET_SELECTION_INFO_EXPANDED", HandleSetSelectionInfoExpanded);
@@ -270,6 +281,9 @@ namespace RoadRailSpeeds.Systems
             m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
             m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
             m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
+            m_HideRoadHydrantsBinding.Value = m_Settings?.HideRoadHydrants ?? false;
+            m_HideRoadElectricalBoxesBinding.Value = m_Settings?.HideRoadElectricalBoxes ?? false;
+            m_HideStreetLampsBinding.Value = m_Settings?.HideStreetLampsScope ?? 0;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
             m_CityCarTotalBinding.Value = 0;
             m_CityCarActiveBinding.Value = 0;
@@ -332,6 +346,9 @@ namespace RoadRailSpeeds.Systems
             m_HideStreetNameSignsBinding.Value = m_Settings?.HideStreetNameSigns ?? false;
             m_HideRoadsideSpeedSignsBinding.Value = m_Settings?.HideRoadsideSpeedSigns ?? false;
             m_HideLaneArrowsBinding.Value = m_Settings?.HideLaneArrows ?? false;
+            m_HideRoadHydrantsBinding.Value = m_Settings?.HideRoadHydrants ?? false;
+            m_HideRoadElectricalBoxesBinding.Value = m_Settings?.HideRoadElectricalBoxes ?? false;
+            m_HideStreetLampsBinding.Value = m_Settings?.HideStreetLampsScope ?? 0;
             m_HideSpeedMarkersBinding.Value = m_Settings?.HideSpeedMarkers ?? false;
             m_LastPanelTabBinding.Value = m_Settings?.LastPanelTab ?? 0;
             m_SelectionInfoExpandedBinding.Value = m_Settings?.SelectionInfoExpanded ?? true;
@@ -456,9 +473,11 @@ namespace RoadRailSpeeds.Systems
 
             bool toolActive = m_SegmentSpeedTool.IsActive;
             // Read the cached one-shot total only while the tool is open. No entity scan.
-            if (toolActive && m_RoadsideInitialAffectedBinding.Value != m_RoadMarkingVisibilitySystem.InitialAffectedCount)
+            int roadsideInitial = m_RoadMarkingVisibilitySystem.InitialAffectedCount +
+                m_RoadPropVisibilitySystem.InitialAffectedCount;
+            if (toolActive && m_RoadsideInitialAffectedBinding.Value != roadsideInitial)
             {
-                m_RoadsideInitialAffectedBinding.Value = m_RoadMarkingVisibilitySystem.InitialAffectedCount;
+                m_RoadsideInitialAffectedBinding.Value = roadsideInitial;
             }
             bool toolStateChanged = m_ToolActiveBinding.Value != toolActive;
             if (!toolActive)

@@ -48,14 +48,14 @@
         <DefineConstants>$(DefineConstants);ASL_MARKINGS_DIAGNOSTICS</DefineConstants>
     </PropertyGroup>
 
-    <!-- Debug-only hotkeys for the hydrant visibility research prototype. -->
-    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-        <Reference Include="Unity.InputSystem" Private="false" />
-    </ItemGroup>
-
     <!-- Optional Options scan instrumentation, including diagnostic Release builds. -->
     <PropertyGroup Condition="'$(ASLOptionsDiagnostics)' == 'true'">
         <DefineConstants>$(DefineConstants);ASL_OPTIONS_DIAGNOSTICS</DefineConstants>
+    </PropertyGroup>
+
+    <!-- Opt-in roadside timing build: dotnet build -c Release -p:ASLPerfTest=true -->
+    <PropertyGroup Condition="'$(ASLPerfTest)' == 'true'">
+        <DefineConstants>$(DefineConstants);ASL_PERF_TEST</DefineConstants>
     </PropertyGroup>
 
     <!-- Keep bin/ out of the C# compile set. -->
