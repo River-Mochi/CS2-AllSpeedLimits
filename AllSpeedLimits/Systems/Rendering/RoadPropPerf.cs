@@ -36,14 +36,22 @@ namespace RoadRailSpeeds.Systems
         public const int kCount = 13;
         private const int kStride = 16;
 
-        private JobHandle m_Last;
+        // Two buffers: closing a window sends new jobs to the other one, so counts are never
+        // carried between windows and nothing has to wait for a running job.
+        private readonly NativeArray<long>[] m_Buffers = { Allocate(), Allocate() };
+        private readonly JobHandle[] m_Handles = new JobHandle[2];
+        private int m_Current;
 
-        public NativeArray<long> Data = new NativeArray<long>(
-            JobsUtility.ThreadIndexCount * kStride, Allocator.Persistent);
+        public NativeArray<long> Data => m_Buffers[m_Current];
 
         public readonly long[] Totals = new long[kCount];
         public int Frames;
         public long ScheduleTicks;
+
+        private static NativeArray<long> Allocate()
+        {
+            return new NativeArray<long>(JobsUtility.ThreadIndexCount * kStride, Allocator.Persistent);
+        }
 
         public static void Add(NativeArray<long> data, int thread, int slot, long value)
         {
@@ -55,38 +63,38 @@ namespace RoadRailSpeeds.Systems
         {
             Frames++;
             ScheduleTicks += ticks;
-            m_Last = handle;
+            m_Handles[m_Current] = handle;
         }
 
-        // Never waits: an unfinished job leaves its counts for the next window.
-        public void Harvest()
+        // Call only after the previous closed window has been collected.
+        public void Close()
         {
-            if (!m_Last.IsCompleted)
-            {
-                return;
-            }
+            m_Current = 1 - m_Current;
+        }
 
-            m_Last.Complete();
-            for (int offset = 0; offset < Data.Length; offset += kStride)
+        public bool ClosedReady => m_Handles[1 - m_Current].IsCompleted;
+
+        // Moves the closed window into Totals. Requires ClosedReady.
+        public void Collect()
+        {
+            int closed = 1 - m_Current;
+            m_Handles[closed].Complete();
+            NativeArray<long> data = m_Buffers[closed];
+            Array.Clear(Totals, 0, Totals.Length);
+            for (int offset = 0; offset < data.Length; offset += kStride)
             {
                 for (int slot = 0; slot < kCount; slot++)
                 {
-                    Totals[slot] += Data[offset + slot];
-                    Data[offset + slot] = 0;
+                    Totals[slot] += data[offset + slot];
+                    data[offset + slot] = 0;
                 }
             }
         }
 
-        public void Clear()
-        {
-            Array.Clear(Totals, 0, Totals.Length);
-            Frames = 0;
-            ScheduleTicks = 0;
-        }
-
         public void Dispose()
         {
-            Data.Dispose();
+            m_Buffers[0].Dispose();
+            m_Buffers[1].Dispose();
         }
     }
 
@@ -155,6 +163,15 @@ namespace RoadRailSpeeds.Systems
         private float m_LongestFrame;
         private int m_Frames;
         private uint m_FirstSimulationFrame;
+        private RoadLampRefreshSystem m_LampRefresh = null!;
+
+        // A closed window waits here until its jobs have finished. A null header is discarded.
+        private bool m_Closed;
+        private string? m_Header;
+        private int m_MeshJobs;
+        private int m_LightJobs;
+        private long m_MeshScheduleTicks;
+        private long m_LightScheduleTicks;
 
         [Preserve]
         protected override void OnCreate()
@@ -164,6 +181,7 @@ namespace RoadRailSpeeds.Systems
             m_RenderFilter = World.GetOrCreateSystemManaged<RoadPropRenderFilterSystem>();
             m_LightFilter = World.GetOrCreateSystemManaged<RoadLampLightFilterSystem>();
             m_Simulation = World.GetOrCreateSystemManaged<SimulationSystem>();
+            m_LampRefresh = World.GetOrCreateSystemManaged<RoadLampRefreshSystem>();
         }
 
         [Preserve]
@@ -174,41 +192,77 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
-            // A settings change starts a new window so results are never mixed.
-            if (!m_Config.Equals(m_Visibility.AppliedConfig) || m_Frames == 0)
+            if (m_Closed)
             {
-                Restart();
+                Report();
+            }
+
+            // A settings change discards the window so results are never mixed.
+            bool changed = !m_Config.Equals(m_Visibility.AppliedConfig);
+            if (changed || m_Frames == 0)
+            {
+                if (!m_Closed)
+                {
+                    CloseWindow(null);
+                }
+
+                return;
             }
 
             float delta = UnityEngine.Time.unscaledDeltaTime;
             m_Seconds += delta;
             m_LongestFrame = Math.Max(m_LongestFrame, delta);
             m_Frames++;
-            if (m_Seconds < kWindowSeconds)
+            if (m_Seconds < kWindowSeconds || m_Closed)
             {
                 return;
             }
 
-            LogUtils.Info($"[ASL-PERF] hydrants={m_Config.m_Hydrants} boxes={m_Config.m_ElectricalBoxes} " +
-                $"lamps={m_Config.m_LampClasses} state={(m_Config.Any ? "enabled" : "idle")} seconds={m_Seconds:F1} " +
-                $"avgFrameMs={m_Seconds * 1000f / m_Frames:F2} maxFrameMs={m_LongestFrame * 1000f:F1} " +
+            CloseWindow($"[ASL-PERF] hydrants={m_Config.m_Hydrants} boxes={m_Config.m_ElectricalBoxes} " +
+                $"lamps={m_Config.m_LampClasses} overrides={m_Config.m_HasOverrides} " +
+                $"state={(m_Config.Any ? "enabled" : "idle")} seconds={m_Seconds:F1} " +
+                $"avgFrameMs={m_Seconds * 1000f / (m_Frames - 1):F2} maxFrameMs={m_LongestFrame * 1000f:F1} " +
                 $"simTicksPerSec={(m_Simulation.frameIndex - m_FirstSimulationFrame) / m_Seconds:F1} " +
-                $"selectedSpeed={m_Simulation.selectedSpeed:0.#} " +
-                Describe("mesh", m_RenderFilter.Perf) + " " + Describe("light", m_LightFilter.Perf));
-            Restart();
+                $"selectedSpeed={m_Simulation.selectedSpeed:0.#} " + m_LampRefresh.DescribePerf());
         }
 
-        private void Restart()
+        private void CloseWindow(string? header)
         {
+            m_Header = header;
+            m_Closed = true;
+            m_MeshJobs = m_RenderFilter.Perf.Frames;
+            m_LightJobs = m_LightFilter.Perf.Frames;
+            m_MeshScheduleTicks = m_RenderFilter.Perf.ScheduleTicks;
+            m_LightScheduleTicks = m_LightFilter.Perf.ScheduleTicks;
+            m_RenderFilter.Perf.Close();
+            m_LightFilter.Perf.Close();
+            m_RenderFilter.Perf.Frames = m_LightFilter.Perf.Frames = 0;
+            m_RenderFilter.Perf.ScheduleTicks = m_LightFilter.Perf.ScheduleTicks = 0;
+            m_LampRefresh.ClearPerf();
+
             m_Config = m_Visibility.AppliedConfig;
             m_Seconds = 0f;
             m_LongestFrame = 0f;
-            m_Frames = 0;
+            m_Frames = 1;
             m_FirstSimulationFrame = m_Simulation.frameIndex;
-            m_RenderFilter.Perf.Harvest();
-            m_LightFilter.Perf.Harvest();
-            m_RenderFilter.Perf.Clear();
-            m_LightFilter.Perf.Clear();
+        }
+
+        private void Report()
+        {
+            if (!m_RenderFilter.Perf.ClosedReady || !m_LightFilter.Perf.ClosedReady)
+            {
+                return;
+            }
+
+            m_RenderFilter.Perf.Collect();
+            m_LightFilter.Perf.Collect();
+            m_Closed = false;
+            if (m_Header != null)
+            {
+                LogUtils.Info(m_Header + " " +
+                    Describe("mesh", m_RenderFilter.Perf, m_MeshJobs, m_MeshScheduleTicks) + " " +
+                    Describe("light", m_LightFilter.Perf, m_LightJobs, m_LightScheduleTicks));
+            }
         }
 
         // Each timed batch includes about one clock read in its measured time.
@@ -225,14 +279,13 @@ namespace RoadRailSpeeds.Systems
             return (last - first) / (double)reads;
         }
 
-        private static string Describe(string name, PerfCounters perf)
+        private static string Describe(string name, PerfCounters perf, int jobs, long scheduleTicks)
         {
-            perf.Harvest();
             long[] total = perf.Totals;
             double tickNs = (double)ProfilerUnsafeUtility.TimestampToNanosecondsConversionRatio.Numerator /
                 ProfilerUnsafeUtility.TimestampToNanosecondsConversionRatio.Denominator;
-            string text = $"{name}[jobsScheduled={perf.Frames} " +
-                $"scheduleMs={perf.ScheduleTicks * 1000.0 / Stopwatch.Frequency:F3} " +
+            string text = $"{name}[jobsScheduled={jobs} " +
+                $"scheduleMs={scheduleTicks * 1000.0 / Stopwatch.Frequency:F3} " +
                 $"executeWorkerMs={total[PerfCounters.kExecuteTicks] * tickNs / 1000000.0:F3} " +
                 $"entries={total[PerfCounters.kEntries]} gated={total[PerfCounters.kGated]} " +
                 $"timedBatches={total[PerfCounters.kBatches]} untimedEntries={total[PerfCounters.kUntimed]} " +

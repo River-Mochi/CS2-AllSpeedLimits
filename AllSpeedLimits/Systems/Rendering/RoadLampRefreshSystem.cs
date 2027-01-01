@@ -12,6 +12,9 @@
 
 using Game;
 using Game.Common;
+#if ASL_PERF_TEST
+using System.Diagnostics;
+#endif
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine.Scripting;
@@ -22,6 +25,24 @@ namespace RoadRailSpeeds.Systems
     public partial class RoadLampRefreshSystem : GameSystemBase
     {
         private EntityQuery m_ChangedRoads;
+#if ASL_PERF_TEST
+        private int m_Runs;
+        private int m_Roads;
+        private int m_Lamps;
+        private long m_Ticks;
+
+        internal string DescribePerf()
+        {
+            return $"lampRefresh[runs={m_Runs} changedRoads={m_Roads} lamps={m_Lamps} " +
+                $"mainThreadMs={m_Ticks * 1000.0 / Stopwatch.Frequency:F3}]";
+        }
+
+        internal void ClearPerf()
+        {
+            m_Runs = m_Roads = m_Lamps = 0;
+            m_Ticks = 0;
+        }
+#endif
 
         [Preserve]
         protected override void OnCreate()
@@ -39,6 +60,9 @@ namespace RoadRailSpeeds.Systems
         [Preserve]
         protected override void OnUpdate()
         {
+#if ASL_PERF_TEST
+            long started = Stopwatch.GetTimestamp();
+#endif
             using NativeArray<Entity> changed = m_ChangedRoads.ToEntityArray(Allocator.Temp);
             using NativeHashSet<Entity> lamps = new NativeHashSet<Entity>(64, Allocator.Temp);
             foreach (Entity entity in changed)
@@ -57,6 +81,13 @@ namespace RoadRailSpeeds.Systems
                 using NativeArray<Entity> batch = lamps.ToNativeArray(Allocator.Temp);
                 EntityManager.AddComponent<BatchesUpdated>(batch);
             }
+
+#if ASL_PERF_TEST
+            m_Runs++;
+            m_Roads += changed.Length; // segments and junction nodes
+            m_Lamps += lamps.Count;
+            m_Ticks += Stopwatch.GetTimestamp() - started;
+#endif
         }
 
         private void Collect(Entity owner, NativeHashSet<Entity> lamps)
