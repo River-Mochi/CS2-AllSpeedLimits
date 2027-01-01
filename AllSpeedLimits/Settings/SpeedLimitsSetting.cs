@@ -567,6 +567,20 @@ namespace RoadRailSpeeds
         [SettingsUIButtonGroup(kAboutDebugRow)]
         [SettingsUIButton]
         [SettingsUISection(kAboutTab, kAboutDebugGroup)]
+        public bool RoadOverrideProbeToLog
+        {
+            set
+            {
+                if (value)
+                {
+                    RunRoadsideReport(static system => system.LogOverrideProbe());
+                }
+            }
+        }
+
+        [SettingsUIButtonGroup(kAboutDebugRow)]
+        [SettingsUIButton]
+        [SettingsUISection(kAboutTab, kAboutDebugGroup)]
         public bool OpenLog
         {
             set

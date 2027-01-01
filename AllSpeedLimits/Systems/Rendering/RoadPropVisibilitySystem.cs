@@ -176,6 +176,7 @@ namespace RoadRailSpeeds.Systems
             m_LampRefresh.Enabled = false;
             CompleteFilterJobs();
             AppliedConfig = default;
+            m_Probe.Clear();
             m_RoadClasses.Clear();
             m_PendingRefresh.Clear();
             m_PendingIndex = 0;

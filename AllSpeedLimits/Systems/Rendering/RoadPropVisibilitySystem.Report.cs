@@ -30,6 +30,7 @@ namespace RoadRailSpeeds.Systems
 
         private void CreateReportQueries()
         {
+            CreateProbeQueries();
             m_AllObjects = SystemAPI.QueryBuilder()
                 .WithAll<Game.Objects.Object, PrefabRef>()
                 .WithNone<Deleted, Game.Tools.Temp>()

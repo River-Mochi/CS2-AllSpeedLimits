@@ -220,6 +220,12 @@ namespace RoadRailSpeeds
                     "Writes one list of road types and their street lamp category to Logs/AllSpeedLimits.log."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Road Override Probe" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Not needed for normal gameplay.>\n" +
+                    "Select roads with the speed tool, press once, edit those roads, then press again. Results go to Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Open Log" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Open <Logs/AllSpeedLimits.log>. Falls back to the Logs folder if the file does not exist." },
