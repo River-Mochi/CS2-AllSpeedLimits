@@ -87,6 +87,7 @@ namespace RoadRailSpeeds.Systems
                 .Build();
             m_RoadClasses = new NativeHashMap<Entity, byte>(256, Allocator.Persistent);
             CreateReportQueries();
+            CreateOverrideQueries();
             Enabled = false;
         }
 
@@ -124,6 +125,7 @@ namespace RoadRailSpeeds.Systems
                 m_ElectricalBox01 = Resolve("ElectricalBox01"),
                 m_ElectricalBox02 = Resolve("ElectricalBox02"),
             };
+            OverridesChanged(redraw: true);
             RequestRefresh();
         }
 
@@ -140,7 +142,16 @@ namespace RoadRailSpeeds.Systems
                 RoadPropConfig next = ReadSettings();
                 if (!next.Equals(AppliedConfig))
                 {
-                    Apply(next);
+                    if (next.SameCitywide(AppliedConfig))
+                    {
+                        // Only overrides changed; their props are already queued, so no city pass.
+                        CompleteFilterJobs();
+                        Configure(next);
+                    }
+                    else
+                    {
+                        Apply(next);
+                    }
                 }
 
                 DrainRefresh(kRefreshPerFrame);
@@ -177,6 +188,9 @@ namespace RoadRailSpeeds.Systems
             CompleteFilterJobs();
             AppliedConfig = default;
             m_Probe.Clear();
+            m_HasOverrides = false;
+            m_ManualHides = 0;
+            m_OverrideCleanup.Enabled = false;
             m_RoadClasses.Clear();
             m_PendingRefresh.Clear();
             m_PendingIndex = 0;
@@ -189,7 +203,7 @@ namespace RoadRailSpeeds.Systems
             m_LightFilter.CompleteJobs();
         }
 
-        private static RoadPropConfig ReadSettings()
+        private RoadPropConfig ReadSettings()
         {
             SpeedLimitsSetting? settings = Mod.Settings;
             RoadClass lamps = RoadClass.None;
@@ -211,6 +225,8 @@ namespace RoadRailSpeeds.Systems
                 m_Hydrants = settings?.HideRoadHydrants == true,
                 m_ElectricalBoxes = settings?.HideRoadElectricalBoxes == true,
                 m_LampClasses = lamps,
+                m_HasOverrides = m_HasOverrides,
+                m_ManualHides = m_ManualHides,
             };
         }
 
@@ -270,10 +286,7 @@ namespace RoadRailSpeeds.Systems
 
             // The road class map may only change while no filter job is reading it.
             CompleteFilterJobs();
-            if (next.m_LampClasses != RoadClass.None && m_RoadClasses.IsEmpty)
-            {
-                BuildRoadClasses();
-            }
+            EnsureRoadClasses(next);
 
             using NativeQueue<PropMatch> matches = new NativeQueue<PropMatch>(Allocator.TempJob);
             Dependency = new GatherJob
@@ -288,6 +301,8 @@ namespace RoadRailSpeeds.Systems
                     m_Hydrants = previous.m_Hydrants || next.m_Hydrants,
                     m_ElectricalBoxes = previous.m_ElectricalBoxes || next.m_ElectricalBoxes,
                     m_LampClasses = previous.m_LampClasses | next.m_LampClasses,
+                    m_HasOverrides = next.m_HasOverrides,
+                    m_ManualHides = (byte)(previous.m_ManualHides | next.m_ManualHides),
                 },
                 m_Matches = matches.AsParallelWriter(),
             }.ScheduleParallel(m_SecondaryProps, Dependency);
@@ -318,10 +333,7 @@ namespace RoadRailSpeeds.Systems
             if (previous.m_ElectricalBoxes != next.m_ElectricalBoxes) m_BoxCount = next.m_ElectricalBoxes ? boxes : 0;
             if (previous.m_LampClasses != next.m_LampClasses) m_LampCount = next.m_LampClasses != RoadClass.None ? lamps : 0;
 
-            AppliedConfig = next;
-            m_RenderFilter.Enabled = next.Any;
-            m_LightFilter.Enabled = next.m_LampClasses != RoadClass.None;
-            m_LampRefresh.Enabled = next.m_LampClasses != RoadClass.None;
+            Configure(next);
 
             string message = $"[ASL] Road props: hydrants={next.m_Hydrants} boxes={next.m_ElectricalBoxes} " +
                 $"lamps={next.m_LampClasses}; hidden now: hydrants={hydrants} boxes={boxes} lamps={lamps}; redraw={redraw}.";
@@ -331,6 +343,24 @@ namespace RoadRailSpeeds.Systems
             m_RedrawFrames = 0;
 #endif
             LogUtils.Info(message);
+        }
+
+        // Callers complete the filter jobs first: the road class map may be rebuilt here.
+        private void Configure(RoadPropConfig next)
+        {
+            EnsureRoadClasses(next);
+            AppliedConfig = next;
+            m_RenderFilter.Enabled = next.Any;
+            m_LightFilter.Enabled = next.LampsActive;
+            m_LampRefresh.Enabled = next.LampsActive;
+        }
+
+        private void EnsureRoadClasses(RoadPropConfig next)
+        {
+            if (next.LampsActive && m_RoadClasses.IsEmpty)
+            {
+                BuildRoadClasses();
+            }
         }
 
         private void DrainRefresh(int limit)

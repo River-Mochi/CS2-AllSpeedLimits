@@ -330,6 +330,12 @@ namespace RoadRailSpeeds.Systems
                 if (alive)
                 {
                     Entity prefab = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
+                    if (EntityManager.HasComponent<RoadPropOverride>(entity))
+                    {
+                        RoadPropOverride manual = EntityManager.GetComponentData<RoadPropOverride>(entity);
+                        report.Append($" override={manual.m_Hydrants}/{manual.m_ElectricalBoxes}/{manual.m_StreetLamps}");
+                    }
+
                     report.Append($" kept tag={EntityManager.HasComponent<RoadProbeTag>(entity)}")
                         .Append($" prefabChanged={prefab != target.m_Prefab}")
                         .Append($" movedMeters={math.distance(PositionOf(entity, target.m_Node), target.m_Position):0.#}");
@@ -364,6 +370,60 @@ namespace RoadRailSpeeds.Systems
             m_Probe.Clear();
             LogUtils.Info(report.ToString());
         }
+
+#if DEBUG || ASL_PERF_TEST
+        // Test entry point until the selection UI exists: last selected segments and their
+        // junction nodes step together through Default, Hide and Show.
+        internal void CycleTestOverride()
+        {
+            IReadOnlyList<Entity>? selected =
+                World.GetExistingSystemManaged<SegmentSpeedToolUISystem>()?.LastSelectedEdges;
+            if (!m_GameLoaded || selected == null || selected.Count == 0)
+            {
+                LogUtils.Info("[ASL] Override test: select roads with the speed tool first.");
+                return;
+            }
+
+            EntityManager.CompleteAllTrackedJobs();
+            HashSet<Entity> targets = new HashSet<Entity>();
+            PropVisibility next = PropVisibility.Hide;
+            foreach (Entity edge in selected)
+            {
+                if (!EntityManager.Exists(edge) || !EntityManager.HasComponent<Game.Net.Edge>(edge))
+                {
+                    continue;
+                }
+
+                if (targets.Count == 0 && EntityManager.HasComponent<RoadPropOverride>(edge))
+                {
+                    next = EntityManager.GetComponentData<RoadPropOverride>(edge).m_Hydrants == PropVisibility.Hide
+                        ? PropVisibility.Show : PropVisibility.Default;
+                }
+
+                Game.Net.Edge ends = EntityManager.GetComponentData<Game.Net.Edge>(edge);
+                targets.Add(edge);
+                targets.Add(ends.m_Start);
+                targets.Add(ends.m_End);
+            }
+
+            int changed = 0;
+            RoadPropOverride value = new RoadPropOverride
+            {
+                m_Hydrants = next,
+                m_ElectricalBoxes = next,
+                m_StreetLamps = next,
+            };
+            foreach (Entity target in targets)
+            {
+                if (SetOverride(target, value))
+                {
+                    changed++;
+                }
+            }
+
+            LogUtils.Info($"[ASL] Override test: {next} on {changed} segments and junction nodes.");
+        }
+#endif
 
         private static RoadPropConfig Everything()
         {

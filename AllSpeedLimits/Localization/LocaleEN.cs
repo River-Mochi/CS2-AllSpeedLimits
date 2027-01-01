@@ -226,6 +226,14 @@ namespace RoadRailSpeeds
                     "Select roads with the speed tool, press once, edit those roads, then press again. Results go to Logs/AllSpeedLimits.log."
                 },
 
+#if DEBUG || ASL_PERF_TEST
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideTest)), "Override Test" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideTest)),
+                    "<Test builds only.>\n" +
+                    "Steps the last selected roads and their junctions through Hide, Show and Default. This is saved with the city."
+                },
+#endif
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Open Log" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Open <Logs/AllSpeedLimits.log>. Falls back to the Logs folder if the file does not exist." },

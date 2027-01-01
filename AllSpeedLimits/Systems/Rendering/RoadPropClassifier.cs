@@ -8,6 +8,7 @@
 
 // Purpose: Decides whether an object is a road-generated prop that ASL may hide.
 
+using RoadRailSpeeds.Components;
 using Game.Common;
 using Game.Prefabs;
 using Unity.Collections;
@@ -49,6 +50,7 @@ namespace RoadRailSpeeds.Systems
         public PropCategory m_Category;
         public PropOwnership m_Ownership;
         public RoadClass m_RoadClasses;
+        public PropVisibility m_Override;
     }
 
     internal struct RoadPropConfig
@@ -57,10 +59,30 @@ namespace RoadRailSpeeds.Systems
         public bool m_ElectricalBoxes;
         public RoadClass m_LampClasses;
 
-        public readonly bool Any => m_Hydrants || m_ElectricalBoxes || m_LampClasses != RoadClass.None;
+        // Manual overrides in this city. m_ManualHides has one bit per PropCategory.
+        public bool m_HasOverrides;
+        public byte m_ManualHides;
+
+        public readonly bool Any => m_Hydrants || m_ElectricalBoxes || m_LampClasses != RoadClass.None ||
+            m_ManualHides != 0;
+
+        public readonly bool LampsActive => m_LampClasses != RoadClass.None || ManuallyHidden(PropCategory.StreetLamp);
+
+        public readonly bool ManuallyHidden(PropCategory category) => (m_ManualHides & (1 << (int)category)) != 0;
+
+        public readonly bool SameCitywide(RoadPropConfig other)
+        {
+            return m_Hydrants == other.m_Hydrants && m_ElectricalBoxes == other.m_ElectricalBoxes &&
+                m_LampClasses == other.m_LampClasses;
+        }
 
         public readonly bool Wants(PropCategory category)
         {
+            if (ManuallyHidden(category))
+            {
+                return true;
+            }
+
             switch (category)
             {
                 case PropCategory.Hydrant:
@@ -76,8 +98,8 @@ namespace RoadRailSpeeds.Systems
 
         public readonly bool Equals(RoadPropConfig other)
         {
-            return m_Hydrants == other.m_Hydrants && m_ElectricalBoxes == other.m_ElectricalBoxes &&
-                m_LampClasses == other.m_LampClasses;
+            return SameCitywide(other) && m_HasOverrides == other.m_HasOverrides &&
+                m_ManualHides == other.m_ManualHides;
         }
 
         public readonly bool Hides(PropInfo info)
@@ -85,6 +107,13 @@ namespace RoadRailSpeeds.Systems
             if (info.m_Ownership != PropOwnership.Road)
             {
                 return false;
+            }
+
+            if (m_HasOverrides && info.m_Override != PropVisibility.Default)
+            {
+                // Highway and unclassified lamps stay visible even when a road is set to Hide.
+                return info.m_Override == PropVisibility.Hide && (info.m_Category != PropCategory.StreetLamp ||
+                    (info.m_RoadClasses != RoadClass.None && (info.m_RoadClasses & RoadClass.Excluded) == 0));
             }
 
             switch (info.m_Category)
@@ -129,6 +158,7 @@ namespace RoadRailSpeeds.Systems
         [ReadOnly] public ComponentLookup<Game.Net.Road> m_Road;
         [ReadOnly] public ComponentLookup<Game.Buildings.Building> m_Building;
         [ReadOnly] public BufferLookup<Game.Net.ConnectedEdge> m_ConnectedEdges;
+        [ReadOnly] public ComponentLookup<RoadPropOverride> m_Overrides;
 
         // Lookups created through the calling system register its job dependencies.
         public static RoadPropClassifier Create(
@@ -148,6 +178,7 @@ namespace RoadRailSpeeds.Systems
                 m_Road = system.GetComponentLookup<Game.Net.Road>(true),
                 m_Building = system.GetComponentLookup<Game.Buildings.Building>(true),
                 m_ConnectedEdges = system.GetBufferLookup<Game.Net.ConnectedEdge>(true),
+                m_Overrides = system.GetComponentLookup<RoadPropOverride>(true),
             };
         }
 
@@ -238,6 +269,14 @@ namespace RoadRailSpeeds.Systems
                         info.m_RoadClasses |= GetRoadClass(edge);
                     }
                 }
+            }
+
+            if (wanted.m_HasOverrides && info.m_Ownership == PropOwnership.Road &&
+                m_Overrides.TryGetComponent(direct, out RoadPropOverride manual))
+            {
+                info.m_Override = info.m_Category == PropCategory.Hydrant ? manual.m_Hydrants
+                    : info.m_Category == PropCategory.ElectricalBox ? manual.m_ElectricalBoxes
+                    : manual.m_StreetLamps;
             }
 
             return info;

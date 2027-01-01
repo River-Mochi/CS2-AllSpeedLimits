@@ -578,6 +578,22 @@ namespace RoadRailSpeeds
             }
         }
 
+#if DEBUG || ASL_PERF_TEST
+        [SettingsUIButtonGroup(kAboutDebugRow)]
+        [SettingsUIButton]
+        [SettingsUISection(kAboutTab, kAboutDebugGroup)]
+        public bool RoadOverrideTest
+        {
+            set
+            {
+                if (value)
+                {
+                    RunRoadsideReport(static system => system.CycleTestOverride());
+                }
+            }
+        }
+#endif
+
         [SettingsUIButtonGroup(kAboutDebugRow)]
         [SettingsUIButton]
         [SettingsUISection(kAboutTab, kAboutDebugGroup)]

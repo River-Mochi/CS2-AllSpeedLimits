@@ -183,6 +183,8 @@ namespace RoadRailSpeeds
 
 // Road-generated props: settings are applied before culling; the two filters run
                 // just before the vanilla systems that draw meshes and lights.
+                updateSystem.UpdateBefore<RoadPropOverrideSystem, Game.Rendering.PreCullingSystem>(
+                    SystemUpdatePhase.PreCulling);
                 updateSystem.UpdateBefore<RoadPropVisibilitySystem, Game.Rendering.PreCullingSystem>(
                     SystemUpdatePhase.PreCulling);
                 updateSystem.UpdateBefore<RoadLampRefreshSystem, Game.Rendering.PreCullingSystem>(
