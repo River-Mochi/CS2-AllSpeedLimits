@@ -137,7 +137,7 @@ namespace RoadRailSpeeds.Systems
                     return;
                 }
 
-                PropInfo info = m_Classifier.Classify(effect.m_Owner);
+                PropInfo info = m_Classifier.Classify(effect.m_Owner, m_Config);
                 if (info.m_Category != PropCategory.StreetLamp || !m_Config.Hides(info))
                 {
                     return;

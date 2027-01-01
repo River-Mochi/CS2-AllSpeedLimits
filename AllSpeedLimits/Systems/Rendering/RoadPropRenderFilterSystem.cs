@@ -132,7 +132,7 @@ namespace RoadRailSpeeds.Systems
                     return;
                 }
 
-                PropInfo info = m_Classifier.Classify(item.m_Entity);
+                PropInfo info = m_Classifier.Classify(item.m_Entity, m_Config);
 #if ASL_PERF_TEST
                 bool candidate = info.m_Category != PropCategory.None && info.m_Ownership == PropOwnership.Road;
                 if (candidate)

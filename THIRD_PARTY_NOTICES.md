@@ -35,6 +35,15 @@ and hidden-car diagnostic report also adapt MIT-licensed CS2-Bikes-Paths code.
 The bicycle/car instance and citizen vehicle eligibility diagnostics also adapt
 MIT-licensed CS2-Bikes-Paths code.
 
+## Roadside prop culling filter
+
+`AllSpeedLimits/Systems/Rendering/RoadPropRenderFilterSystem.cs` uses the technique of
+clearing `NearCamera` on the culling system's change list, learned from
+[NO MORE SIGNS](https://github.com/zacumyou/NO-MORE-SIGNS) (MIT), whose render filter is
+adapted from [NoSpeedLimitMarkings](https://github.com/anonymousprime2020/NoSpeedLimitMarkings)
+(MIT). The ASL systems, object classification, ownership rules, redraw queue and street
+light filter were written for ASL.
+
 ## MIT License
 
 Copyright (c) 2024 yenyang
@@ -42,6 +51,10 @@ Copyright (c) 2024 yenyang
 Copyright (c) 2026 Luca Rager
 
 Copyright (c) 2026 River-Mochi
+
+Copyright (c) 2026 zacumyou
+
+Copyright (c) 2026 No Speed Limit Marking Decals contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

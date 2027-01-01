@@ -538,14 +538,14 @@ namespace RoadRailSpeeds.Systems
                 return false;
             }
 
-            string groupName = GetPrefabGroupName(prefabEntity);
+            string groupName = VanillaRoadGroups.GetGroupName(EntityManager, m_PrefabSystem, prefabEntity);
 
             return roadGroup switch
             {
-                RoadGroup.Small => groupName == "RoadsSmallRoads",
-                RoadGroup.Medium => groupName == "RoadsMediumRoads",
-                RoadGroup.Large => groupName == "RoadsLargeRoads",
-                RoadGroup.Highway => roadPrefab.m_HighwayRules || groupName == "RoadsHighways",
+                RoadGroup.Small => groupName == VanillaRoadGroups.Small,
+                RoadGroup.Medium => groupName == VanillaRoadGroups.Medium,
+                RoadGroup.Large => groupName == VanillaRoadGroups.Large,
+                RoadGroup.Highway => VanillaRoadGroups.IsHighway(roadPrefab, groupName),
                 _ => false
             };
         }
@@ -570,24 +570,6 @@ namespace RoadRailSpeeds.Systems
 
             roadPrefab = prefab;
             return true;
-        }
-
-        private string GetPrefabGroupName(Entity prefabEntity)
-        {
-            if (prefabEntity == Entity.Null || !EntityManager.HasComponent<UIObjectData>(prefabEntity))
-            {
-                return string.Empty;
-            }
-
-            UIObjectData uiObjectData = EntityManager.GetComponentData<UIObjectData>(prefabEntity);
-            if (uiObjectData.m_Group == Entity.Null ||
-                !m_PrefabSystem.TryGetPrefab(uiObjectData.m_Group, out PrefabBase groupPrefab) ||
-                groupPrefab == null)
-            {
-                return string.Empty;
-            }
-
-            return groupPrefab.name ?? string.Empty;
         }
 
         private bool IsRoadOnly(Entity entity)

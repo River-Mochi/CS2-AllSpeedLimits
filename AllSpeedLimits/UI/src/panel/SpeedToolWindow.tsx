@@ -1259,7 +1259,7 @@ export const SpeedToolWindow = () => {
                                         {[TEXT.panel.lampsShow, TEXT.panel.lampsAll, TEXT.panel.lampsAlleys, TEXT.panel.lampsSmall].map((label, scope) => (
                                             <Button key={scope} focusKey={FOCUS_DISABLED} variant="neutral"
                                                 aria-label={label} aria-pressed={hideStreetLamps === scope} onSelect={() => SetHideStreetLamps(scope)}
-                                                style={{ flex: 1, minWidth: "0", height: "24rem", marginRight: scope < 3 ? "3rem" : "0", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "13rem", borderWidth: "1rem", borderStyle: "solid", borderColor: hideStreetLamps === scope ? brass.bright : "rgba(170,144,96,0.33)", backgroundColor: hideStreetLamps === scope ? "rgba(42,166,203,0.52)" : "rgba(255,255,255,0.06)" }}>
+                                                style={{ flex: scope === 1 ? 1.7 : 1, minWidth: "0", height: "24rem", marginRight: scope < 3 ? "3rem" : "0", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "13rem", borderWidth: "1rem", borderStyle: "solid", borderColor: hideStreetLamps === scope ? brass.bright : "rgba(170,144,96,0.33)", backgroundColor: hideStreetLamps === scope ? "rgba(42,166,203,0.52)" : "rgba(255,255,255,0.06)" }}>
                                                 {label}
                                             </Button>
                                         ))}

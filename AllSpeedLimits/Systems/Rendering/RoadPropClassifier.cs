@@ -39,7 +39,7 @@ namespace RoadRailSpeeds.Systems
     internal enum LampScope : byte
     {
         Off,
-        AllRoads,
+        AllStreets, // Never highways.
         AlleysOnly,
         SmallRoadsAndAlleys,
     }
@@ -47,7 +47,8 @@ namespace RoadRailSpeeds.Systems
     // Ordered so the minimum over a junction's roads is the most restrictive class.
     internal enum RoadClass : byte
     {
-        Other,
+        Excluded, // Highways, and road prefabs that could not be classified.
+        Street,
         Small,
         Alley,
     }
@@ -66,6 +67,21 @@ namespace RoadRailSpeeds.Systems
         public LampScope m_Lamps;
 
         public readonly bool Any => m_Hydrants || m_ElectricalBoxes || m_Lamps != LampScope.Off;
+
+        public readonly bool Wants(PropCategory category)
+        {
+            switch (category)
+            {
+                case PropCategory.Hydrant:
+                    return m_Hydrants;
+                case PropCategory.ElectricalBox:
+                    return m_ElectricalBoxes;
+                case PropCategory.StreetLamp:
+                    return m_Lamps != LampScope.Off;
+                default:
+                    return false;
+            }
+        }
 
         public readonly bool Equals(RoadPropConfig other)
         {
@@ -87,7 +103,7 @@ namespace RoadRailSpeeds.Systems
                 case PropCategory.ElectricalBox:
                     return m_ElectricalBoxes;
                 case PropCategory.StreetLamp:
-                    return m_Lamps == LampScope.AllRoads ||
+                    return (m_Lamps == LampScope.AllStreets && info.m_RoadClass >= RoadClass.Street) ||
                         (m_Lamps == LampScope.AlleysOnly && info.m_RoadClass == RoadClass.Alley) ||
                         (m_Lamps == LampScope.SmallRoadsAndAlleys && info.m_RoadClass >= RoadClass.Small);
                 default:
@@ -151,7 +167,8 @@ namespace RoadRailSpeeds.Systems
             return m_Secondary.HasComponent(entity);
         }
 
-        public PropInfo Classify(Entity entity)
+        // Categories that are not wanted return early, before any ownership lookups.
+        public PropInfo Classify(Entity entity, in RoadPropConfig wanted)
         {
             PropInfo info = default;
             if (!m_PrefabRef.TryGetComponent(entity, out PrefabRef prefabRef))
@@ -186,6 +203,12 @@ namespace RoadRailSpeeds.Systems
             }
             else
             {
+                return info;
+            }
+
+            if (!wanted.Wants(info.m_Category))
+            {
+                info.m_Category = PropCategory.None;
                 return info;
             }
 
@@ -226,7 +249,7 @@ namespace RoadRailSpeeds.Systems
                     }
                 }
 
-                info.m_RoadClass = info.m_Ownership == PropOwnership.Road ? roadClass : RoadClass.Other;
+                info.m_RoadClass = info.m_Ownership == PropOwnership.Road ? roadClass : RoadClass.Excluded;
             }
 
             return info;
@@ -237,7 +260,7 @@ namespace RoadRailSpeeds.Systems
             return m_PrefabRef.TryGetComponent(edge, out PrefabRef prefabRef) &&
                 m_RoadClasses.TryGetValue(prefabRef.m_Prefab, out byte roadClass)
                     ? (RoadClass)roadClass
-                    : RoadClass.Other;
+                    : RoadClass.Excluded;
         }
 
         // An owner chain deeper than the limit also counts as building-owned, so it stays visible.

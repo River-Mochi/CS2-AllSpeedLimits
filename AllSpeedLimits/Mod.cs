@@ -183,6 +183,8 @@ namespace RoadRailSpeeds
                 // just before the vanilla systems that draw meshes and lights.
                 updateSystem.UpdateBefore<RoadPropVisibilitySystem, Game.Rendering.PreCullingSystem>(
                     SystemUpdatePhase.PreCulling);
+                updateSystem.UpdateBefore<RoadLampRefreshSystem, Game.Rendering.PreCullingSystem>(
+                    SystemUpdatePhase.PreCulling);
                 updateSystem.UpdateBefore<RoadPropRenderFilterSystem, Game.Rendering.BatchInstanceSystem>(
                     SystemUpdatePhase.Rendering);
                 updateSystem.UpdateBefore<RoadLampLightFilterSystem, Game.Effects.LightCullingSystem>(

@@ -23,7 +23,7 @@ namespace RoadRailSpeeds.Systems
     public partial class RoadPropVisibilitySystem
     {
         private const int kSamplesPerGroup = 3;
-        private const int kMaxRoadRows = 40;
+        private const int kMaxRoadRows = 80;
 
         private EntityQuery m_AllObjects;
 
@@ -51,6 +51,12 @@ namespace RoadRailSpeeds.Systems
             }
 
             RoadPropClassifier classifier = CreateClassifier(this);
+            RoadPropConfig everything = new RoadPropConfig
+            {
+                m_Hydrants = true,
+                m_ElectricalBoxes = true,
+                m_Lamps = LampScope.AllStreets,
+            };
             Entity placeholder = Resolve("FireHydrant01 Placeholder");
             Dictionary<string, int> rows = new Dictionary<string, int>(StringComparer.Ordinal);
             Dictionary<Entity, int> roadLamps = new Dictionary<Entity, int>();
@@ -69,7 +75,7 @@ namespace RoadRailSpeeds.Systems
                         placeholderInstances++;
                     }
 
-                    PropInfo info = classifier.Classify(entity);
+                    PropInfo info = classifier.Classify(entity, everything);
                     if (info.m_Category == PropCategory.None)
                     {
                         continue;
@@ -88,6 +94,17 @@ namespace RoadRailSpeeds.Systems
                             EntityManager.GetBuffer<Game.Objects.SubObject>(entity, true).Length > 0)
                         {
                             lampsWithChildren++;
+                            foreach (Game.Objects.SubObject child in
+                                EntityManager.GetBuffer<Game.Objects.SubObject>(entity, true))
+                            {
+                                if (EntityManager.HasComponent<PrefabRef>(child.m_SubObject))
+                                {
+                                    string childRow = "LampChild " + m_Prefabs.GetPrefabName(
+                                        EntityManager.GetComponentData<PrefabRef>(child.m_SubObject).m_Prefab);
+                                    rows.TryGetValue(childRow, out int children);
+                                    rows[childRow] = children + 1;
+                                }
+                            }
                         }
 
                         if (owner != Entity.Null && EntityManager.HasComponent<Game.Net.Edge>(owner))
@@ -131,20 +148,27 @@ namespace RoadRailSpeeds.Systems
                 report.Append("\n  ").Append(key).Append(" = ").Append(rows[key]);
             }
 
-            report.Append("\nroad types with segment lamps (class, menu group, width):");
+            // All small roads (alley candidates), then any other road that has segment lamps.
+            report.Append("\nroad types (class, menu group, width, vanilla street light flag, segment lamps here):");
             int written = 0;
-            foreach (KeyValuePair<Entity, int> pair in roadLamps)
+            using (NativeArray<Entity> roads = m_RoadPrefabs.ToEntityArray(Allocator.Temp))
             {
-                if (written++ >= kMaxRoadRows || !EntityManager.HasComponent<NetGeometryData>(pair.Key))
+                foreach (Entity road in roads)
                 {
-                    continue;
-                }
+                    RoadClass roadClass = GetRoadClass(road, out string groupName);
+                    roadLamps.TryGetValue(road, out int lamps);
+                    if ((lamps == 0 && groupName != VanillaRoadGroups.Small) || written++ >= kMaxRoadRows)
+                    {
+                        continue;
+                    }
 
-                RoadClass roadClass = GetRoadClass(pair.Key, out string groupName);
-                report.Append("\n  ").Append(m_Prefabs.GetPrefabName(pair.Key))
-                    .Append(": ").Append(roadClass).Append(", ").Append(groupName).Append(", ")
-                    .Append(EntityManager.GetComponentData<NetGeometryData>(pair.Key).m_DefaultWidth.ToString("0.#"))
-                    .Append("m, lamps=").Append(pair.Value);
+                    bool lit = (EntityManager.GetComponentData<RoadData>(road).m_Flags &
+                        Game.Prefabs.RoadFlags.HasStreetLights) != 0;
+                    report.Append("\n  ").Append(m_Prefabs.GetPrefabName(road))
+                        .Append(": ").Append(roadClass).Append(", ").Append(groupName).Append(", ")
+                        .Append(EntityManager.GetComponentData<NetGeometryData>(road).m_DefaultWidth.ToString("0.#"))
+                        .Append("m, lit=").Append(lit).Append(", lamps=").Append(lamps);
+                }
             }
 
             report.Append("\nsamples:").Append(sampleText);

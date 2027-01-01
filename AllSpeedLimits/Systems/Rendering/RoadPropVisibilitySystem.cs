@@ -31,13 +31,13 @@ namespace RoadRailSpeeds.Systems
     {
         private const int kRefreshPerFrame = 512;
         private const float kAlleyMaxWidth = 8.5f;
-        private const string kSmallRoadGroup = "RoadsSmallRoads";
 
         private readonly List<Entity> m_PendingRefresh = new List<Entity>();
         private int m_PendingIndex;
         private PrefabSystem m_Prefabs = null!;
         private RoadPropRenderFilterSystem m_RenderFilter = null!;
         private RoadLampLightFilterSystem m_LightFilter = null!;
+        private RoadLampRefreshSystem m_LampRefresh = null!;
         private EntityQuery m_SecondaryProps;
         private EntityQuery m_RoadPrefabs;
         private NativeHashMap<Entity, byte> m_RoadClasses;
@@ -66,6 +66,7 @@ namespace RoadRailSpeeds.Systems
             m_LightFilter = World.GetOrCreateSystemManaged<RoadLampLightFilterSystem>();
             m_RenderFilter.Controller = this;
             m_LightFilter.Controller = this;
+            m_LampRefresh = World.GetOrCreateSystemManaged<RoadLampRefreshSystem>();
             m_SecondaryProps = SystemAPI.QueryBuilder()
                 .WithAll<Game.Objects.Object, Game.Objects.Secondary, Owner, PrefabRef>()
                 .WithNone<Deleted>()
@@ -161,6 +162,7 @@ namespace RoadRailSpeeds.Systems
         {
             m_RenderFilter.Enabled = false;
             m_LightFilter.Enabled = false;
+            m_LampRefresh.Enabled = false;
             CompleteFilterJobs();
             AppliedConfig = default;
             m_RoadClasses.Clear();
@@ -198,7 +200,8 @@ namespace RoadRailSpeeds.Systems
             return Entity.Null;
         }
 
-        // Vanilla road menu group separates small roads; alleys are the one-cell-wide ones.
+        // Same groups as the speed filters. Vanilla has no alley flag, so alleys are the
+        // small-road entries that are only one zoning cell wide.
         private void BuildRoadClasses()
         {
             m_RoadClasses.Clear();
@@ -211,24 +214,17 @@ namespace RoadRailSpeeds.Systems
 
         private RoadClass GetRoadClass(Entity prefab, out string groupName)
         {
-            groupName = string.Empty;
-            if (!EntityManager.HasComponent<UIObjectData>(prefab))
+            groupName = VanillaRoadGroups.GetGroupName(EntityManager, m_Prefabs, prefab);
+            if ((EntityManager.GetComponentData<RoadData>(prefab).m_Flags & Game.Prefabs.RoadFlags.UseHighwayRules) != 0 ||
+                !m_Prefabs.TryGetPrefab(prefab, out PrefabBase prefabBase) || !(prefabBase is RoadPrefab road) ||
+                VanillaRoadGroups.IsHighway(road, groupName))
             {
-                return RoadClass.Other;
+                return RoadClass.Excluded;
             }
 
-            Entity group = EntityManager.GetComponentData<UIObjectData>(prefab).m_Group;
-            if (group == Entity.Null || !m_Prefabs.TryGetPrefab(group, out PrefabBase groupPrefab))
+            if (groupName != VanillaRoadGroups.Small)
             {
-                return RoadClass.Other;
-            }
-
-            groupName = groupPrefab.name;
-            if (groupName != kSmallRoadGroup ||
-                (m_Prefabs.TryGetPrefab(prefab, out PrefabBase road) &&
-                    road is RoadPrefab roadPrefab && roadPrefab.m_HighwayRules))
-            {
-                return RoadClass.Other;
+                return RoadClass.Street;
             }
 
             return EntityManager.GetComponentData<NetGeometryData>(prefab).m_DefaultWidth <= kAlleyMaxWidth
@@ -238,7 +234,9 @@ namespace RoadRailSpeeds.Systems
 
         private void Apply(RoadPropConfig next)
         {
+#if ASL_PERF_TEST
             long started = Stopwatch.GetTimestamp();
+#endif
             RoadPropConfig previous = AppliedConfig;
 
             // The road class map may only change while no filter job is reading it.
@@ -256,6 +254,12 @@ namespace RoadRailSpeeds.Systems
                 m_Classifier = CreateClassifier(this),
                 m_Previous = previous,
                 m_Next = next,
+                m_Wanted = new RoadPropConfig
+                {
+                    m_Hydrants = previous.m_Hydrants || next.m_Hydrants,
+                    m_ElectricalBoxes = previous.m_ElectricalBoxes || next.m_ElectricalBoxes,
+                    m_Lamps = next.m_Lamps != LampScope.Off ? next.m_Lamps : previous.m_Lamps,
+                },
                 m_Matches = matches.AsParallelWriter(),
             }.ScheduleParallel(m_SecondaryProps, Dependency);
             Dependency.Complete(); // One-shot, only when a switch changes or a city loads.
@@ -288,6 +292,7 @@ namespace RoadRailSpeeds.Systems
             AppliedConfig = next;
             m_RenderFilter.Enabled = next.Any;
             m_LightFilter.Enabled = next.m_Lamps != LampScope.Off;
+            m_LampRefresh.Enabled = next.m_Lamps != LampScope.Off;
 
             string message = $"[ASL] Road props: hydrants={next.m_Hydrants} boxes={next.m_ElectricalBoxes} " +
                 $"lamps={next.m_Lamps}; hidden now: hydrants={hydrants} boxes={boxes} lamps={lamps}; redraw={redraw}.";
@@ -366,6 +371,7 @@ namespace RoadRailSpeeds.Systems
             public RoadPropClassifier m_Classifier;
             public RoadPropConfig m_Previous;
             public RoadPropConfig m_Next;
+            public RoadPropConfig m_Wanted;
             public NativeQueue<PropMatch>.ParallelWriter m_Matches;
 
             public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex,
@@ -375,7 +381,7 @@ namespace RoadRailSpeeds.Systems
                 bool temporary = chunk.Has(ref m_Temp);
                 for (int i = 0; i < entities.Length; i++)
                 {
-                    PropInfo info = m_Classifier.Classify(entities[i]);
+                    PropInfo info = m_Classifier.Classify(entities[i], m_Wanted);
                     bool was = m_Previous.Hides(info);
                     bool hidden = m_Next.Hides(info);
                     if (was || hidden)
