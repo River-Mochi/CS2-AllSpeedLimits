@@ -29,7 +29,8 @@ namespace RoadRailSpeeds.Systems
         public const int kExecuteTicks = 1;
         public const int kCandidates = 2; // + PropCategory
         public const int kFiltered = 6; // + PropCategory
-        public const int kCount = 10;
+        public const int kGated = 10; // light entries past the flag test
+        public const int kCount = 11;
         private const int kStride = 16;
 
         private JobHandle m_Last;
@@ -166,7 +167,7 @@ namespace RoadRailSpeeds.Systems
             string text = $"{name}[jobsScheduled={perf.Frames} " +
                 $"scheduleMs={perf.ScheduleTicks * 1000.0 / Stopwatch.Frequency:F3} " +
                 $"executeWorkerMs={total[PerfCounters.kExecuteTicks] * tickNs / 1000000.0:F3} " +
-                $"entries={total[PerfCounters.kEntries]}";
+                $"entries={total[PerfCounters.kEntries]} gated={total[PerfCounters.kGated]}";
             foreach (PropCategory category in new[] { PropCategory.Hydrant, PropCategory.ElectricalBox, PropCategory.StreetLamp })
             {
                 text += $" {category}={total[PerfCounters.kCandidates + (int)category]}" +

@@ -128,23 +128,38 @@ namespace RoadRailSpeeds.Systems
 
             private void Filter(int index)
             {
-                EnabledEffectData effect = m_Data[index];
+                // By reference, as vanilla EffectTransformSystem does: most entries leave early.
+                ref EnabledEffectData effect = ref m_Data.ElementAt(index);
                 if ((effect.m_Flags & (EnabledEffectFlags.IsEnabled | EnabledEffectFlags.IsLight)) !=
                         (EnabledEffectFlags.IsEnabled | EnabledEffectFlags.IsLight) ||
-                    (effect.m_Flags & kChanged) == 0 ||
-                    !m_Classifier.IsSecondary(effect.m_Owner))
+                    (effect.m_Flags & kChanged) == 0)
+                {
+                    return;
+                }
+
+#if ASL_PERF_TEST
+                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kGated, 1);
+#endif
+                if (!m_Classifier.IsSecondary(effect.m_Owner))
                 {
                     return;
                 }
 
                 PropInfo info = m_Classifier.Classify(effect.m_Owner, m_Config);
-                if (info.m_Category != PropCategory.StreetLamp || !m_Config.Hides(info))
+                if (info.m_Category != PropCategory.StreetLamp)
+                {
+                    return;
+                }
+
+#if ASL_PERF_TEST
+                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kCandidates + (int)info.m_Category, 1);
+#endif
+                if (!m_Config.Hides(info))
                 {
                     return;
                 }
 
                 effect.m_Intensity = 0f;
-                m_Data[index] = effect;
 #if ASL_PERF_TEST
                 PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kFiltered + (int)info.m_Category, 1);
 #endif
