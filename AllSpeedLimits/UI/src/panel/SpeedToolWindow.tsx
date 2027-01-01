@@ -99,6 +99,12 @@ import {
     SetHideRoadElectricalBoxes,
     HIDE_STREET_LAMPS,
     SetHideStreetLamps,
+    HIDE_LAMPS_ALL_STREETS,
+    SetHideLampsAllStreets,
+    HIDE_LAMPS_ALLEYS,
+    SetHideLampsAlleys,
+    HIDE_LAMPS_SMALL_ROADS,
+    SetHideLampsSmallRoads,
     MAIN_PANEL_OPEN,
     OpenAllPaths,
     CloseAllPaths
@@ -199,7 +205,13 @@ export const SpeedToolWindow = () => {
     const hideLaneArrows = useSafeBinding(HIDE_LANE_ARROWS, false);
     const hideRoadHydrants = useSafeBinding(HIDE_ROAD_HYDRANTS, false);
     const hideRoadElectricalBoxes = useSafeBinding(HIDE_ROAD_ELECTRICAL_BOXES, false);
-    const hideStreetLamps = useSafeBinding<number>(HIDE_STREET_LAMPS, 0);
+    const hideStreetLamps = useSafeBinding(HIDE_STREET_LAMPS, false);
+    const hideLampsAllStreets = useSafeBinding(HIDE_LAMPS_ALL_STREETS, true);
+    const hideLampsAlleys = useSafeBinding(HIDE_LAMPS_ALLEYS, false);
+    const hideLampsSmallRoads = useSafeBinding(HIDE_LAMPS_SMALL_ROADS, false);
+    // null follows the main switch; the +/- button overrides it.
+    const [lampOptionsOpen, setLampOptionsOpen] = useState<boolean | null>(null);
+    const showLampOptions = lampOptionsOpen ?? hideStreetLamps;
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -1250,22 +1262,38 @@ export const SpeedToolWindow = () => {
                                         ))}
                                     </div>
                                 ))}
-                                <div onMouseEnter={() => showPanelTooltip("hideStreetLamps")} onMouseLeave={hidePanelTooltip}>
-                                    <div style={{ display: "flex", alignItems: "center", marginBottom: "4rem" }}>
+                                <div onMouseEnter={() => { showPanelTooltip("hideStreetLamps"); setHoveredMarking("hideStreetLamps"); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }}>
+                                    <div style={{ display: "flex", alignItems: "center", marginBottom: "5rem" }}>
                                         <img src={streetLampIcon} alt="" style={{ width: "30rem", height: "30rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
-                                        <span style={{ flex: 1, minWidth: "0" }}>{TEXT.panel.hideStreetLamps}</span>
+                                        <span style={{ flex: 1, minWidth: "0", marginRight: "4rem" }}>{TEXT.panel.hideStreetLamps}</span>
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
+                                            aria-label={TEXT.panel.hideStreetLamps} aria-expanded={showLampOptions} onSelect={() => setLampOptionsOpen(!showLampOptions)}
+                                            style={{ width: "22rem", height: "22rem", flexShrink: 0, marginRight: "5rem", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "16rem", color: brass.bright, borderWidth: "0", backgroundColor: "transparent" }}>
+                                            {showLampOptions ? "-" : "+"}
+                                        </Button>
+                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
+                                            aria-label={TEXT.panel.hideStreetLamps} aria-pressed={hideStreetLamps} onSelect={() => { setLampOptionsOpen(null); SetHideStreetLamps(!hideStreetLamps); }}
+                                            style={{ width: "48rem", height: "24rem", flexShrink: 0, paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent" }}>
+                                            <img src={hideStreetLamps ? switchOn : switchOff} alt="" style={{ width: "48rem", height: "24rem", filter: hoveredMarking === "hideStreetLamps" ? "brightness(1.06)" : "none", pointerEvents: "none" }} />
+                                        </Button>
                                     </div>
-                                    <div style={{ display: "flex", marginBottom: "5rem" }}>
-                                        {[TEXT.panel.lampsShow, TEXT.panel.lampsAll, TEXT.panel.lampsAlleys, TEXT.panel.lampsSmall].map((label, scope) => (
-                                            <Button key={scope} focusKey={FOCUS_DISABLED} variant="neutral"
-                                                aria-label={label} aria-pressed={hideStreetLamps === scope} onSelect={() => SetHideStreetLamps(scope)}
-                                                style={{ flex: scope === 1 ? 1.7 : 1, minWidth: "0", height: "24rem", marginRight: scope < 3 ? "3rem" : "0", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "13rem", borderWidth: "1rem", borderStyle: "solid", borderColor: hideStreetLamps === scope ? brass.bright : "rgba(170,144,96,0.33)", backgroundColor: hideStreetLamps === scope ? "rgba(42,166,203,0.52)" : "rgba(255,255,255,0.06)" }}>
-                                                {label}
-                                            </Button>
-                                        ))}
-                                    </div>
+                                    {showLampOptions && ([
+                                        [TEXT.panel.lampsAll, hideLampsAllStreets, SetHideLampsAllStreets, !hideStreetLamps],
+                                        [TEXT.panel.lampsAlleys, hideLampsAlleys, SetHideLampsAlleys, !hideStreetLamps || hideLampsAllStreets],
+                                        [TEXT.panel.lampsSmall, hideLampsSmallRoads, SetHideLampsSmallRoads, !hideStreetLamps || hideLampsAllStreets],
+                                    ] as const).map(([label, checked, setChecked, disabled]) => (
+                                        <Button key={label} focusKey={FOCUS_DISABLED} variant="neutral"
+                                            aria-label={label} aria-pressed={checked} aria-disabled={disabled}
+                                            onSelect={() => { if (!disabled) { setChecked(!checked); } }}
+                                            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", marginBottom: "4rem", paddingLeft: "36rem", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent", opacity: disabled ? 0.4 : 1 }}>
+                                            <span style={{ width: "16rem", height: "16rem", flexShrink: 0, marginRight: "7rem", display: "flex", alignItems: "center", justifyContent: "center", borderWidth: "1rem", borderStyle: "solid", borderColor: brass.bright }}>
+                                                {checked && <span style={{ width: "9rem", height: "9rem", backgroundColor: brass.bright }} />}
+                                            </span>
+                                            <span style={{ flex: 1, minWidth: "0", textAlign: "left", fontSize: "13.5rem" }}>{label}</span>
+                                        </Button>
+                                    ))}
                                 </div>
-                                {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows || hideRoadHydrants || hideRoadElectricalBoxes || hideStreetLamps !== 0) && (
+                                {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows || hideRoadHydrants || hideRoadElectricalBoxes || (hideStreetLamps && (hideLampsAllStreets || hideLampsAlleys || hideLampsSmallRoads))) && (
                                     <div onMouseEnter={() => showPanelTooltip("roadsideCount")} onMouseLeave={hidePanelTooltip} style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                                         <span style={{ fontSize: "13.5rem", color: "rgba(226,236,241,0.82)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
                                         <span style={{ fontSize: "15rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>

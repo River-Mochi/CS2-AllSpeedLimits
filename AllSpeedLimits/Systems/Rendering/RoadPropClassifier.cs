@@ -33,40 +33,31 @@ namespace RoadRailSpeeds.Systems
         ExcludedType,
     }
 
-    /// <summary>
-    /// Citywide street lamp scope. Values are saved in settings and used by the UI.
-    /// </summary>
-    internal enum LampScope : byte
-    {
-        Off,
-        AllStreets, // Never highways.
-        AlleysOnly,
-        SmallRoadsAndAlleys,
-    }
-
-    // Ordered so the minimum over a junction's roads is the most restrictive class.
+    // A lamp is hidden only when every class it touches is selected.
+    [System.Flags]
     internal enum RoadClass : byte
     {
-        Excluded, // Highways, and road prefabs that could not be classified.
-        Street,
-        Small,
-        Alley,
+        None = 0,
+        Excluded = 1, // Highways, and road prefabs that could not be classified. Never selected.
+        Street = 2,
+        Small = 4,
+        Alley = 8,
     }
 
     internal struct PropInfo
     {
         public PropCategory m_Category;
         public PropOwnership m_Ownership;
-        public RoadClass m_RoadClass;
+        public RoadClass m_RoadClasses;
     }
 
     internal struct RoadPropConfig
     {
         public bool m_Hydrants;
         public bool m_ElectricalBoxes;
-        public LampScope m_Lamps;
+        public RoadClass m_LampClasses;
 
-        public readonly bool Any => m_Hydrants || m_ElectricalBoxes || m_Lamps != LampScope.Off;
+        public readonly bool Any => m_Hydrants || m_ElectricalBoxes || m_LampClasses != RoadClass.None;
 
         public readonly bool Wants(PropCategory category)
         {
@@ -77,7 +68,7 @@ namespace RoadRailSpeeds.Systems
                 case PropCategory.ElectricalBox:
                     return m_ElectricalBoxes;
                 case PropCategory.StreetLamp:
-                    return m_Lamps != LampScope.Off;
+                    return m_LampClasses != RoadClass.None;
                 default:
                     return false;
             }
@@ -86,7 +77,7 @@ namespace RoadRailSpeeds.Systems
         public readonly bool Equals(RoadPropConfig other)
         {
             return m_Hydrants == other.m_Hydrants && m_ElectricalBoxes == other.m_ElectricalBoxes &&
-                m_Lamps == other.m_Lamps;
+                m_LampClasses == other.m_LampClasses;
         }
 
         public readonly bool Hides(PropInfo info)
@@ -103,9 +94,8 @@ namespace RoadRailSpeeds.Systems
                 case PropCategory.ElectricalBox:
                     return m_ElectricalBoxes;
                 case PropCategory.StreetLamp:
-                    return (m_Lamps == LampScope.AllStreets && info.m_RoadClass >= RoadClass.Street) ||
-                        (m_Lamps == LampScope.AlleysOnly && info.m_RoadClass == RoadClass.Alley) ||
-                        (m_Lamps == LampScope.SmallRoadsAndAlleys && info.m_RoadClass >= RoadClass.Small);
+                    return info.m_RoadClasses != RoadClass.None &&
+                        (info.m_RoadClasses & ~m_LampClasses) == RoadClass.None;
                 default:
                     return false;
             }
@@ -232,24 +222,22 @@ namespace RoadRailSpeeds.Systems
                 if (m_Road.HasComponent(direct))
                 {
                     info.m_Ownership = PropOwnership.Road;
-                    info.m_RoadClass = GetRoadClass(direct);
+                    info.m_RoadClasses = GetRoadClass(direct);
                 }
             }
             else if (m_ConnectedEdges.TryGetBuffer(direct, out DynamicBuffer<Game.Net.ConnectedEdge> edges))
             {
-                // Junction or dead end: every connected public road must match a size scope.
-                RoadClass roadClass = RoadClass.Alley;
+                // Junction or dead end. Vanilla merges the lamps of all connected roads and
+                // records no source road, so each lamp takes every connected road's class.
                 for (int i = 0; i < edges.Length; i++)
                 {
                     Entity edge = edges[i].m_Edge;
                     if (m_Road.HasComponent(edge) && !IsBuildingOwned(edge))
                     {
                         info.m_Ownership = PropOwnership.Road;
-                        roadClass = (RoadClass)math.min((int)roadClass, (int)GetRoadClass(edge));
+                        info.m_RoadClasses |= GetRoadClass(edge);
                     }
                 }
-
-                info.m_RoadClass = info.m_Ownership == PropOwnership.Road ? roadClass : RoadClass.Excluded;
             }
 
             return info;

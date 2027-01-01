@@ -30,7 +30,18 @@ namespace RoadRailSpeeds.Systems
     public partial class RoadPropVisibilitySystem : GameSystemBase
     {
         private const int kRefreshPerFrame = 512;
-        private const float kAlleyMaxWidth = 8.5f;
+
+        // Exact vanilla alley prefab names (game 1.7). Custom narrow roads count as small roads.
+        private static readonly HashSet<string> s_VanillaAlleys = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Alley",
+            "Alley - Double Sided Parking",
+            "Alley - Double Sided Parking Angled",
+            "Alley Oneway",
+            "Alley Oneway - Double Sided Parking",
+            "Alley Oneway - Double Sided Parking Angled",
+        };
+
 
         private readonly List<Entity> m_PendingRefresh = new List<Entity>();
         private int m_PendingIndex;
@@ -180,11 +191,25 @@ namespace RoadRailSpeeds.Systems
         private static RoadPropConfig ReadSettings()
         {
             SpeedLimitsSetting? settings = Mod.Settings;
+            RoadClass lamps = RoadClass.None;
+            if (settings?.HideStreetLamps == true)
+            {
+                if (settings.HideLampsAllStreets)
+                {
+                    lamps = RoadClass.Street | RoadClass.Small | RoadClass.Alley;
+                }
+                else
+                {
+                    if (settings.HideLampsAlleys) lamps |= RoadClass.Alley;
+                    if (settings.HideLampsSmallRoads) lamps |= RoadClass.Small;
+                }
+            }
+
             return new RoadPropConfig
             {
                 m_Hydrants = settings?.HideRoadHydrants == true,
                 m_ElectricalBoxes = settings?.HideRoadElectricalBoxes == true,
-                m_Lamps = (LampScope)(settings?.HideStreetLampsScope ?? 0),
+                m_LampClasses = lamps,
             };
         }
 
@@ -200,8 +225,6 @@ namespace RoadRailSpeeds.Systems
             return Entity.Null;
         }
 
-        // Same groups as the speed filters. Vanilla has no alley flag, so alleys are the
-        // small-road entries that are only one zoning cell wide.
         private void BuildRoadClasses()
         {
             m_RoadClasses.Clear();
@@ -212,24 +235,29 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
+        // Small roads use the same group as the speed filters. Vanilla has no alley flag (its
+        // "Alley" naming type also covers gravel and service roads), so alleys go by name.
         private RoadClass GetRoadClass(Entity prefab, out string groupName)
         {
             groupName = VanillaRoadGroups.GetGroupName(EntityManager, m_Prefabs, prefab);
-            if ((EntityManager.GetComponentData<RoadData>(prefab).m_Flags & Game.Prefabs.RoadFlags.UseHighwayRules) != 0 ||
-                !m_Prefabs.TryGetPrefab(prefab, out PrefabBase prefabBase) || !(prefabBase is RoadPrefab road) ||
-                VanillaRoadGroups.IsHighway(road, groupName))
+            if (!m_Prefabs.TryGetPrefab(prefab, out PrefabBase prefabBase) || !(prefabBase is RoadPrefab road) ||
+                IsHighway(prefab, road, groupName))
             {
                 return RoadClass.Excluded;
             }
 
-            if (groupName != VanillaRoadGroups.Small)
+            if (road.isBuiltin && s_VanillaAlleys.Contains(road.name))
             {
-                return RoadClass.Street;
+                return RoadClass.Alley;
             }
 
-            return EntityManager.GetComponentData<NetGeometryData>(prefab).m_DefaultWidth <= kAlleyMaxWidth
-                ? RoadClass.Alley
-                : RoadClass.Small;
+            return groupName == VanillaRoadGroups.Small ? RoadClass.Small : RoadClass.Street;
+        }
+
+        private bool IsHighway(Entity prefab, RoadPrefab road, string groupName)
+        {
+            return VanillaRoadGroups.IsHighway(road, groupName) ||
+                (EntityManager.GetComponentData<RoadData>(prefab).m_Flags & Game.Prefabs.RoadFlags.UseHighwayRules) != 0;
         }
 
         private void Apply(RoadPropConfig next)
@@ -241,7 +269,7 @@ namespace RoadRailSpeeds.Systems
 
             // The road class map may only change while no filter job is reading it.
             CompleteFilterJobs();
-            if (next.m_Lamps != LampScope.Off && m_RoadClasses.IsEmpty)
+            if (next.m_LampClasses != RoadClass.None && m_RoadClasses.IsEmpty)
             {
                 BuildRoadClasses();
             }
@@ -258,7 +286,7 @@ namespace RoadRailSpeeds.Systems
                 {
                     m_Hydrants = previous.m_Hydrants || next.m_Hydrants,
                     m_ElectricalBoxes = previous.m_ElectricalBoxes || next.m_ElectricalBoxes,
-                    m_Lamps = next.m_Lamps != LampScope.Off ? next.m_Lamps : previous.m_Lamps,
+                    m_LampClasses = previous.m_LampClasses | next.m_LampClasses,
                 },
                 m_Matches = matches.AsParallelWriter(),
             }.ScheduleParallel(m_SecondaryProps, Dependency);
@@ -287,15 +315,15 @@ namespace RoadRailSpeeds.Systems
             // Counts are replaced only for the switch that changed; new roads never add to them.
             if (previous.m_Hydrants != next.m_Hydrants) m_HydrantCount = next.m_Hydrants ? hydrants : 0;
             if (previous.m_ElectricalBoxes != next.m_ElectricalBoxes) m_BoxCount = next.m_ElectricalBoxes ? boxes : 0;
-            if (previous.m_Lamps != next.m_Lamps) m_LampCount = next.m_Lamps != LampScope.Off ? lamps : 0;
+            if (previous.m_LampClasses != next.m_LampClasses) m_LampCount = next.m_LampClasses != RoadClass.None ? lamps : 0;
 
             AppliedConfig = next;
             m_RenderFilter.Enabled = next.Any;
-            m_LightFilter.Enabled = next.m_Lamps != LampScope.Off;
-            m_LampRefresh.Enabled = next.m_Lamps != LampScope.Off;
+            m_LightFilter.Enabled = next.m_LampClasses != RoadClass.None;
+            m_LampRefresh.Enabled = next.m_LampClasses != RoadClass.None;
 
             string message = $"[ASL] Road props: hydrants={next.m_Hydrants} boxes={next.m_ElectricalBoxes} " +
-                $"lamps={next.m_Lamps}; hidden now: hydrants={hydrants} boxes={boxes} lamps={lamps}; redraw={redraw}.";
+                $"lamps={next.m_LampClasses}; hidden now: hydrants={hydrants} boxes={boxes} lamps={lamps}; redraw={redraw}.";
 #if ASL_PERF_TEST
             message += $" PERF classifyMs={ElapsedMs(started):F2}";
             m_RedrawMs = 0;

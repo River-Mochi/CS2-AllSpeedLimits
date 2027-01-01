@@ -60,17 +60,59 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
-        private void HandleSetHideStreetLamps(int scope)
+        private void HandleSetHideStreetLamps(bool hidden)
         {
             m_Settings ??= Mod.Settings;
-            if (m_Settings == null || m_Settings.HideStreetLampsScope == scope)
+            if (m_Settings == null || m_Settings.HideStreetLamps == hidden)
             {
                 return;
             }
 
-            m_Settings.HideStreetLampsScope = scope;
+            m_Settings.HideStreetLamps = hidden;
             m_Settings.ApplyAndSave();
-            m_HideStreetLampsBinding.Value = m_Settings.HideStreetLampsScope;
+            m_HideStreetLampsBinding.Value = m_Settings.HideStreetLamps;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideLampsAllStreets(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideLampsAllStreets == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideLampsAllStreets = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideLampsAllStreetsBinding.Value = m_Settings.HideLampsAllStreets;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideLampsAlleys(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideLampsAlleys == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideLampsAlleys = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideLampsAlleysBinding.Value = m_Settings.HideLampsAlleys;
+            RequestUpdate();
+        }
+
+        private void HandleSetHideLampsSmallRoads(bool hidden)
+        {
+            m_Settings ??= Mod.Settings;
+            if (m_Settings == null || m_Settings.HideLampsSmallRoads == hidden)
+            {
+                return;
+            }
+
+            m_Settings.HideLampsSmallRoads = hidden;
+            m_Settings.ApplyAndSave();
+            m_HideLampsSmallRoadsBinding.Value = m_Settings.HideLampsSmallRoads;
             RequestUpdate();
         }
 

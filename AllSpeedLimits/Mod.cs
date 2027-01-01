@@ -107,6 +107,7 @@ namespace RoadRailSpeeds
             try
             {
                 AssetDatabase.global.LoadSettings(ModId, setting, new SpeedLimitsSetting(this));
+                setting.MigrateLampScope();
             }
             catch (Exception ex)
             {

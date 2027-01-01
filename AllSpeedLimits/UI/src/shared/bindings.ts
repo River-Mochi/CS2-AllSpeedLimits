@@ -314,10 +314,24 @@ export function SetHideRoadElectricalBoxes(hidden: boolean) {
   trigger(MOD_ID, "TRIGGER:SET_HIDE_ROAD_ELECTRICAL_BOXES", hidden);
 }
 
-// 0 = off, 1 = all roads, 2 = alleys only, 3 = small roads and alleys.
-export const HIDE_STREET_LAMPS = bindValue<number>(MOD_ID, "BINDING:HIDE_STREET_LAMPS", 0);
-export function SetHideStreetLamps(scope: number) {
-  trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_LAMPS", scope);
+export const HIDE_STREET_LAMPS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_STREET_LAMPS", false);
+export function SetHideStreetLamps(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_STREET_LAMPS", hidden);
+}
+
+export const HIDE_LAMPS_ALL_STREETS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LAMPS_ALL_STREETS", true);
+export function SetHideLampsAllStreets(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_LAMPS_ALL_STREETS", hidden);
+}
+
+export const HIDE_LAMPS_ALLEYS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LAMPS_ALLEYS", false);
+export function SetHideLampsAlleys(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_LAMPS_ALLEYS", hidden);
+}
+
+export const HIDE_LAMPS_SMALL_ROADS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LAMPS_SMALL_ROADS", false);
+export function SetHideLampsSmallRoads(hidden: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_HIDE_LAMPS_SMALL_ROADS", hidden);
 }
 
 export const HIDE_LANE_ARROWS = bindValue<boolean>(MOD_ID, "BINDING:HIDE_LANE_ARROWS");

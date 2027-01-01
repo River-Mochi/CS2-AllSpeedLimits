@@ -136,7 +136,7 @@ namespace RoadRailSpeeds.Systems
             }
 
             LogUtils.Info($"[ASL-PERF] hydrants={m_Config.m_Hydrants} boxes={m_Config.m_ElectricalBoxes} " +
-                $"lamps={m_Config.m_Lamps} state={(m_Config.Any ? "enabled" : "idle")} seconds={m_Seconds:F1} " +
+                $"lamps={m_Config.m_LampClasses} state={(m_Config.Any ? "enabled" : "idle")} seconds={m_Seconds:F1} " +
                 $"avgFrameMs={m_Seconds * 1000f / m_Frames:F2} maxFrameMs={m_LongestFrame * 1000f:F1} " +
                 $"simTicksPerSec={(m_Simulation.frameIndex - m_FirstSimulationFrame) / m_Seconds:F1} " +
                 $"selectedSpeed={m_Simulation.selectedSpeed:0.#} " +

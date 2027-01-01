@@ -82,7 +82,6 @@ const buildText = (lookup: TextLookup) => ({
             hideRoadHydrants: text(lookup, "panel.hideRoadHydrants"),
             hideRoadElectricalBoxes: text(lookup, "panel.hideRoadElectricalBoxes"),
             hideStreetLamps: text(lookup, "panel.hideStreetLamps"),
-            lampsShow: text(lookup, "panel.lampsShow"),
             lampsAll: text(lookup, "panel.lampsAll"),
             lampsAlleys: text(lookup, "panel.lampsAlleys"),
             lampsSmall: text(lookup, "panel.lampsSmall"),

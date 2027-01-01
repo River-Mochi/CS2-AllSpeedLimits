@@ -165,7 +165,10 @@ namespace RoadRailSpeeds
 
         private bool m_HideRoadHydrants;
         private bool m_HideRoadElectricalBoxes;
-        private int m_HideStreetLampsScope;
+        private bool m_HideStreetLamps;
+        private bool m_HideLampsAllStreets = true;
+        private bool m_HideLampsAlleys;
+        private bool m_HideLampsSmallRoads;
 
         [SettingsUIHidden]
         public bool HideRoadHydrants
@@ -195,20 +198,82 @@ namespace RoadRailSpeeds
             }
         }
 
-        // 0 = off, 1 = all roads, 2 = alleys only, 3 = small roads and alleys.
         [SettingsUIHidden]
-        public int HideStreetLampsScope
+        public bool HideStreetLamps
         {
-            get => m_HideStreetLampsScope;
+            get => m_HideStreetLamps;
             set
             {
-                int scope = value >= 0 && value <= 3 ? value : 0;
-                if (m_HideStreetLampsScope != scope)
+                if (m_HideStreetLamps != value)
                 {
-                    m_HideStreetLampsScope = scope;
+                    m_HideStreetLamps = value;
                     RequestRoadPropRefresh();
                 }
             }
+        }
+
+        // Highways are never included. While on, the two narrower choices are kept but ignored.
+        [SettingsUIHidden]
+        public bool HideLampsAllStreets
+        {
+            get => m_HideLampsAllStreets;
+            set
+            {
+                if (m_HideLampsAllStreets != value)
+                {
+                    m_HideLampsAllStreets = value;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        [SettingsUIHidden]
+        public bool HideLampsAlleys
+        {
+            get => m_HideLampsAlleys;
+            set
+            {
+                if (m_HideLampsAlleys != value)
+                {
+                    m_HideLampsAlleys = value;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        // Does not include alleys.
+        [SettingsUIHidden]
+        public bool HideLampsSmallRoads
+        {
+            get => m_HideLampsSmallRoads;
+            set
+            {
+                if (m_HideLampsSmallRoads != value)
+                {
+                    m_HideLampsSmallRoads = value;
+                    RequestRoadPropRefresh();
+                }
+            }
+        }
+
+        // Saved by an earlier test build only (1 all, 2 alleys, 3 small and alleys).
+        [SettingsUIHidden]
+        public int HideStreetLampsScope { get; set; }
+
+        internal void MigrateLampScope()
+        {
+            int scope = HideStreetLampsScope;
+            if (scope == 0)
+            {
+                return;
+            }
+
+            HideLampsAllStreets = scope == 1;
+            HideLampsAlleys = scope == 2 || scope == 3;
+            HideLampsSmallRoads = scope == 3;
+            HideStreetLamps = true;
+            HideStreetLampsScope = 0;
+            ApplyAndSave();
         }
 
         private void RequestRoadPropRefresh()
@@ -480,7 +545,21 @@ namespace RoadRailSpeeds
             {
                 if (value)
                 {
-                    RoadsideReportAction();
+                    RunRoadsideReport(static system => system.LogReport());
+                }
+            }
+        }
+
+        [SettingsUIButtonGroup(kAboutDebugRow)]
+        [SettingsUIButton]
+        [SettingsUISection(kAboutTab, kAboutDebugGroup)]
+        public bool RoadPrefabReportToLog
+        {
+            set
+            {
+                if (value)
+                {
+                    RunRoadsideReport(static system => system.LogRoadPrefabReport());
                 }
             }
         }
@@ -521,6 +600,10 @@ namespace RoadRailSpeeds
             HideLaneArrows = false;
             HideRoadHydrants = false;
             HideRoadElectricalBoxes = false;
+            HideStreetLamps = false;
+            HideLampsAllStreets = true;
+            HideLampsAlleys = false;
+            HideLampsSmallRoads = false;
             HideStreetLampsScope = 0;
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
@@ -605,7 +688,7 @@ namespace RoadRailSpeeds
             }
         }
 
-        private static void RoadsideReportAction()
+        private static void RunRoadsideReport(Action<RoadPropVisibilitySystem> report)
         {
             try
             {
@@ -617,7 +700,7 @@ namespace RoadRailSpeeds
                     return;
                 }
 
-                roadProps.LogReport();
+                report(roadProps);
             }
             catch (Exception ex)
             {
