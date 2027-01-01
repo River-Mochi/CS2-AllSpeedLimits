@@ -49,11 +49,5 @@ namespace RoadRailSpeeds.Systems
             m_MarkerTooltipYBinding.Value = 0f;
             RequestUpdate();
         }
-
-        private void ClearSelectionClickBindings()
-        {
-            m_SelectionClickXBinding.Value = 0f;
-            m_SelectionClickYBinding.Value = 0f;
-        }
     }
 }

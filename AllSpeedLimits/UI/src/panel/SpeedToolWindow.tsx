@@ -56,8 +56,6 @@ import {
     CITY_APPLY_IN_PROGRESS,
     CITY_APPLY_APPLIED,
     CITY_APPLY_TOTAL,
-    SELECTION_CLICK_X,
-    SELECTION_CLICK_Y,
     LAST_PANEL_TAB,
     SELECTION_INFO_EXPANDED,
     SLIDER_EXPANDED,
@@ -82,6 +80,9 @@ import {
     SetWholeCityExpanded,
     SetStatsExpanded,
     SetToolActive,
+    SetPanelOpen,
+    ROADSIDE_COLLAPSED,
+    SetRoadsideCollapsed,
     BICYCLE_TUNING_ENABLED,
     BICYCLE_SPEED_PERCENT,
     SetBicycleTuningEnabled,
@@ -130,7 +131,7 @@ import { brass } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
 import { CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
-import { PANEL_CLICK_OFFSET_PX, PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_WIDTH_REM } from "./constants";
+import { PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_WIDTH_REM } from "./constants";
 import { CityActionModal } from "./components/CityActionModal";
 import { PresetControls } from "./components/PresetControls";
 import { MainSpeedSection } from "./components/MainSpeedSection";
@@ -180,17 +181,17 @@ export const SpeedToolWindow = () => {
     }, [savedPathPercent]);
 
     useEffect(() => {
-        if (toolActive && allPathsOpen) {
+        if (mainPanelOpen && allPathsOpen) {
             setActiveView("paths");
         }
-    }, [toolActive, allPathsOpen]);
+    }, [mainPanelOpen, allPathsOpen]);
     const showMetric = useSafeBinding(SHOW_METRIC, true);
     const isTrackType = useSafeBinding(IS_TRACK_TYPE, false);
     const isWaterwayType = useSafeBinding(IS_WATERWAY_TYPE, false);
     const doubleSpeedDisplay = useSafeBinding(DOUBLE_SPEED_DISPLAY, false);
     const selectionCounter = useSafeBinding(SELECTION_COUNTER, 0);
     const hasSelection = selectionCounter > 0;
-    const visible = toolActive && (mainPanelOpen || allPathsOpen || hasSelection);
+    const visible = mainPanelOpen;
     const selectedSpeedKmh = useSafeBinding(INITIAL_SPEED, 50);
     const currentSpeedMixed = useSafeBinding(CURRENT_SPEED_MIXED, false);
     const vanillaSpeedKmh = useSafeBinding(VANILLA_SPEED, -1);
@@ -212,6 +213,7 @@ export const SpeedToolWindow = () => {
     // null follows the main switch; the +/- button overrides it.
     const [lampOptionsOpen, setLampOptionsOpen] = useState<boolean | null>(null);
     const showLampOptions = lampOptionsOpen ?? hideStreetLamps;
+    const roadsideCollapsed = useSafeBinding(ROADSIDE_COLLAPSED, 0);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -235,8 +237,6 @@ export const SpeedToolWindow = () => {
     const cityApplyInProgress = useSafeBinding(CITY_APPLY_IN_PROGRESS, false);
     const cityApplyApplied = useSafeBinding(CITY_APPLY_APPLIED, 0);
     const cityApplyTotal = useSafeBinding(CITY_APPLY_TOTAL, 0);
-    const selectionClickX = useSafeBinding(SELECTION_CLICK_X, 0);
-    const selectionClickY = useSafeBinding(SELECTION_CLICK_Y, 0);
 
     const savedSelectionInfoExpanded = useSafeBinding(SELECTION_INFO_EXPANDED, true);
     const savedSliderExpanded = useSafeBinding(SLIDER_EXPANDED, true);
@@ -252,14 +252,13 @@ export const SpeedToolWindow = () => {
     const [showSaveReminder, setShowSaveReminder] = useState(false);
     const [selectedRoadGroup, setSelectedRoadGroup] = useState<RoadGroupKind | null>(null);
     const lastSelectionCounter = useRef(0);
-    const hasAnchoredSelection = useRef(false);
     const preciseStepHoldDelayRef = useRef<number | null>(null);
     const preciseStepRepeatRef = useRef<number | null>(null);
     const preciseStepMouseDownRef = useRef(false);
 
     const savedToolPanelX = useSafeBinding(TOOL_PANEL_X, -1);
     const savedToolPanelY = useSafeBinding(TOOL_PANEL_Y, -1);
-    const { panelRef, position, isDragging, startDragging, snapTo } = useToolPanelPosition(
+    const { panelRef, position, isDragging, startDragging } = useToolPanelPosition(
         { x: savedToolPanelX, y: savedToolPanelY },
         nextPosition => SaveToolPanelPosition(nextPosition.x, nextPosition.y)
     );
@@ -278,7 +277,7 @@ export const SpeedToolWindow = () => {
         setPanelTooltip(null);
         setIsGuideHovered(false);
         setIsMarkersHovered(false);
-    }, [activeView, toolActive]);
+    }, [activeView, toolActive, mainPanelOpen]);
     // Default OPEN on first install so the "First segment selected" summary is discoverable. These
     // states are persisted through hidden ModSetting values, not COHTML/browser localStorage.
     const [selectionInfoExpanded, setSelectionInfoExpanded] = useState(savedSelectionInfoExpanded);
@@ -511,19 +510,12 @@ export const SpeedToolWindow = () => {
     };
 
     useEffect(() => {
-        if (toolActive && selectionCounter > 0 && selectionCounter !== lastSelectionCounter.current) {
-            // Anchor only on the first selection of this tool session. A filter change
-            // can clear the selection, but the open panel should stay where the player put it.
-            if (!hasAnchoredSelection.current) {
-                hasAnchoredSelection.current = true;
+        if (selectionCounter > 0 && selectionCounter !== lastSelectionCounter.current) {
+            if (lastSelectionCounter.current === 0) {
                 setActiveView("limits");
                 if (allPathsOpen) {
                     CloseAllPaths();
                 }
-                snapTo({
-                    x: selectionClickX + PANEL_CLICK_OFFSET_PX,
-                    y: selectionClickY + PANEL_CLICK_OFFSET_PX
-                });
             }
 
             if (isTrackType || isWaterwayType) {
@@ -532,15 +524,12 @@ export const SpeedToolWindow = () => {
             if (syncSliderWithSelection && selectedSpeedKmh > 0) {
                 setPendingSpeedKmh(clampSpeedKmh(selectedSpeedKmh));
             }
-            lastSelectionCounter.current = selectionCounter;
-        } else if (!toolActive || selectionCounter === 0) {
-            lastSelectionCounter.current = 0;
-            if (!toolActive) {
-                hasAnchoredSelection.current = false;
-                setPendingCityAction(null);
-            }
         }
-    }, [selectionCounter, toolActive, allPathsOpen, syncSliderWithSelection, currentSpeedMixed, selectedSpeedKmh, isTrackType, isWaterwayType, selectionClickX, selectionClickY]);
+        lastSelectionCounter.current = selectionCounter;
+        if (!mainPanelOpen) {
+            setPendingCityAction(null);
+        }
+    }, [selectionCounter, mainPanelOpen, allPathsOpen, syncSliderWithSelection, currentSpeedMixed, selectedSpeedKmh, isTrackType, isWaterwayType]);
 
     const handleSliderChange = (value: number) => {
         setPendingSpeedKmh(displayValueToSpeedKmh(value));
@@ -680,7 +669,7 @@ export const SpeedToolWindow = () => {
 
     const handleClose = () => {
         setSelectedRoadGroup(null);
-        SetToolActive(false);
+        SetPanelOpen(false);
     };
 
     const toggleWholeCityExpanded = () => {
@@ -891,6 +880,8 @@ export const SpeedToolWindow = () => {
                             onViewChange={nextView => {
                                 hidePanelTooltip();
                                 setActiveView(nextView);
+                                // Only a tab click changes tools; vanilla tools are never reclaimed otherwise.
+                                SetToolActive(nextView === "limits");
                                 // The All Paths view remains available even if selection is cleared.
                                 if (nextView === "paths") {
                                     OpenAllPaths();
@@ -1246,10 +1237,16 @@ export const SpeedToolWindow = () => {
                                         [TEXT.panel.hideRoadHydrants, hideRoadHydrants, SetHideRoadHydrants, "hideRoadHydrants", hydrantIcon],
                                         [TEXT.panel.hideRoadElectricalBoxes, hideRoadElectricalBoxes, SetHideRoadElectricalBoxes, "hideRoadElectricalBoxes", electricalBoxIcon],
                                     ]],
-                                ] as const).map(([heading, rows]) => (
+                                ] as const).map(([heading, rows], section) => {
+                                    const bit = 1 << section;
+                                    const expanded = (roadsideCollapsed & bit) === 0;
+                                    return (
                                     <div key={heading}>
-                                        <div style={{ marginTop: "4rem", marginBottom: "5rem", paddingBottom: "2rem", fontSize: "13.5rem", fontWeight: 700, color: brass.bright, borderBottomWidth: "1rem", borderBottomStyle: "solid", borderBottomColor: "rgba(170,144,96,0.33)" }}>{heading}</div>
-                                        {rows.map(([label, hidden, setHidden, tip, icon]) => (
+                                        <div style={{ marginTop: "4rem", marginBottom: "3rem", borderBottomWidth: "1rem", borderBottomStyle: "solid", borderBottomColor: "rgba(170,144,96,0.33)" }}>
+                                            <CollapsibleSectionHeader label={heading} expanded={expanded} focusKey={FOCUS_DISABLED}
+                                                onToggle={() => SetRoadsideCollapsed(roadsideCollapsed ^ bit)} />
+                                        </div>
+                                        {expanded && rows.map(([label, hidden, setHidden, tip, icon]) => (
                                             <div key={tip} onMouseEnter={() => { showPanelTooltip(tip); setHoveredMarking(tip); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "5rem" }}>
                                                 <img src={icon} alt="" style={{ width: "30rem", height: "30rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
                                                 <span style={{ flex: 1, minWidth: "0", marginRight: "6rem" }}>{label}</span>
@@ -1260,39 +1257,43 @@ export const SpeedToolWindow = () => {
                                                 </Button>
                                             </div>
                                         ))}
+                                        {/* Street lamps belong to the last section, Road props. */}
+                                        {expanded && section === 2 && (
+                                    <div onMouseEnter={() => { showPanelTooltip("hideStreetLamps"); setHoveredMarking("hideStreetLamps"); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }}>
+                                        <div style={{ display: "flex", alignItems: "center", marginBottom: "5rem" }}>
+                                            <img src={streetLampIcon} alt="" style={{ width: "30rem", height: "30rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
+                                            <span style={{ flex: 1, minWidth: "0", marginRight: "4rem" }}>{TEXT.panel.hideStreetLamps}</span>
+                                            <Button focusKey={FOCUS_DISABLED} variant="neutral"
+                                                aria-label={TEXT.panel.hideStreetLamps} aria-expanded={showLampOptions} onSelect={() => setLampOptionsOpen(!showLampOptions)}
+                                                style={{ width: "22rem", height: "22rem", flexShrink: 0, marginRight: "5rem", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "16rem", color: brass.bright, borderWidth: "0", backgroundColor: "transparent" }}>
+                                                {showLampOptions ? "-" : "+"}
+                                            </Button>
+                                            <Button focusKey={FOCUS_DISABLED} variant="neutral"
+                                                aria-label={TEXT.panel.hideStreetLamps} aria-pressed={hideStreetLamps} onSelect={() => { setLampOptionsOpen(null); SetHideStreetLamps(!hideStreetLamps); }}
+                                                style={{ width: "48rem", height: "24rem", flexShrink: 0, paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent" }}>
+                                                <img src={hideStreetLamps ? switchOn : switchOff} alt="" style={{ width: "48rem", height: "24rem", filter: hoveredMarking === "hideStreetLamps" ? "brightness(1.06)" : "none", pointerEvents: "none" }} />
+                                            </Button>
+                                        </div>
+                                        {showLampOptions && ([
+                                            [TEXT.panel.lampsAll, hideLampsAllStreets, SetHideLampsAllStreets, !hideStreetLamps],
+                                            [TEXT.panel.lampsAlleys, hideLampsAlleys, SetHideLampsAlleys, !hideStreetLamps || hideLampsAllStreets],
+                                            [TEXT.panel.lampsSmall, hideLampsSmallRoads, SetHideLampsSmallRoads, !hideStreetLamps || hideLampsAllStreets],
+                                        ] as const).map(([label, checked, setChecked, disabled]) => (
+                                            <Button key={label} focusKey={FOCUS_DISABLED} variant="neutral"
+                                                aria-label={label} aria-pressed={checked} aria-disabled={disabled}
+                                                onSelect={() => { if (!disabled) { setChecked(!checked); } }}
+                                                style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", marginBottom: "4rem", paddingLeft: "36rem", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent", opacity: disabled ? 0.4 : 1 }}>
+                                                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, marginRight: "7rem", display: "flex", alignItems: "center", justifyContent: "center", borderWidth: "1rem", borderStyle: "solid", borderColor: brass.bright }}>
+                                                    {checked && <span style={{ width: "9rem", height: "9rem", backgroundColor: brass.bright }} />}
+                                                </span>
+                                                <span style={{ flex: 1, minWidth: "0", textAlign: "left", fontSize: "13.5rem" }}>{label}</span>
+                                            </Button>
+                                        ))}
                                     </div>
-                                ))}
-                                <div onMouseEnter={() => { showPanelTooltip("hideStreetLamps"); setHoveredMarking("hideStreetLamps"); }} onMouseLeave={() => { hidePanelTooltip(); setHoveredMarking(null); }}>
-                                    <div style={{ display: "flex", alignItems: "center", marginBottom: "5rem" }}>
-                                        <img src={streetLampIcon} alt="" style={{ width: "30rem", height: "30rem", marginRight: "6rem", flexShrink: 0, pointerEvents: "none" }} />
-                                        <span style={{ flex: 1, minWidth: "0", marginRight: "4rem" }}>{TEXT.panel.hideStreetLamps}</span>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
-                                            aria-label={TEXT.panel.hideStreetLamps} aria-expanded={showLampOptions} onSelect={() => setLampOptionsOpen(!showLampOptions)}
-                                            style={{ width: "22rem", height: "22rem", flexShrink: 0, marginRight: "5rem", paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", fontSize: "16rem", color: brass.bright, borderWidth: "0", backgroundColor: "transparent" }}>
-                                            {showLampOptions ? "-" : "+"}
-                                        </Button>
-                                        <Button focusKey={FOCUS_DISABLED} variant="neutral"
-                                            aria-label={TEXT.panel.hideStreetLamps} aria-pressed={hideStreetLamps} onSelect={() => { setLampOptionsOpen(null); SetHideStreetLamps(!hideStreetLamps); }}
-                                            style={{ width: "48rem", height: "24rem", flexShrink: 0, paddingLeft: "0", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent" }}>
-                                            <img src={hideStreetLamps ? switchOn : switchOff} alt="" style={{ width: "48rem", height: "24rem", filter: hoveredMarking === "hideStreetLamps" ? "brightness(1.06)" : "none", pointerEvents: "none" }} />
-                                        </Button>
+                                        )}
                                     </div>
-                                    {showLampOptions && ([
-                                        [TEXT.panel.lampsAll, hideLampsAllStreets, SetHideLampsAllStreets, !hideStreetLamps],
-                                        [TEXT.panel.lampsAlleys, hideLampsAlleys, SetHideLampsAlleys, !hideStreetLamps || hideLampsAllStreets],
-                                        [TEXT.panel.lampsSmall, hideLampsSmallRoads, SetHideLampsSmallRoads, !hideStreetLamps || hideLampsAllStreets],
-                                    ] as const).map(([label, checked, setChecked, disabled]) => (
-                                        <Button key={label} focusKey={FOCUS_DISABLED} variant="neutral"
-                                            aria-label={label} aria-pressed={checked} aria-disabled={disabled}
-                                            onSelect={() => { if (!disabled) { setChecked(!checked); } }}
-                                            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", marginBottom: "4rem", paddingLeft: "36rem", paddingRight: "0", paddingTop: "0", paddingBottom: "0", borderWidth: "0", backgroundColor: "transparent", opacity: disabled ? 0.4 : 1 }}>
-                                            <span style={{ width: "16rem", height: "16rem", flexShrink: 0, marginRight: "7rem", display: "flex", alignItems: "center", justifyContent: "center", borderWidth: "1rem", borderStyle: "solid", borderColor: brass.bright }}>
-                                                {checked && <span style={{ width: "9rem", height: "9rem", backgroundColor: brass.bright }} />}
-                                            </span>
-                                            <span style={{ flex: 1, minWidth: "0", textAlign: "left", fontSize: "13.5rem" }}>{label}</span>
-                                        </Button>
-                                    ))}
-                                </div>
+                                    );
+                                })}
                                 {(hideStreetNameSigns || hideRoadsideSpeedSigns || hideSpeedPaint || hideLaneArrows || hideRoadHydrants || hideRoadElectricalBoxes || (hideStreetLamps && (hideLampsAllStreets || hideLampsAlleys || hideLampsSmallRoads))) && (
                                     <div onMouseEnter={() => showPanelTooltip("roadsideCount")} onMouseLeave={hidePanelTooltip} style={{ marginTop: "7rem", paddingTop: "6rem", borderTopWidth: "1rem", borderTopStyle: "solid", borderTopColor: "rgba(170,144,96,0.33)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                                         <span style={{ fontSize: "13.5rem", color: "rgba(226,236,241,0.82)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>

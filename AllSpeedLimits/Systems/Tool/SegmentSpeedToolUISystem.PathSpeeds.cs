@@ -16,9 +16,8 @@ namespace RoadRailSpeeds.Systems
     {
         private void HandleOpenAllPaths()
         {
-            if (m_SegmentSpeedTool.IsActive)
+            if (m_MainPanelOpenBinding.Value)
             {
-                m_MainPanelOpenBinding.Value = true;
                 m_OpenAllPathsBinding.Value = true;
                 visible = true;
                 RequestUpdate();
@@ -49,7 +48,7 @@ namespace RoadRailSpeeds.Systems
         private void HandleSetBicycleTuningEnabled(bool enabled)
         {
             m_Settings ??= Mod.Settings;
-            if (m_Settings == null || !m_SegmentSpeedTool.IsActive || m_Settings.EnableBicycleSpeedTuning == enabled)
+            if (m_Settings == null || !m_MainPanelOpenBinding.Value || m_Settings.EnableBicycleSpeedTuning == enabled)
             {
                 return;
             }
@@ -64,7 +63,7 @@ namespace RoadRailSpeeds.Systems
         private void HandleApplyBicycleSpeed(int percent)
         {
             m_Settings ??= Mod.Settings;
-            if (m_Settings == null || !m_SegmentSpeedTool.IsActive || !m_Settings.EnableBicycleSpeedTuning)
+            if (m_Settings == null || !m_MainPanelOpenBinding.Value || !m_Settings.EnableBicycleSpeedTuning)
             {
                 return;
             }
@@ -75,7 +74,7 @@ namespace RoadRailSpeeds.Systems
         private void HandleResetBicycleSpeed()
         {
             m_Settings ??= Mod.Settings;
-            if (m_Settings == null || !m_SegmentSpeedTool.IsActive)
+            if (m_Settings == null || !m_MainPanelOpenBinding.Value)
             {
                 return;
             }

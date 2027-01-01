@@ -12,8 +12,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-    getHintPanelPosition,
-    setHintPanelPosition,
     getToolPanelPosition,
     setToolPanelPosition
 } from "./bindings";
@@ -264,11 +262,6 @@ const usePanelPosition = (
         snapTo
     };
 };
-
-export const useHintPanelPosition = (
-    savedPosition?: PanelPosition,
-    saveStoredPosition?: (position: PanelPosition) => void
-) => usePanelPosition(getHintPanelPosition, setHintPanelPosition, savedPosition, saveStoredPosition);
 
 export const useToolPanelPosition = (
     savedPosition?: PanelPosition,

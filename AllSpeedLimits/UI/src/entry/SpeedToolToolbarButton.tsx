@@ -10,7 +10,7 @@
 // Purpose: Native floating launcher for opening the road/rail speed tool.
 
 import { Button, Tooltip } from "cs2/ui";
-import { SetToolActive, TOOL_ACTIVE } from "../shared/bindings";
+import { SetPanelOpen, MAIN_PANEL_OPEN } from "../shared/bindings";
 import styles from "./SpeedToolToolbarButton.module.scss";
 import iconSvg from "../images/icon-speedlimit-30Gray02.svg";
 import { useText } from "../shared/localization";
@@ -18,12 +18,12 @@ import { useSafeBinding } from "../shared/useSafeBinding";
 
 export const SpeedToolToolbarButton = ({ location }: { location: number }) => {
     const TEXT = useText().inCity;
-    const toolActive = useSafeBinding(TOOL_ACTIVE, false);
+    const panelOpen = useSafeBinding(MAIN_PANEL_OPEN, false);
 
     const handleClick = () => {
         // Send the explicit desired state instead of a blind toggle. Combined with the idempotent
-        // ToggleTool in C#, this stays correct even if onSelect fires twice for one click.
-        SetToolActive(!toolActive);
+        // handler in C#, this stays correct even if onSelect fires twice for one click.
+        SetPanelOpen(!panelOpen);
     };
 
     return (

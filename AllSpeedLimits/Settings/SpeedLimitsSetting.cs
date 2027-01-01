@@ -316,15 +316,15 @@ namespace RoadRailSpeeds
         [SettingsUIHidden]
         public int ToolPanelPositionY { get; set; } = -1;
 
-        [SettingsUIHidden]
-        public int HintPanelPositionX { get; set; } = -1;
 
-        [SettingsUIHidden]
-        public int HintPanelPositionY { get; set; } = -1;
 
         // 0 = Speed Limits, 1 = Roadside, 2 = Bicycle.
         [SettingsUIHidden]
         public int LastPanelTab { get; set; }
+
+        // Bit per collapsed Roadside section: 1 = signs, 2 = markings, 4 = props.
+        [SettingsUIHidden]
+        public int RoadsideCollapsed { get; set; }
 
         [SettingsUIHidden]
         public bool SelectionInfoExpanded { get; set; } = true;
@@ -608,9 +608,8 @@ namespace RoadRailSpeeds
             HideSpeedMarkers = false;
             ToolPanelPositionX = -1;
             ToolPanelPositionY = -1;
-            HintPanelPositionX = -1;
-            HintPanelPositionY = -1;
             LastPanelTab = 0;
+            RoadsideCollapsed = 0;
             SelectionInfoExpanded = true;
             SliderExpanded = true;
             WholeCityExpanded = true;

@@ -11,7 +11,6 @@
 
 import { ModRegistrar, ModuleRegistry } from "cs2/modding";
 import { VanillaComponentResolver } from "./utils/vanilla/VanillaComponentResolver";
-import { SpeedToolHint } from "./entry/SpeedToolHint";
 import { SpeedMarkerTooltipOverlay } from "./entry/SpeedMarkerTooltipOverlay";
 import { SpeedToolToolbarButton } from "./entry/SpeedToolToolbarButton";
 import { SpeedToolWindow } from "./panel/SpeedToolWindow";
@@ -34,10 +33,7 @@ const UniversalLauncher = () => <Launcher location={2} />;
 const register: ModRegistrar = (moduleRegistry: ModuleRegistry) => {
   VanillaComponentResolver.setRegistry(moduleRegistry);
 
-  // Append our hint message to the Game component (shows before any selection)
-  moduleRegistry.append("Game", SpeedToolHint);
-
-  // Append our custom window to the Game component (shows after selection)
+  // Append our custom window to the Game component (opened by the launcher)
   moduleRegistry.append("Game", SpeedToolWindow);
 
   // Always-mounted world marker tooltip layer. It must not depend on the selected-segment panel.

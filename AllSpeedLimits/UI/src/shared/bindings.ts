@@ -204,14 +204,6 @@ export const MARKER_TOOLTIP_Y = bindValue<number>(
   MOD_ID,
   "BINDING:MARKER_TOOLTIP_Y"
 );
-export const SELECTION_CLICK_X = bindValue<number>(
-  MOD_ID,
-  "BINDING:SELECTION_CLICK_X"
-);
-export const SELECTION_CLICK_Y = bindValue<number>(
-  MOD_ID,
-  "BINDING:SELECTION_CLICK_Y"
-);
 export const TOOL_PANEL_X = bindValue<number>(
   MOD_ID,
   "BINDING:TOOL_PANEL_X"
@@ -220,8 +212,6 @@ export const TOOL_PANEL_Y = bindValue<number>(
   MOD_ID,
   "BINDING:TOOL_PANEL_Y"
 );
-export const HINT_PANEL_X = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_X");
-export const HINT_PANEL_Y = bindValue<number>(MOD_ID, "BINDING:HINT_PANEL_Y");
 export const LAST_PANEL_TAB = bindValue<number>(MOD_ID, "BINDING:LAST_PANEL_TAB");
 export const SELECTION_INFO_EXPANDED = bindValue<boolean>(
   MOD_ID,
@@ -351,8 +341,14 @@ export function SaveToolPanelPosition(x: number, y: number) {
   trigger(MOD_ID, "TRIGGER:SET_TOOL_PANEL_POSITION", Math.round(x), Math.round(y));
 }
 
-export function SaveHintPanelPosition(x: number, y: number) {
-  trigger(MOD_ID, "TRIGGER:SET_HINT_PANEL_POSITION", Math.round(x), Math.round(y));
+export function SetPanelOpen(open: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_PANEL_OPEN", open);
+}
+
+export const ROADSIDE_COLLAPSED = bindValue<number>(MOD_ID, "BINDING:ROADSIDE_COLLAPSED", 0);
+
+export function SetRoadsideCollapsed(collapsed: number) {
+  trigger(MOD_ID, "TRIGGER:SET_ROADSIDE_COLLAPSED", collapsed);
 }
 
 export function SetLastPanelTab(tab: number) {
@@ -413,18 +409,6 @@ function clampToViewport(position: { x: number; y: number }) {
 
 function defaultPanelPosition() {
   return { x: window.innerWidth - 600, y: 100 };
-}
-
-// The first-use prompt belongs below the GameTopLeft toolbar.
-let hintPanelPosition = clampToViewport({ x: PANEL_LEFT_MARGIN_PX, y: 100 });
-
-export function getHintPanelPosition() {
-  hintPanelPosition = clampToViewport(hintPanelPosition);
-  return { ...hintPanelPosition };
-}
-
-export function setHintPanelPosition(position: { x: number; y: number }) {
-  hintPanelPosition = clampToViewport(position);
 }
 
 let toolPanelPosition = clampToViewport(defaultPanelPosition());

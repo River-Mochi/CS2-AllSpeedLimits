@@ -171,6 +171,7 @@ namespace RoadRailSpeeds
 
                 world.GetOrCreateSystemManaged<SegmentSpeedToolUISystem>();
                 updateSystem.UpdateAt<SegmentSpeedToolUISystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAt<SpeedToolInstructionTooltipSystem>(SystemUpdatePhase.UITooltip);
 
                 // Waterway overlay only. Road/rail selection uses the game's Highlighted outline.
                 world.GetOrCreateSystemManaged<SegmentSelectionOverlayRenderSystem>();

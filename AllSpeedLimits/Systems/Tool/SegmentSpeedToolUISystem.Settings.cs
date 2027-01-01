@@ -195,29 +195,6 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
-        private void HandleSetHintPanelPosition(int x, int y)
-        {
-            m_Settings ??= Mod.Settings;
-            if (m_Settings == null)
-            {
-                return;
-            }
-
-            x = ClampPanelPosition(x);
-            y = ClampPanelPosition(y);
-            if (m_Settings.HintPanelPositionX == x && m_Settings.HintPanelPositionY == y)
-            {
-                return;
-            }
-
-            m_Settings.HintPanelPositionX = x;
-            m_Settings.HintPanelPositionY = y;
-            m_Settings.ApplyAndSave();
-            m_HintPanelXBinding.Value = x;
-            m_HintPanelYBinding.Value = y;
-            RequestUpdate();
-        }
-
         private void HandleSetLastPanelTab(int tab)
         {
             m_Settings ??= Mod.Settings;
@@ -462,12 +439,44 @@ namespace RoadRailSpeeds.Systems
             RequestUpdate();
         }
 
+        private void HandleSetPanelOpen(bool open)
+        {
+            m_MainPanelOpenBinding.Value = open;
+            int tab = m_Settings?.LastPanelTab ?? 0;
+            m_OpenAllPathsBinding.Value = open && tab == 2;
+            // Only the Speed Limits tab needs the selection tool. Roadside and Bikes leave
+            // whatever tool the player is using alone.
+            if (!open || tab == 0)
+            {
+                HandleActivateTool(open);
+            }
+
+            visible = open;
+            RequestUpdate();
+        }
+
+        private void HandleSetRoadsideCollapsed(int collapsed)
+        {
+            if (m_Settings == null || m_Settings.RoadsideCollapsed == collapsed)
+            {
+                return;
+            }
+
+            m_Settings.RoadsideCollapsed = collapsed;
+            m_Settings.ApplyAndSave();
+            m_RoadsideCollapsedBinding.Value = collapsed;
+        }
+
+        // Switches the selection tool only; panel visibility is separate.
         private void HandleActivateTool(bool enable)
         {
+            if (enable && m_SegmentSpeedTool.IsActive)
+            {
+                return;
+            }
+
             if (!enable)
             {
-                m_MainPanelOpenBinding.Value = false;
-                m_OpenAllPathsBinding.Value = false;
                 m_SelectionCounterBinding.Value = 0;
                 m_InitialSpeedBinding.Value = 50f;
                 m_CurrentSpeedMixedBinding.Value = false;
@@ -478,9 +487,7 @@ namespace RoadRailSpeeds.Systems
                 ClearCityVehicleStatsBindings();
                 ClearCityApplyBindings();
                 ClearMarkerTooltipBindings();
-                ClearSelectionClickBindings();
                 m_LastVehicleStatsRefreshTime = -1f;
-                visible = false;
                 m_SelectedEdges.Clear();
                 m_SelectedEntity = Entity.Null;
                 m_LastCheckedEntity = Entity.Null;
