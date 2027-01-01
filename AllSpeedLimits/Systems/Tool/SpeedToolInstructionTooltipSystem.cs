@@ -18,11 +18,19 @@ namespace RoadRailSpeeds.Systems
     {
         private SegmentSpeedToolSystem m_Tool = null!;
         private StringTooltip m_Instruction = null!;
+        private RoadPropToolSystem m_RoadPropTool = null!;
+        private StringTooltip m_RoadsideInstruction = null!;
 
         protected override void OnCreate()
         {
             base.OnCreate();
             m_Tool = World.GetOrCreateSystemManaged<SegmentSpeedToolSystem>();
+            m_RoadPropTool = World.GetOrCreateSystemManaged<RoadPropToolSystem>();
+            m_RoadsideInstruction = new StringTooltip
+            {
+                path = "allSpeedLimitsRoadside",
+                value = LocalizedString.Id($"{Mod.ModId}.UI.hint.roadsideInstruction"),
+            };
             m_Instruction = new StringTooltip
             {
                 path = "allSpeedLimitsSelect",
@@ -32,6 +40,12 @@ namespace RoadRailSpeeds.Systems
 
         protected override void OnUpdate()
         {
+            if (m_RoadPropTool.IsActive)
+            {
+                AddMouseTooltip(m_RoadsideInstruction);
+                return;
+            }
+
             if (m_Tool.IsActive && m_Tool.SelectedEdges.Count == 0 && !m_Tool.IsDraggingSelection)
             {
                 AddMouseTooltip(m_Instruction);

@@ -141,6 +141,8 @@ namespace RoadRailSpeeds
 
                 world.GetOrCreateSystemManaged<SegmentSpeedToolSystem>();
                 updateSystem.UpdateAt<SegmentSpeedToolSystem>(SystemUpdatePhase.ToolUpdate);
+                updateSystem.UpdateAt<RoadPropToolSystem>(SystemUpdatePhase.ToolUpdate);
+                updateSystem.UpdateAt<RoadPropToolOverlaySystem>(SystemUpdatePhase.Rendering);
 
                 world.GetOrCreateSystemManaged<CustomSpeedReapplySystem>();
                 // CS2 can overwrite lane speeds when roads or policies refresh. Run afterward so

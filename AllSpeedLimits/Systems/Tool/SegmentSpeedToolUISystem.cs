@@ -231,6 +231,7 @@ namespace RoadRailSpeeds.Systems
             CreateTrigger<bool>("ACTIVATE_TOOL", HandleActivateTool);
             CreateTrigger<bool>("SET_PANEL_OPEN", HandleSetPanelOpen);
             CreateTrigger<int>("SET_ROADSIDE_COLLAPSED", HandleSetRoadsideCollapsed);
+            CreateRoadsideToolBindings();
             CreateTrigger<bool>("SET_HIDE_SPEED_PAINT", HandleSetHideSpeedPaint);
             CreateTrigger<bool>("SET_HIDE_STREET_NAME_SIGNS", HandleSetHideStreetNameSigns);
             CreateTrigger<bool>("SET_HIDE_ROADSIDE_SPEED_SIGNS", HandleSetHideRoadsideSpeedSigns);
@@ -334,6 +335,7 @@ namespace RoadRailSpeeds.Systems
             m_LastCheckedEntity = Entity.Null;
             m_SelectedEdges.Clear();
             m_DebugLastSelectedEdges.Clear();
+            m_RoadsideManualBinding.Value = false;
             m_MainPanelOpenBinding.Value = false;
             m_OpenAllPathsBinding.Value = false;
 
@@ -466,6 +468,7 @@ namespace RoadRailSpeeds.Systems
                 }
             }
 
+            UpdateRoadsideToolBinding();
             bool toolActive = m_SegmentSpeedTool.IsActive;
             // Read the cached one-shot total only while the panel is open. No entity scan.
             int roadsideInitial = m_RoadMarkingVisibilitySystem.InitialAffectedCount +

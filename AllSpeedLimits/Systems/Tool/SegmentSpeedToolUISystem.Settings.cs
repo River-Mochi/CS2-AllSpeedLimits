@@ -442,6 +442,11 @@ namespace RoadRailSpeeds.Systems
         private void HandleSetPanelOpen(bool open)
         {
             m_MainPanelOpenBinding.Value = open;
+            if (!open)
+            {
+                m_RoadPropTool.Release();
+            }
+
             int tab = m_Settings?.LastPanelTab ?? 0;
             m_OpenAllPathsBinding.Value = open && tab == 2;
             // Only the Speed Limits tab needs the selection tool. Roadside and Bikes leave

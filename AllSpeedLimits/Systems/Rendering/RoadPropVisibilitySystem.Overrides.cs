@@ -99,7 +99,7 @@ namespace RoadRailSpeeds.Systems
             return changed;
         }
 
-        private bool IsOverrideTarget(Entity road)
+        internal bool IsOverrideTarget(Entity road)
         {
             if (!EntityManager.Exists(road) || EntityManager.HasComponent<Deleted>(road) ||
                 EntityManager.HasComponent<Game.Tools.Temp>(road))

@@ -81,6 +81,7 @@
         <Reference Include="Newtonsoft.Json" Private="false" />
         <Reference Include="UnityEngine.CoreModule" Private="false" />
         <Reference Include="UnityEngine.InputLegacyModule" Private="false" />
+        <Reference Include="Unity.InputSystem" Private="false" />
         <Reference Include="UnityEngine.UI" Private="false" />
         <Reference Include="Unity.TextMeshPro" Private="false" />
         <Reference Include="Unity.Burst" Private="false" />

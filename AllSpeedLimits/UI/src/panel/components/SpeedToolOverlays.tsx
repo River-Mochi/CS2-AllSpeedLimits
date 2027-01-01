@@ -160,6 +160,10 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         } else if (panelTooltip === "hideStreetLamps") {
             maxWidth = "237rem";
             content = renderTooltipBlock(text.panel.hideStreetLamps, [text.tooltips.hideStreetLamps]);
+        } else if (panelTooltip === "roadsideWholeCity" || panelTooltip === "roadsideManual" || panelTooltip === "manualHide" ||
+            panelTooltip === "manualShow" || panelTooltip === "manualDefault" || panelTooltip === "manualJunctions") {
+            maxWidth = "237rem";
+            content = renderTooltipBlock("", [text.panel.manualRoadside.tips[panelTooltip]]);
         } else if (panelTooltip === "roadsideCount") {
             maxWidth = "237rem";
             if (panelBounds?.bottom !== undefined) {

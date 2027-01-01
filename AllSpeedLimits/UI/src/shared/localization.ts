@@ -68,6 +68,24 @@ const buildText = (lookup: TextLookup) => ({
             roadsideHidden: text(lookup, "panel.roadsideHidden"),
             roadsideShown: text(lookup, "panel.roadsideShown"),
             roadsideCountTip: text(lookup, "panel.roadsideCountTip"),
+            manualRoadside: {
+                wholeCity: text(lookup, "manual.wholeCity"),
+                manual: text(lookup, "manual.manual"),
+                hide: text(lookup, "manual.hide"),
+                show: text(lookup, "manual.show"),
+                useDefault: text(lookup, "manual.default"),
+                includeJunctions: text(lookup, "manual.includeJunctions"),
+                active: text(lookup, "manual.active"),
+                paused: text(lookup, "manual.paused"),
+                tips: {
+                    roadsideWholeCity: text(lookup, "manual.tip.wholeCity"),
+                    roadsideManual: text(lookup, "manual.tip.manual"),
+                    manualHide: text(lookup, "manual.tip.hide"),
+                    manualShow: text(lookup, "manual.tip.show"),
+                    manualDefault: text(lookup, "manual.tip.default"),
+                    manualJunctions: text(lookup, "manual.tip.junctions")
+                }
+            },
             roadsideInitialAffected: text(lookup, "panel.roadsideInitialAffected"),
             stats: text(lookup, "panel.stats"),
             speedLimitsTab: text(lookup, "panel.speedLimitsTab"),

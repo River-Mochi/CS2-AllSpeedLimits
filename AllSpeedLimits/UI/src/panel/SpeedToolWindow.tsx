@@ -83,6 +83,8 @@ import {
     SetPanelOpen,
     ROADSIDE_COLLAPSED,
     SetRoadsideCollapsed,
+    ROADSIDE_MANUAL,
+    ReleaseRoadsideTool,
     BICYCLE_TUNING_ENABLED,
     BICYCLE_SPEED_PERCENT,
     SetBicycleTuningEnabled,
@@ -131,6 +133,7 @@ import { brass } from "../shared/mechanicalTheme";
 import { shouldIgnorePanelDragTarget, useToolPanelPosition } from "../shared/useSharedPanelPosition";
 import { SaveToolPanelPosition, TOOL_PANEL_X, TOOL_PANEL_Y } from "../shared/bindings";
 import { CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
+import { ManualRoadsidePanel, RoadsideModeSwitch } from "./components/ManualRoadsidePanel";
 import { PANEL_WIDTH_REM, PRECISE_STEP_HOLD_DELAY_MS, PRECISE_STEP_REPEAT_MS, ROAD_GROUPS, METRIC_PRESET_SPEEDS, IMPERIAL_PRESET_SPEEDS, SPEED_STEPPER_WIDTH_REM } from "./constants";
 import { CityActionModal } from "./components/CityActionModal";
 import { PresetControls } from "./components/PresetControls";
@@ -214,6 +217,7 @@ export const SpeedToolWindow = () => {
     const [lampOptionsOpen, setLampOptionsOpen] = useState<boolean | null>(null);
     const showLampOptions = lampOptionsOpen ?? hideStreetLamps;
     const roadsideCollapsed = useSafeBinding(ROADSIDE_COLLAPSED, 0);
+    const roadsideManual = useSafeBinding(ROADSIDE_MANUAL, false);
     const hideSpeedMarkers = useSafeBinding(HIDE_SPEED_MARKERS, false);
     const unitMode = useSafeBinding(UNIT_MODE, 0);
     const cityCarTotal = useSafeBinding(CITY_CAR_TOTAL, 0);
@@ -882,6 +886,9 @@ export const SpeedToolWindow = () => {
                                 setActiveView(nextView);
                                 // Only a tab click changes tools; vanilla tools are never reclaimed otherwise.
                                 SetToolActive(nextView === "limits");
+                                if (nextView !== "markings") {
+                                    ReleaseRoadsideTool();
+                                }
                                 // The All Paths view remains available even if selection is cleared.
                                 if (nextView === "paths") {
                                     OpenAllPaths();
@@ -1223,6 +1230,11 @@ export const SpeedToolWindow = () => {
                             </>
                         ) : activeView === "markings" ? (
                             <div>
+                                <RoadsideModeSwitch manual={roadsideManual} focusKey={FOCUS_DISABLED} onShowTip={showPanelTooltip} onHideTip={hidePanelTooltip} />
+                                {roadsideManual ? (
+                                    <ManualRoadsidePanel icons={[hydrantIcon, electricalBoxIcon, streetLampIcon]} focusKey={FOCUS_DISABLED} onShowTip={showPanelTooltip} onHideTip={hidePanelTooltip} />
+                                ) : (
+                                <>
                                 <div style={{ marginBottom: "8rem", fontSize: "14.5rem", color: "rgba(226,236,241,0.82)", fontWeight: 400 }}>{TEXT.panel.hideWholeCity}</div>
                                 {([
                                     [TEXT.panel.roadSignsHeading, [
@@ -1299,6 +1311,8 @@ export const SpeedToolWindow = () => {
                                         <span style={{ fontSize: "13.5rem", color: "rgba(226,236,241,0.82)", flex: 1, minWidth: "0", marginRight: "6rem" }}>{TEXT.panel.roadsideInitialAffected}</span>
                                         <span style={{ fontSize: "15rem", fontWeight: 700, color: brass.bright, flexShrink: 0 }}>{formatCount(roadsideInitialAffected)}</span>
                                     </div>
+                                )}
+                                </>
                                 )}
                             </div>
                         ) : (
