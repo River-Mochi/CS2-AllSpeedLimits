@@ -111,13 +111,13 @@ namespace RoadRailSpeeds.Systems
             [NativeSetThreadIndex] private int m_ThreadIndex;
 #pragma warning restore CS0649
 
+            private PerfBatch m_Batch; // one copy per worker
+
             public void Execute(int index)
             {
-                long started = ProfilerUnsafeUtility.Timestamp;
+                m_Batch.Begin(index, kBatchSize);
                 Filter(index);
-                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kEntries, 1);
-                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kExecuteTicks,
-                    ProfilerUnsafeUtility.Timestamp - started);
+                m_Batch.End(index, kBatchSize, m_Data.Length, m_Perf, m_ThreadIndex);
             }
 #else
             public void Execute(int index)
@@ -138,7 +138,7 @@ namespace RoadRailSpeeds.Systems
                 }
 
 #if ASL_PERF_TEST
-                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kGated, 1);
+                m_Batch.m_Gated++;
 #endif
                 if (!m_Classifier.IsSecondary(effect.m_Owner))
                 {
@@ -152,7 +152,7 @@ namespace RoadRailSpeeds.Systems
                 }
 
 #if ASL_PERF_TEST
-                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kCandidates + (int)info.m_Category, 1);
+                m_Batch.m_Candidates[(int)info.m_Category]++;
 #endif
                 if (!m_Config.Hides(info))
                 {
@@ -161,7 +161,7 @@ namespace RoadRailSpeeds.Systems
 
                 effect.m_Intensity = 0f;
 #if ASL_PERF_TEST
-                PerfCounters.Add(m_Perf, m_ThreadIndex, PerfCounters.kFiltered + (int)info.m_Category, 1);
+                m_Batch.m_Filtered[(int)info.m_Category]++;
 #endif
             }
         }

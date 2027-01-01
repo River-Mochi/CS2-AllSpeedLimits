@@ -17,6 +17,7 @@ using Game.Simulation;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Jobs.LowLevel.Unsafe;
+using Unity.Mathematics;
 using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine.Scripting;
 
@@ -30,7 +31,9 @@ namespace RoadRailSpeeds.Systems
         public const int kCandidates = 2; // + PropCategory
         public const int kFiltered = 6; // + PropCategory
         public const int kGated = 10; // light entries past the flag test
-        public const int kCount = 11;
+        public const int kBatches = 11; // batches with a timed start and end
+        public const int kUntimed = 12; // entries in batches whose start was not seen
+        public const int kCount = 13;
         private const int kStride = 16;
 
         private JobHandle m_Last;
@@ -84,6 +87,56 @@ namespace RoadRailSpeeds.Systems
         public void Dispose()
         {
             Data.Dispose();
+        }
+    }
+
+    // Job-local tallies. The clock is read twice per batch and shared memory is written once,
+    // so the instrumentation does not add work to every entry.
+    internal struct PerfBatch
+    {
+        private long m_Started;
+        private int m_Entries;
+        public int m_Gated;
+        public int4 m_Candidates;
+        public int4 m_Filtered;
+
+        public void Begin(int index, int batchSize)
+        {
+            if (index % batchSize == 0)
+            {
+                m_Started = ProfilerUnsafeUtility.Timestamp;
+            }
+        }
+
+        // Job ranges start on batch boundaries, so each batch is seen from first to last index.
+        public void End(int index, int batchSize, int length, NativeArray<long> data, int thread)
+        {
+            m_Entries++;
+            if (index % batchSize != batchSize - 1 && index != length - 1)
+            {
+                return;
+            }
+
+            if (m_Started != 0)
+            {
+                PerfCounters.Add(data, thread, PerfCounters.kExecuteTicks,
+                    ProfilerUnsafeUtility.Timestamp - m_Started);
+                PerfCounters.Add(data, thread, PerfCounters.kBatches, 1);
+            }
+            else
+            {
+                PerfCounters.Add(data, thread, PerfCounters.kUntimed, m_Entries);
+            }
+
+            PerfCounters.Add(data, thread, PerfCounters.kEntries, m_Entries);
+            PerfCounters.Add(data, thread, PerfCounters.kGated, m_Gated);
+            for (int category = 0; category < 4; category++)
+            {
+                PerfCounters.Add(data, thread, PerfCounters.kCandidates + category, m_Candidates[category]);
+                PerfCounters.Add(data, thread, PerfCounters.kFiltered + category, m_Filtered[category]);
+            }
+
+            this = default;
         }
     }
 
@@ -158,6 +211,20 @@ namespace RoadRailSpeeds.Systems
             m_LightFilter.Perf.Clear();
         }
 
+        // Each timed batch includes about one clock read in its measured time.
+        private static double ClockReadTicks()
+        {
+            const int reads = 10000;
+            long first = ProfilerUnsafeUtility.Timestamp;
+            long last = first;
+            for (int i = 0; i < reads; i++)
+            {
+                last = ProfilerUnsafeUtility.Timestamp;
+            }
+
+            return (last - first) / (double)reads;
+        }
+
         private static string Describe(string name, PerfCounters perf)
         {
             perf.Harvest();
@@ -167,7 +234,9 @@ namespace RoadRailSpeeds.Systems
             string text = $"{name}[jobsScheduled={perf.Frames} " +
                 $"scheduleMs={perf.ScheduleTicks * 1000.0 / Stopwatch.Frequency:F3} " +
                 $"executeWorkerMs={total[PerfCounters.kExecuteTicks] * tickNs / 1000000.0:F3} " +
-                $"entries={total[PerfCounters.kEntries]} gated={total[PerfCounters.kGated]}";
+                $"entries={total[PerfCounters.kEntries]} gated={total[PerfCounters.kGated]} " +
+                $"timedBatches={total[PerfCounters.kBatches]} untimedEntries={total[PerfCounters.kUntimed]} " +
+                $"clockOverheadMs~{total[PerfCounters.kBatches] * ClockReadTicks() * tickNs / 1000000.0:F3}";
             foreach (PropCategory category in new[] { PropCategory.Hydrant, PropCategory.ElectricalBox, PropCategory.StreetLamp })
             {
                 text += $" {category}={total[PerfCounters.kCandidates + (int)category]}" +
