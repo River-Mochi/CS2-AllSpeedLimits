@@ -9,7 +9,9 @@
 // Purpose: The one place that changes per-road and per-junction overrides. Only the props of
 // the changed road are redrawn. Nothing here runs unless an override is changed or loaded.
 
+using System.Collections.Generic;
 using Game.Common;
+using Game.Prefabs;
 using RoadRailSpeeds.Components;
 using Unity.Collections;
 using Unity.Entities;
@@ -32,44 +34,114 @@ namespace RoadRailSpeeds.Systems
                 .Build();
         }
 
-        // road must be a built road segment or a junction node. All Default removes the component.
-        // No transfer to other entities is attempted when a road is replaced or split.
-        internal bool SetOverride(Entity road, RoadPropOverride value)
+        // One user action may affect several segments and their shared end nodes. Null leaves
+        // that category alone. Complete filter jobs and rebuild the summary once for the batch.
+        internal int SetOverrides(IEnumerable<Entity> roads, PropVisibility? hydrants,
+            PropVisibility? electricalBoxes, PropVisibility? streetLamps)
         {
-            if (!m_GameLoaded || !EntityManager.Exists(road) ||
-                EntityManager.HasComponent<Deleted>(road) || EntityManager.HasComponent<Game.Tools.Temp>(road) ||
-                !(EntityManager.HasComponent<Game.Net.Road>(road) || EntityManager.HasComponent<Game.Net.Node>(road)))
+            if (!m_GameLoaded)
+            {
+                return 0;
+            }
+
+            HashSet<Entity> seen = new HashSet<Entity>();
+            bool completed = false;
+            int changed = 0;
+            foreach (Entity road in roads)
+            {
+                if (!seen.Add(road) || !IsOverrideTarget(road))
+                {
+                    continue;
+                }
+
+                bool exists = EntityManager.HasComponent<RoadPropOverride>(road);
+                RoadPropOverride previous = exists
+                    ? EntityManager.GetComponentData<RoadPropOverride>(road) : default;
+                RoadPropOverride next = previous;
+                if (hydrants.HasValue) next.m_Hydrants = hydrants.Value;
+                if (electricalBoxes.HasValue) next.m_ElectricalBoxes = electricalBoxes.Value;
+                if (streetLamps.HasValue) next.m_StreetLamps = streetLamps.Value;
+
+                byte categories = ChangedCategories(previous, next);
+                if (categories == 0)
+                {
+                    continue;
+                }
+
+                if (!completed)
+                {
+                    CompleteFilterJobs();
+                    completed = true;
+                }
+
+                if (next.IsDefault)
+                {
+                    EntityManager.RemoveComponent<RoadPropOverride>(road);
+                }
+                else if (exists)
+                {
+                    EntityManager.SetComponentData(road, next);
+                }
+                else
+                {
+                    EntityManager.AddComponentData(road, next);
+                }
+
+                QueueRoad(road, categories);
+                changed++;
+            }
+
+            if (changed != 0)
+            {
+                OverridesChanged(redraw: false);
+            }
+
+            return changed;
+        }
+
+        private bool IsOverrideTarget(Entity road)
+        {
+            if (!EntityManager.Exists(road) || EntityManager.HasComponent<Deleted>(road) ||
+                EntityManager.HasComponent<Game.Tools.Temp>(road))
             {
                 return false;
             }
 
-            bool exists = EntityManager.HasComponent<RoadPropOverride>(road);
-            if (value.IsDefault)
+            if (EntityManager.HasComponent<Game.Net.Road>(road) &&
+                EntityManager.HasComponent<Game.Net.Edge>(road))
             {
-                if (!exists)
+                return true;
+            }
+
+            if (!EntityManager.HasComponent<Game.Net.Node>(road) ||
+                !EntityManager.HasBuffer<Game.Net.ConnectedEdge>(road))
+            {
+                return false;
+            }
+
+            DynamicBuffer<Game.Net.ConnectedEdge> edges =
+                EntityManager.GetBuffer<Game.Net.ConnectedEdge>(road, true);
+            for (int i = 0; i < edges.Length; i++)
+            {
+                Entity edge = edges[i].m_Edge;
+                if (EntityManager.HasComponent<Game.Net.Road>(edge) &&
+                    !EntityManager.HasComponent<Deleted>(edge) &&
+                    !EntityManager.HasComponent<Game.Tools.Temp>(edge))
                 {
                     return true;
                 }
-
-                CompleteFilterJobs();
-                EntityManager.RemoveComponent<RoadPropOverride>(road);
-            }
-            else
-            {
-                CompleteFilterJobs();
-                if (exists)
-                {
-                    EntityManager.SetComponentData(road, value);
-                }
-                else
-                {
-                    EntityManager.AddComponentData(road, value);
-                }
             }
 
-            QueueRoad(road);
-            OverridesChanged(redraw: false);
-            return true;
+            return false;
+        }
+
+        private static byte ChangedCategories(RoadPropOverride previous, RoadPropOverride next)
+        {
+            byte mask = 0;
+            if (previous.m_Hydrants != next.m_Hydrants) mask |= (byte)(1 << (int)PropCategory.Hydrant);
+            if (previous.m_ElectricalBoxes != next.m_ElectricalBoxes) mask |= (byte)(1 << (int)PropCategory.ElectricalBox);
+            if (previous.m_StreetLamps != next.m_StreetLamps) mask |= (byte)(1 << (int)PropCategory.StreetLamp);
+            return mask;
         }
 
         // Rebuilds the summary from overridden roads only; redraw is for a newly loaded city.
@@ -93,7 +165,7 @@ namespace RoadRailSpeeds.Systems
                     AddHide(value.m_StreetLamps, PropCategory.StreetLamp);
                     if (redraw)
                     {
-                        QueueRoad(road);
+                        QueueRoad(road, ChangedCategories(default, value));
                     }
                 }
             }
@@ -111,9 +183,9 @@ namespace RoadRailSpeeds.Systems
         }
 
         // Redrawn by the next update, which runs before culling.
-        private void QueueRoad(Entity road)
+        private void QueueRoad(Entity road, byte categories)
         {
-            if (!EntityManager.HasBuffer<Game.Objects.SubObject>(road))
+            if (categories == 0 || !EntityManager.HasBuffer<Game.Objects.SubObject>(road))
             {
                 return;
             }
@@ -122,7 +194,36 @@ namespace RoadRailSpeeds.Systems
             for (int i = 0; i < objects.Length; i++)
             {
                 Entity prop = objects[i].m_SubObject;
-                if (EntityManager.HasComponent<Game.Objects.Secondary>(prop))
+                if (!EntityManager.HasComponent<Game.Objects.Secondary>(prop) ||
+                    !EntityManager.HasComponent<PrefabRef>(prop) ||
+                    !EntityManager.HasComponent<Owner>(prop) ||
+                    EntityManager.GetComponentData<Owner>(prop).m_Owner != road ||
+                    EntityManager.HasComponent<Deleted>(prop))
+                {
+                    continue;
+                }
+
+                Entity prefab = EntityManager.GetComponentData<PrefabRef>(prop).m_Prefab;
+                PropCategory category = PropCategory.None;
+                if (prefab != Entity.Null)
+                {
+                    if (prefab == m_PropPrefabs.m_EuHydrant || prefab == m_PropPrefabs.m_NaHydrant)
+                    {
+                        category = PropCategory.Hydrant;
+                    }
+                    else if (prefab == m_PropPrefabs.m_ElectricalBox01 || prefab == m_PropPrefabs.m_ElectricalBox02)
+                    {
+                        category = PropCategory.ElectricalBox;
+                    }
+                    else if (EntityManager.HasComponent<Game.Objects.StreetLight>(prop) &&
+                        !EntityManager.HasComponent<Game.Objects.TrafficLight>(prop) &&
+                        !EntityManager.HasComponent<Game.Objects.UtilityObject>(prop))
+                    {
+                        category = PropCategory.StreetLamp;
+                    }
+                }
+
+                if ((categories & (1 << (int)category)) != 0)
                 {
                     m_PendingRefresh.Add(prop);
                 }

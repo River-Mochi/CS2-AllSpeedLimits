@@ -384,20 +384,20 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
-            EntityManager.CompleteAllTrackedJobs();
             HashSet<Entity> targets = new HashSet<Entity>();
             PropVisibility next = PropVisibility.Hide;
             foreach (Entity edge in selected)
             {
-                if (!EntityManager.Exists(edge) || !EntityManager.HasComponent<Game.Net.Edge>(edge))
+                if (!IsOverrideTarget(edge) || !EntityManager.HasComponent<Game.Net.Edge>(edge))
                 {
                     continue;
                 }
 
                 if (targets.Count == 0 && EntityManager.HasComponent<RoadPropOverride>(edge))
                 {
-                    next = EntityManager.GetComponentData<RoadPropOverride>(edge).m_Hydrants == PropVisibility.Hide
-                        ? PropVisibility.Show : PropVisibility.Default;
+                    PropVisibility current = EntityManager.GetComponentData<RoadPropOverride>(edge).m_Hydrants;
+                    next = current == PropVisibility.Hide ? PropVisibility.Show
+                        : current == PropVisibility.Show ? PropVisibility.Default : PropVisibility.Hide;
                 }
 
                 Game.Net.Edge ends = EntityManager.GetComponentData<Game.Net.Edge>(edge);
@@ -406,20 +406,7 @@ namespace RoadRailSpeeds.Systems
                 targets.Add(ends.m_End);
             }
 
-            int changed = 0;
-            RoadPropOverride value = new RoadPropOverride
-            {
-                m_Hydrants = next,
-                m_ElectricalBoxes = next,
-                m_StreetLamps = next,
-            };
-            foreach (Entity target in targets)
-            {
-                if (SetOverride(target, value))
-                {
-                    changed++;
-                }
-            }
+            int changed = SetOverrides(targets, next, next, next);
 
             LogUtils.Info($"[ASL] Override test: {next} on {changed} segments and junction nodes.");
         }

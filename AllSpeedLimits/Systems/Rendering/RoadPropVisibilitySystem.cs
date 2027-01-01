@@ -449,8 +449,9 @@ namespace RoadRailSpeeds.Systems
                         {
                             m_Entity = entities[i],
                             m_Category = info.m_Category,
-                            // Road previews are redrawn but are not city objects.
-                            m_Countable = (byte)(hidden && !temporary ? 1 : 0),
+                            // Initial citywide totals exclude previews and independently overridden props.
+                            m_Countable = (byte)(hidden && !temporary &&
+                                info.m_Override == RoadRailSpeeds.Components.PropVisibility.Default ? 1 : 0),
                             m_Redraw = (byte)(was != hidden ? 1 : 0),
                         });
                     }
