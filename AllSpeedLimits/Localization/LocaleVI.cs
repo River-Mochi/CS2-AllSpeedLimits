@@ -209,6 +209,24 @@ namespace RoadRailSpeeds
                     "Ghi một báo cáo một lần vào Logs/AllSpeedLimits.log."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Báo cáo thiết bị ven đường" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Không cần cho chơi bình thường.>\n" +
+                    "Ghi tổng hợp thiết bị do đường tạo ra và đèn đường vào Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "Báo cáo loại đường" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<Không cần cho chơi bình thường.>\n" +
+                    "Ghi danh sách loại đường và nhóm đèn đường vào Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Chẩn đoán thiết lập riêng" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Không cần cho chơi bình thường.>\n" +
+                    "Chọn đường bằng công cụ tốc độ, nhấn một lần, sửa các đường đó rồi nhấn lại. Kết quả trong Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Mở nhật ký" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Mở <Logs/AllSpeedLimits.log>. Nếu tệp không tồn tại, sẽ mở thư mục Logs." },

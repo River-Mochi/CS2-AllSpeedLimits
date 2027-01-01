@@ -209,6 +209,24 @@ namespace RoadRailSpeeds
                     "向 Logs/AllSpeedLimits.log 写入一次性报告。"
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "道路设施报告" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<正常游戏不需要。>\n" +
+                    "将道路自动生成的设施及路灯摘要写入 Logs/AllSpeedLimits.log。"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "道路类型报告" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<正常游戏不需要。>\n" +
+                    "将道路类型及其路灯分类列表写入 Logs/AllSpeedLimits.log。"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "路段单独设置诊断" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<正常游戏不需要。>\n" +
+                    "使用限速工具选择道路，点击此按钮一次，修改这些道路，然后再次点击。结果写入 Logs/AllSpeedLimits.log。"
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "打开日志" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "打开 <Logs/AllSpeedLimits.log>。如果文件不存在，则打开 Logs 文件夹。" },

@@ -210,6 +210,24 @@ namespace RoadRailSpeeds
                     "Scrive un rapporto una sola volta in Logs/AllSpeedLimits.log."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Report arredo stradale" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Non serve per il gioco normale.>\n" +
+                    "Scrive un riepilogo dell’arredo generato dalle strade e dei lampioni in Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "Report tipi di strada" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<Non serve per il gioco normale.>\n" +
+                    "Scrive un elenco dei tipi di strada e delle categorie dei lampioni in Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Diagnostica modifiche locali" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Non serve per il gioco normale.>\n" +
+                    "Seleziona le strade con lo strumento velocità, premi una volta, modifica quelle strade e premi di nuovo. Risultati in Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Apri log" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Apre <Logs/AllSpeedLimits.log>. Se il file non esiste, apre la cartella Logs." },

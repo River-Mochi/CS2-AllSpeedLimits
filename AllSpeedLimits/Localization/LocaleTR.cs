@@ -209,6 +209,24 @@ namespace RoadRailSpeeds
                     "Logs/AllSpeedLimits.log içine tek seferlik rapor yazar."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Yol donatısı raporu" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Normal oyun için gerekmez.>\n" +
+                    "Yolların oluşturduğu donatı ve sokak lambalarının özetini Logs/AllSpeedLimits.log dosyasına yazar."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "Yol türleri raporu" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<Normal oyun için gerekmez.>\n" +
+                    "Yol türlerini ve lamba kategorilerini Logs/AllSpeedLimits.log dosyasına yazar."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Yerel ayar tanılaması" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Normal oyun için gerekmez.>\n" +
+                    "Hız aracıyla yolları seç, bir kez bas, bu yolları düzenle ve tekrar bas. Sonuçlar Logs/AllSpeedLimits.log dosyasındadır."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Günlüğü aç" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "<Logs/AllSpeedLimits.log> dosyasını açar. Dosya yoksa Logs klasörüne gider." },

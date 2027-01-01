@@ -153,6 +153,24 @@ namespace RoadRailSpeeds
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.DebugReportToLog)),
                     "<Не потрібен для звичайної гри.>\nОдноразовий звіт у Logs/AllSpeedLimits.log." },
  
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Звіт про дорожнє обладнання" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Не потрібен для звичайної гри.>\nОдноразовий звіт у Logs/AllSpeedLimits.log." +
+                    "Записує зведення про створене дорогами обладнання та ліхтарі в Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "Звіт про типи доріг" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<Не потрібен для звичайної гри.>\nОдноразовий звіт у Logs/AllSpeedLimits.log." +
+                    "Записує список типів доріг та категорій ліхтарів у Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Діагностика локальних налаштувань" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Не потрібен для звичайної гри.>\nОдноразовий звіт у Logs/AllSpeedLimits.log." +
+                    "Виберіть дороги інструментом швидкості, натисніть один раз, змініть ці дороги й натисніть знову. Результати в Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Відкрити журнал" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Відкрити <Logs/AllSpeedLimits.log>. Якщо файл відсутній, відкриває папку Logs." },
