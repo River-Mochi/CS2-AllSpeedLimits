@@ -32,8 +32,8 @@ import railIcon from "../../images/TwoWayTrainTrack_max.svg";
 import waterIcon from "../../images/NarrowBoatway_max.svg";
 
 import pathIcon from "../../images/Bicycle_max.svg";
-import invisibleIconOn from "../../images/asl-invisible-dashed-loop-no-transform.svg";
-import invisibleIconOff from "../../images/asl-invisible-dashed-loop-muted.svg";
+import invisibleIconOn from "../../images/invisible-network-bright.svg";
+import invisibleIconOff from "../../images/invisible-network-muted.svg";
 
 const USE_ICONS = true;
 const kSelectedAccent = "rgba(110, 200, 235, 0.88)";
@@ -82,9 +82,11 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
       onSelect={onToggle}
       style={{
         position: "relative",
-        width: USE_ICONS ? (compact ? "30rem" : wideIcon ? "44rem" : "30rem") : "auto",
-        minWidth: USE_ICONS ? (compact ? "30rem" : wideIcon ? "44rem" : "30rem") : "46rem",
+
+        width: USE_ICONS ? "30rem" : "auto",
+        minWidth: USE_ICONS ? "30rem" : "46rem",
         height: compact ? "22rem" : "30rem",
+
         marginLeft: "2rem",
         paddingLeft: USE_ICONS ? "0" : "8rem",
         paddingRight: USE_ICONS ? "0" : "8rem",
@@ -113,7 +115,7 @@ const FilterChip = ({ active, text, tipKind, iconSrc, onToggle, showTip, hideTip
           src={iconSrc}
           alt={text}
           style={{
-            width: compact ? "24rem" : wideIcon ? "36rem" : "26rem",
+            width: compact ? "24rem" : "26rem",
             height: compact ? "18rem" : "26rem",
             pointerEvents: "none",
             opacity: !mechanical && !active ? (hovered ? 1 : 0.86) : 1,
