@@ -210,6 +210,24 @@ namespace RoadRailSpeeds
                     "Logs/AllSpeedLimits.log に一度だけレポートを書き込みます。"
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "道路設備レポート" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<通常プレイでは不要です。>\n" +
+                    "道路が生成した設備と街灯の概要を Logs/AllSpeedLimits.log に出力します。"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "道路タイプレポート" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<通常プレイでは不要です。>\n" +
+                    "道路タイプと街灯の分類一覧を Logs/AllSpeedLimits.log に出力します。"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "個別設定の診断" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<通常プレイでは不要です。>\n" +
+                    "速度ツールで道路を選択して一度押し、道路を編集した後でもう一度押します。結果は Logs/AllSpeedLimits.log に出力されます。"
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "ログを開く" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "<Logs/AllSpeedLimits.log> を開きます。ファイルがない場合は Logs フォルダーを開きます。" },

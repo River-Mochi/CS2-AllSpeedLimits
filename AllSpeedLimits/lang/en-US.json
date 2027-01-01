@@ -73,7 +73,7 @@
   "help.unitTitle": "Units:",
   "hint.alternatives": "Or click on rail, waterway, any network",
   "hint.drag": "Drag to select multiple segments at once.",
-  "hint.guide": "Click a road to open the speed panel.\nFilter icons limit which network types can be selected.\nClick the dashed loops button to see Invisible roads.",
+  "hint.guide": "Open the Speed Limits tab to select a road or network.\nFilter icons limit which network types can be selected.\nUse Invisible networks to see hidden roads and paths.",
   "hint.instruction": "Click a road or network to adjust speed limits",
   "hint.pathsTooltip": "Bikes",
   "hint.bikeTooltip": "Select bike paths; uses same speed controls as roads.",

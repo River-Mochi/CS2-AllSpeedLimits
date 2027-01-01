@@ -209,6 +209,24 @@ namespace RoadRailSpeeds
                     "Zapisuje jednorazowy raport do Logs/AllSpeedLimits.log."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "Raport wyposażenia dróg" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<Niepotrzebne do normalnej gry.>\n" +
+                    "Zapisuje podsumowanie obiektów tworzonych przez drogi i latarni w Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "Raport typów dróg" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<Niepotrzebne do normalnej gry.>\n" +
+                    "Zapisuje listę typów dróg i kategorii latarni w Logs/AllSpeedLimits.log."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "Diagnostyka ustawień lokalnych" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<Niepotrzebne do normalnej gry.>\n" +
+                    "Wybierz drogi narzędziem prędkości, naciśnij raz, zmodyfikuj te drogi, a następnie naciśnij ponownie. Wyniki w Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "Otwórz log" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "Otwiera <Logs/AllSpeedLimits.log>. Jeśli plik nie istnieje, otwiera folder Logs." },

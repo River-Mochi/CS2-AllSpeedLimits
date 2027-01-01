@@ -210,6 +210,24 @@ namespace RoadRailSpeeds
                     "Logs/AllSpeedLimits.log에 한 번 보고서를 씁니다."
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "도로 시설물 보고서" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<일반 플레이에는 필요 없습니다.>\n" +
+                    "도로에서 생성된 시설물과 가로등의 요약을 Logs/AllSpeedLimits.log에 기록합니다."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "도로 유형 보고서" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<일반 플레이에는 필요 없습니다.>\n" +
+                    "도로 유형과 가로등 분류 목록을 Logs/AllSpeedLimits.log에 기록합니다."
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "개별 설정 진단" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<일반 플레이에는 필요 없습니다.>\n" +
+                    "속도 도구로 도로를 선택하고 한 번 누른 뒤 도로를 편집하고 다시 누르세요. 결과는 Logs/AllSpeedLimits.log에 기록됩니다."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "로그 열기" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "<Logs/AllSpeedLimits.log>를 엽니다. 파일이 없으면 Logs 폴더를 엽니다." },

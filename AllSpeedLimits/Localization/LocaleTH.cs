@@ -209,6 +209,24 @@ namespace RoadRailSpeeds
                     "เขียนรายงานครั้งเดียวไปที่ Logs/AllSpeedLimits.log"
                 },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)), "รายงานอุปกรณ์ริมถนน" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadsideReportToLog)),
+                    "<ไม่จำเป็นสำหรับการเล่นปกติ>\n" +
+                    "บันทึกสรุปอุปกรณ์ที่ถนนสร้างขึ้นและไฟถนนใน Logs/AllSpeedLimits.log"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)), "รายงานประเภทถนน" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadPrefabReportToLog)),
+                    "<ไม่จำเป็นสำหรับการเล่นปกติ>\n" +
+                    "บันทึกรายการประเภทถนนและหมวดหมู่ไฟถนนใน Logs/AllSpeedLimits.log"
+                },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)), "ตรวจสอบการตั้งค่ารายช่วงถนน" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideProbeToLog)),
+                    "<ไม่จำเป็นสำหรับการเล่นปกติ>\n" +
+                    "เลือกถนนด้วยเครื่องมือความเร็ว กดหนึ่งครั้ง แก้ไขถนนเหล่านั้น แล้วกดอีกครั้ง ผลอยู่ใน Logs/AllSpeedLimits.log"
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.OpenLog)), "เปิดล็อก" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.OpenLog)),
                     "เปิด <Logs/AllSpeedLimits.log> ถ้าไม่มีไฟล์ จะเปิดโฟลเดอร์ Logs แทน" },
