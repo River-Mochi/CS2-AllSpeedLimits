@@ -109,7 +109,7 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/adjust-all-speed-limits.1933054/" />
 <!--Version of the mod-->
-<ModVersion Value="1.4.1" />
+<ModVersion Value="1.5.0" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.7.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -118,6 +118,8 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
+- Added whole city hide: Hydrants, Electric boxes, Street Lamps (see Roadside tab).
+    - Added Manual mode to hide/show single road sections or drag multiple to customize a whole road.
 - Improved Options instructions icon readability and updated Unlimited icons to match the Warm Brass theme.
 - Simplified bicycle icon and archived unused artwork.
 </ChangeLog>
