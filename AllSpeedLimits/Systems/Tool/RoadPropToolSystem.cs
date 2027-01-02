@@ -89,7 +89,9 @@ namespace RoadRailSpeeds.Systems
             requireUnderground = false;
             applyAction.shouldBeEnabled = true;
             secondaryApplyAction.shouldBeEnabled = true;
-            cancelAction.shouldBeEnabled = true;
+            // Vanilla binds RMB to both Cancel and Secondary Apply.
+            // Match Parking Control: handle Escape explicitly instead.
+            cancelAction.shouldBeEnabled = false;
         }
 
         [Preserve]
@@ -106,12 +108,9 @@ namespace RoadRailSpeeds.Systems
 
         protected override JobHandle OnUpdate(JobHandle inputDeps)
         {
-            // Right mouse is bound to both Cancel and Secondary Apply in vanilla.
-            // Preserve Escape even if the secondary button is held.
             bool rightPressed = secondaryApplyAction.WasPressedThisFrame();
-            bool rightHeld = secondaryApplyAction.IsPressed();
             bool escapePressed = UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true;
-            if (escapePressed || (cancelAction.WasPressedThisFrame() && !rightPressed && !rightHeld))
+            if (escapePressed)
             {
                 ClearTargets();
                 Release();
@@ -144,15 +143,15 @@ namespace RoadRailSpeeds.Systems
                     return inputDeps;
                 }
 
-                if (hit == Entity.Null)
-                {
-                    Release(); // click away from roads to exit
-                    return inputDeps;
-                }
-
                 if (ResetMode && rightPressed)
                 {
                     SetMode(Category, false);
+                    return inputDeps;
+                }
+
+                // Empty ground does nothing. Keep the tool active for the next road.
+                if (hit == Entity.Null)
+                {
                     return inputDeps;
                 }
 
