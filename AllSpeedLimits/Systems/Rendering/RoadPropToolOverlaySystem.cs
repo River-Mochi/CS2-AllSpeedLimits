@@ -190,6 +190,12 @@ namespace RoadRailSpeeds.Systems
                 }
 
                 Edge edge = EntityManager.GetComponentData<Edge>(road);
+                // A connected edge can pass through this node without ending here.
+                if (edge.m_Start != entity && edge.m_End != entity)
+                {
+                    continue;
+                }
+
                 EdgeGeometry geometry = EntityManager.GetComponentData<EdgeGeometry>(road);
                 Game.Net.Segment end = edge.m_Start == entity ? geometry.m_Start : geometry.m_End;
                 // Use the cross-section nearest the node, robust to the curve orientation.

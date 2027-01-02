@@ -106,7 +106,12 @@ namespace RoadRailSpeeds.Systems
 
         protected override JobHandle OnUpdate(JobHandle inputDeps)
         {
-            if (cancelAction.WasPressedThisFrame())
+            // Right mouse is bound to both Cancel and Secondary Apply in vanilla.
+            // Preserve Escape even if the secondary button is held.
+            bool rightPressed = secondaryApplyAction.WasPressedThisFrame();
+            bool rightHeld = secondaryApplyAction.IsPressed();
+            bool escapePressed = UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true;
+            if (escapePressed || (cancelAction.WasPressedThisFrame() && !rightPressed && !rightHeld))
             {
                 ClearTargets();
                 Release();
@@ -125,7 +130,6 @@ namespace RoadRailSpeeds.Systems
             UpdateHover(hit);
 
             bool leftPressed = applyAction.WasPressedThisFrame();
-            bool rightPressed = secondaryApplyAction.WasPressedThisFrame();
             if (IsDragging && ((m_DragButton == 1 && rightPressed) ||
                 (m_DragButton == 2 && leftPressed)))
             {
