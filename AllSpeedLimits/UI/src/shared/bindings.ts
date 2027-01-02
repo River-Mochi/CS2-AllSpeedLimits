@@ -440,8 +440,7 @@ export function ResetCityPathDefaults() {
 
 export const ROADSIDE_MANUAL = bindValue<boolean>(MOD_ID, "BINDING:ROADSIDE_MANUAL", false);
 export const ROADSIDE_CATEGORY = bindValue<number>(MOD_ID, "BINDING:ROADSIDE_CATEGORY", 0);
-export const ROADSIDE_ACTION = bindValue<number>(MOD_ID, "BINDING:ROADSIDE_ACTION", 1);
-export const ROADSIDE_JUNCTIONS = bindValue<boolean>(MOD_ID, "BINDING:ROADSIDE_JUNCTIONS", true);
+export const ROADSIDE_RESET = bindValue<boolean>(MOD_ID, "BINDING:ROADSIDE_RESET", false);
 export const ROADSIDE_TOOL_ACTIVE = bindValue<boolean>(MOD_ID, "BINDING:ROADSIDE_TOOL_ACTIVE", false);
 
 export function SetRoadsideManual(manual: boolean) {
@@ -452,14 +451,11 @@ export function SetRoadsideCategory(category: number) {
   trigger(MOD_ID, "TRIGGER:SET_ROADSIDE_CATEGORY", category);
 }
 
-export function SetRoadsideAction(action: number) {
-  trigger(MOD_ID, "TRIGGER:SET_ROADSIDE_ACTION", action);
-}
-
-export function SetRoadsideJunctions(include: boolean) {
-  trigger(MOD_ID, "TRIGGER:SET_ROADSIDE_JUNCTIONS", include);
+export function SetRoadsideReset(reset: boolean) {
+  trigger(MOD_ID, "TRIGGER:SET_ROADSIDE_RESET", reset);
 }
 
 export function ReleaseRoadsideTool() {
   trigger(MOD_ID, "TRIGGER:RELEASE_ROADSIDE_TOOL", true);
 }
+

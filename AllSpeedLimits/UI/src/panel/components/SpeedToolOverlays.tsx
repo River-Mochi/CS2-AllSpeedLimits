@@ -160,8 +160,7 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         } else if (panelTooltip === "hideStreetLamps") {
             maxWidth = "237rem";
             content = renderTooltipBlock(text.panel.hideStreetLamps, [text.tooltips.hideStreetLamps]);
-        } else if (panelTooltip === "roadsideWholeCity" || panelTooltip === "roadsideManual" || panelTooltip === "manualHide" ||
-            panelTooltip === "manualShow" || panelTooltip === "manualDefault" || panelTooltip === "manualJunctions") {
+        } else if (panelTooltip === "roadsideWholeCity" || panelTooltip === "roadsideManual" || panelTooltip === "manualDefault") {
             maxWidth = "237rem";
             content = renderTooltipBlock("", [text.panel.manualRoadside.tips[panelTooltip]]);
         } else if (panelTooltip === "roadsideCount") {
@@ -264,3 +263,4 @@ export const SpeedToolOverlays = (props: SpeedToolOverlaysProps) => {
         </>
     );
 };
+

@@ -18,6 +18,21 @@ using Unity.Entities;
 
 namespace RoadRailSpeeds.Systems
 {
+    internal struct RoadPropTargetPreview
+    {
+        public bool Eligible;
+        public int Count;
+        public PropVisibility Override;
+        public bool DefaultHidden;
+
+        public readonly bool IsHidden(PropVisibility action) =>
+            action == PropVisibility.Hide || (action == PropVisibility.Default && DefaultHidden);
+
+        public readonly bool CanApply(PropVisibility action) =>
+            action != Override && (action == PropVisibility.Default ||
+                (Eligible && (Count > 0 || Override != PropVisibility.Default)));
+    }
+
     public partial class RoadPropVisibilitySystem
     {
         private EntityQuery m_OverriddenRoads;
@@ -182,6 +197,141 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
+        // On-demand inspection of the hovered owner only. No city scan or render writes.
+        internal RoadPropTargetPreview GetTargetPreview(Entity road, PropCategory category)
+        {
+            RoadPropTargetPreview result = default;
+            if (!m_GameLoaded || !IsOverrideTarget(road))
+            {
+                return result;
+            }
+
+            if (EntityManager.HasComponent<RoadPropOverride>(road))
+            {
+                RoadPropOverride item = EntityManager.GetComponentData<RoadPropOverride>(road);
+                result.Override = category == PropCategory.Hydrant ? item.m_Hydrants :
+                    category == PropCategory.ElectricalBox ? item.m_ElectricalBoxes : item.m_StreetLamps;
+            }
+
+            RoadPropConfig config = ReadSettings();
+            result.Eligible = !IsBuildingOwner(road);
+            if (category == PropCategory.StreetLamp)
+            {
+                RoadClass classes = PreviewRoadClasses(road);
+                result.Eligible &= classes != RoadClass.None && (classes & RoadClass.Excluded) == 0;
+                result.DefaultHidden = result.Eligible && (classes & ~config.m_LampClasses) == 0;
+            }
+            else
+            {
+                result.DefaultHidden = category == PropCategory.Hydrant ? config.m_Hydrants : config.m_ElectricalBoxes;
+            }
+
+            if (!result.Eligible || !EntityManager.HasBuffer<Game.Objects.SubObject>(road))
+            {
+                return result;
+            }
+
+            DynamicBuffer<Game.Objects.SubObject> objects = EntityManager.GetBuffer<Game.Objects.SubObject>(road, true);
+            for (int i = 0; i < objects.Length; i++)
+            {
+                Entity prop = objects[i].m_SubObject;
+                if (EntityManager.HasComponent<Game.Objects.Secondary>(prop) &&
+                    EntityManager.HasComponent<PrefabRef>(prop) &&
+                    EntityManager.HasComponent<Owner>(prop) &&
+                    EntityManager.GetComponentData<Owner>(prop).m_Owner == road &&
+                    !EntityManager.HasComponent<Deleted>(prop) &&
+                    !EntityManager.HasComponent<Game.Tools.Temp>(prop) &&
+                    GetDirectPropCategory(prop) == category)
+                {
+                    result.Count++;
+                }
+            }
+
+            return result;
+        }
+
+        private bool IsBuildingOwner(Entity entity)
+        {
+            for (int depth = 0; depth < 8; depth++)
+            {
+                if (EntityManager.HasComponent<Game.Buildings.Building>(entity))
+                {
+                    return true;
+                }
+
+                if (!EntityManager.HasComponent<Owner>(entity))
+                {
+                    return false;
+                }
+
+                entity = EntityManager.GetComponentData<Owner>(entity).m_Owner;
+            }
+
+            return true;
+        }
+
+        private RoadClass PreviewRoadClasses(Entity road)
+        {
+            if (EntityManager.HasComponent<Game.Net.Edge>(road))
+            {
+                return PreviewEdgeClass(road);
+            }
+
+            RoadClass classes = RoadClass.None;
+            if (EntityManager.HasBuffer<Game.Net.ConnectedEdge>(road))
+            {
+                DynamicBuffer<Game.Net.ConnectedEdge> edges = EntityManager.GetBuffer<Game.Net.ConnectedEdge>(road, true);
+                for (int i = 0; i < edges.Length; i++)
+                {
+                    Entity edge = edges[i].m_Edge;
+                    if (EntityManager.HasComponent<Game.Net.Road>(edge) &&
+                        !EntityManager.HasComponent<Deleted>(edge) &&
+                        !EntityManager.HasComponent<Game.Tools.Temp>(edge) && !IsBuildingOwner(edge))
+                    {
+                        classes |= PreviewEdgeClass(edge);
+                    }
+                }
+            }
+
+            return classes;
+        }
+
+        private RoadClass PreviewEdgeClass(Entity edge)
+        {
+            if (!EntityManager.HasComponent<PrefabRef>(edge))
+            {
+                return RoadClass.Excluded;
+            }
+
+            Entity prefab = EntityManager.GetComponentData<PrefabRef>(edge).m_Prefab;
+            return EntityManager.HasComponent<RoadData>(prefab)
+                ? GetRoadClass(prefab, out _) : RoadClass.Excluded;
+        }
+
+        private PropCategory GetDirectPropCategory(Entity prop)
+        {
+            Entity prefab = EntityManager.GetComponentData<PrefabRef>(prop).m_Prefab;
+            if (prefab == Entity.Null)
+            {
+                return PropCategory.None;
+            }
+
+            if (prefab == m_PropPrefabs.m_EuHydrant || prefab == m_PropPrefabs.m_NaHydrant)
+            {
+                return PropCategory.Hydrant;
+            }
+
+            if (prefab == m_PropPrefabs.m_ElectricalBox01 || prefab == m_PropPrefabs.m_ElectricalBox02)
+            {
+                return PropCategory.ElectricalBox;
+            }
+
+            return EntityManager.HasComponent<Game.Objects.StreetLight>(prop) &&
+                !EntityManager.HasComponent<Game.Objects.TrafficLight>(prop) &&
+                !EntityManager.HasComponent<Game.Objects.UtilityObject>(prop)
+                ? PropCategory.StreetLamp : PropCategory.None;
+        }
+
         // Redrawn by the next update, which runs before culling.
         private void QueueRoad(Entity road, byte categories)
         {
@@ -203,25 +353,7 @@ namespace RoadRailSpeeds.Systems
                     continue;
                 }
 
-                Entity prefab = EntityManager.GetComponentData<PrefabRef>(prop).m_Prefab;
-                PropCategory category = PropCategory.None;
-                if (prefab != Entity.Null)
-                {
-                    if (prefab == m_PropPrefabs.m_EuHydrant || prefab == m_PropPrefabs.m_NaHydrant)
-                    {
-                        category = PropCategory.Hydrant;
-                    }
-                    else if (prefab == m_PropPrefabs.m_ElectricalBox01 || prefab == m_PropPrefabs.m_ElectricalBox02)
-                    {
-                        category = PropCategory.ElectricalBox;
-                    }
-                    else if (EntityManager.HasComponent<Game.Objects.StreetLight>(prop) &&
-                        !EntityManager.HasComponent<Game.Objects.TrafficLight>(prop) &&
-                        !EntityManager.HasComponent<Game.Objects.UtilityObject>(prop))
-                    {
-                        category = PropCategory.StreetLamp;
-                    }
-                }
+                PropCategory category = GetDirectPropCategory(prop);
 
                 if ((categories & (1 << (int)category)) != 0)
                 {
@@ -233,3 +365,4 @@ namespace RoadRailSpeeds.Systems
         }
     }
 }
+

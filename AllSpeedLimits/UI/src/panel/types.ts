@@ -19,10 +19,7 @@ export type PanelTooltipKind =
     | "panelTitle"
     | "roadsideWholeCity"
     | "roadsideManual"
-    | "manualHide"
-    | "manualShow"
     | "manualDefault"
-    | "manualJunctions"
     | "presets"
     | "presetUnlimited"
     | "resetAll"
@@ -74,3 +71,4 @@ export type CityActionInfo = {
     message: string;
     confirmLabel: string;
 };
+

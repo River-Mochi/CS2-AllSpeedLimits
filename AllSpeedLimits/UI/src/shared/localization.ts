@@ -74,16 +74,13 @@ const buildText = (lookup: TextLookup) => ({
                 hide: text(lookup, "manual.hide"),
                 show: text(lookup, "manual.show"),
                 useDefault: text(lookup, "manual.default"),
-                includeJunctions: text(lookup, "manual.includeJunctions"),
+                resetActive: text(lookup, "manual.resetActive"),
                 active: text(lookup, "manual.active"),
                 paused: text(lookup, "manual.paused"),
                 tips: {
                     roadsideWholeCity: text(lookup, "manual.tip.wholeCity"),
                     roadsideManual: text(lookup, "manual.tip.manual"),
-                    manualHide: text(lookup, "manual.tip.hide"),
-                    manualShow: text(lookup, "manual.tip.show"),
-                    manualDefault: text(lookup, "manual.tip.default"),
-                    manualJunctions: text(lookup, "manual.tip.junctions")
+                    manualDefault: text(lookup, "manual.tip.default")
                 }
             },
             roadsideInitialAffected: text(lookup, "panel.roadsideInitialAffected"),
@@ -329,3 +326,4 @@ export const useText = (): UIText => {
         return translated ?? null;
     });
 };
+

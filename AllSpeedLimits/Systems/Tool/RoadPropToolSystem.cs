@@ -6,8 +6,8 @@
 // This notice MUST be kept with copies or substantial portions of this code.
 // ================= </copyright> ======================
 
-// Purpose: Manual Roadside tool. Click or drag over road segments and junctions to set one prop
-// category to Hide, Show or Default. Separate from the speed tool, so it cannot change speeds.
+// Purpose: Manual Roadside tool. Left/right drag hides/shows a road or junction;
+// reset mode removes the override. No render tags or simulation changes are made by preview.
 
 using System.Collections.Generic;
 using Game.Common;
@@ -17,7 +17,6 @@ using Game.Tools;
 using RoadRailSpeeds.Components;
 using Unity.Entities;
 using Unity.Jobs;
-using UnityEngine.InputSystem;
 using UnityEngine.Scripting;
 
 namespace RoadRailSpeeds.Systems
@@ -27,23 +26,34 @@ namespace RoadRailSpeeds.Systems
         public const string kToolID = "AllSpeedLimitsRoadProps";
 
         private RoadPropVisibilitySystem m_Visibility = null!;
-        private readonly HashSet<Entity> m_Picked = new(); // collected while the button is held
-        private readonly HashSet<Entity> m_Preview = new(); // exactly what a release would change
-        private readonly HashSet<Entity> m_Targets = new(); // what is highlighted now
-        private readonly HashSet<Entity> m_Highlighted = new(); // Highlighted tags this tool added
-        private bool m_Dragging;
+        private readonly Dictionary<Entity, RoadPropTargetPreview> m_Picked = new();
+        private Entity m_Hover;
+        private RoadPropTargetPreview m_HoverPreview;
+        private RoadPropConfig m_PreviewConfig;
+        private float m_HoverRefreshAt;
+        private int m_DragButton; // 0 = none, 1 = left, 2 = right
+        private PropVisibility m_PendingAction;
 
-        internal PropCategory Category { get; set; } = PropCategory.Hydrant;
-
-        internal PropVisibility Action { get; set; } = PropVisibility.Hide;
-
-        internal bool IncludeJunctions { get; set; } = true;
-
-        internal IReadOnlyCollection<Entity> Targets => m_Targets;
+        internal PropCategory Category { get; private set; } = PropCategory.Hydrant;
+        internal bool ResetMode { get; private set; }
+        internal Entity Hover => m_Hover;
+        internal RoadPropTargetPreview HoverPreview => m_HoverPreview;
+        internal IReadOnlyDictionary<Entity, RoadPropTargetPreview> Picked => m_Picked;
+        internal bool IsDragging => m_DragButton != 0;
+        internal PropVisibility PendingAction => m_PendingAction;
 
         public override string toolID => kToolID;
-
         public bool IsActive => m_ToolSystem?.activeTool == this;
+
+        internal void SetMode(PropCategory category, bool reset)
+        {
+            if (Category != category || ResetMode != reset)
+            {
+                ClearTargets();
+                Category = category;
+                ResetMode = reset;
+            }
+        }
 
         internal void Activate()
         {
@@ -54,7 +64,6 @@ namespace RoadRailSpeeds.Systems
             }
         }
 
-        // Never takes the tool away from anything else.
         internal void Release()
         {
             if (IsActive)
@@ -80,155 +89,149 @@ namespace RoadRailSpeeds.Systems
             requireUnderground = false;
             applyAction.shouldBeEnabled = true;
             secondaryApplyAction.shouldBeEnabled = true;
+            cancelAction.shouldBeEnabled = true;
         }
 
         [Preserve]
         protected override void OnStopRunning()
         {
+            ClearTargets();
+            ResetMode = false;
             applyAction.shouldBeEnabled = false;
             secondaryApplyAction.shouldBeEnabled = false;
+            cancelAction.shouldBeEnabled = false;
             requireNet = Layer.None;
-            ClearTargets();
             base.OnStopRunning();
         }
 
         protected override JobHandle OnUpdate(JobHandle inputDeps)
         {
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (cancelAction.WasPressedThisFrame())
             {
+                ClearTargets();
                 Release();
                 return inputDeps;
             }
 
-            Entity hit = GetRaycastResult(out Entity owner, out Game.Common.RaycastHit _) ? owner : Entity.Null;
-
-            if (applyAction.WasPressedThisFrame())
+            // UI/focus loss must not commit a partial drag.
+            if (!m_HasFocus || Game.Input.InputManager.instance.mouseOverUI)
             {
-                m_Dragging = true;
-                m_Picked.Clear();
+                ClearTargets();
+                return inputDeps;
             }
 
-            if (secondaryApplyAction.WasPressedThisFrame())
+            Entity hit = GetRaycastResult(out Entity owner, out Game.Common.RaycastHit _) &&
+                m_Visibility.IsOverrideTarget(owner) ? owner : Entity.Null;
+            UpdateHover(hit);
+
+            bool leftPressed = applyAction.WasPressedThisFrame();
+            bool rightPressed = secondaryApplyAction.WasPressedThisFrame();
+            if (IsDragging && ((m_DragButton == 1 && rightPressed) ||
+                (m_DragButton == 2 && leftPressed)))
             {
-                m_Dragging = false; // right click cancels a drag before anything is applied
-                m_Picked.Clear();
+                ClearGesture(); // opposing button cancels; no accidental second action
+                return inputDeps;
             }
 
-            if (m_Dragging && (applyAction.IsPressed() || applyAction.WasReleasedThisFrame()))
+            if (!IsDragging && (leftPressed || rightPressed))
             {
-                AddTargets(hit, m_Picked);
+                if (leftPressed && rightPressed)
+                {
+                    return inputDeps;
+                }
+
+                if (hit == Entity.Null)
+                {
+                    Release(); // click away from roads to exit
+                    return inputDeps;
+                }
+
+                if (ResetMode && rightPressed)
+                {
+                    SetMode(Category, false);
+                    return inputDeps;
+                }
+
+                m_DragButton = leftPressed ? 1 : 2;
+                m_PendingAction = ResetMode ? PropVisibility.Default :
+                    (leftPressed ? PropVisibility.Hide : PropVisibility.Show);
+                AddHover();
             }
 
-            if (m_Dragging && applyAction.WasReleasedThisFrame())
+            if (IsDragging)
             {
-                Apply();
-                m_Dragging = false;
-                m_Picked.Clear();
+                bool held = m_DragButton == 1 ? applyAction.IsPressed() : secondaryApplyAction.IsPressed();
+                bool released = m_DragButton == 1 ? applyAction.WasReleasedThisFrame() :
+                    secondaryApplyAction.WasReleasedThisFrame();
+                if (held || released)
+                {
+                    AddHover();
+                }
+
+                if (released)
+                {
+                    if (m_Picked.Count != 0)
+                    {
+                        m_Visibility.SetOverrides(m_Picked.Keys,
+                            Category == PropCategory.Hydrant ? m_PendingAction : (PropVisibility?)null,
+                            Category == PropCategory.ElectricalBox ? m_PendingAction : (PropVisibility?)null,
+                            Category == PropCategory.StreetLamp ? m_PendingAction : (PropVisibility?)null);
+                    }
+
+                    ClearGesture();
+                    // Re-read the component immediately to reflect the committed state.
+                    m_Hover = Entity.Null;
+                    m_HoverRefreshAt = 0f;
+                    UpdateHover(hit);
+                }
+                else if (!held)
+                {
+                    ClearGesture();
+                }
             }
 
-            // A release that never reached the tool (over UI, lost focus) applies nothing.
-            if (m_Dragging && !applyAction.IsPressed())
-            {
-                m_Dragging = false;
-                m_Picked.Clear();
-            }
-
-            m_Preview.Clear();
-            m_Preview.UnionWith(m_Picked);
-            AddTargets(hit, m_Preview);
-            ShowPreview();
             return inputDeps;
         }
 
-        // The cursor over a junction reports its node; elsewhere it reports the segment.
-        private void AddTargets(Entity hit, HashSet<Entity> into)
+        private void UpdateHover(Entity hit)
         {
-            if (hit == Entity.Null || !m_Visibility.IsOverrideTarget(hit))
+            RoadPropConfig config = m_Visibility.AppliedConfig;
+            float now = UnityEngine.Time.unscaledTime;
+            if (hit == m_Hover && config.Equals(m_PreviewConfig) && now < m_HoverRefreshAt)
             {
                 return;
             }
 
-            into.Add(hit);
-            if (!IncludeJunctions || !EntityManager.HasComponent<Edge>(hit))
-            {
-                return;
-            }
+            m_Hover = hit;
+            m_PreviewConfig = config;
+            m_HoverRefreshAt = now + 0.25f;
+            m_HoverPreview = hit == Entity.Null ? default : m_Visibility.GetTargetPreview(hit, Category);
+        }
 
-            Edge ends = EntityManager.GetComponentData<Edge>(hit);
-            if (m_Visibility.IsOverrideTarget(ends.m_Start))
+        private void AddHover()
+        {
+            if (m_Hover != Entity.Null && m_HoverPreview.CanApply(m_PendingAction) &&
+                !m_Picked.ContainsKey(m_Hover))
             {
-                into.Add(ends.m_Start);
-            }
-
-            if (m_Visibility.IsOverrideTarget(ends.m_End))
-            {
-                into.Add(ends.m_End);
+                m_Picked.Add(m_Hover, m_HoverPreview);
             }
         }
 
-        private void Apply()
+        private void ClearGesture()
         {
-            m_Visibility.SetOverrides(m_Picked,
-                Category == PropCategory.Hydrant ? Action : (PropVisibility?)null,
-                Category == PropCategory.ElectricalBox ? Action : (PropVisibility?)null,
-                Category == PropCategory.StreetLamp ? Action : (PropVisibility?)null);
-        }
-
-        // Segments use the vanilla outline; junctions get a circle from the overlay system.
-        private void ShowPreview()
-        {
-            if (m_Targets.SetEquals(m_Preview))
-            {
-                return;
-            }
-
-            RemoveHighlights();
-            m_Targets.Clear();
-            m_Targets.UnionWith(m_Preview);
-            foreach (Entity entity in m_Targets)
-            {
-                if (EntityManager.HasComponent<Edge>(entity) && !EntityManager.HasComponent<Highlighted>(entity))
-                {
-                    EntityManager.AddComponent<Highlighted>(entity);
-                    Redraw(entity);
-                    m_Highlighted.Add(entity);
-                }
-            }
+            m_Picked.Clear();
+            m_DragButton = 0;
         }
 
         private void ClearTargets()
         {
-            RemoveHighlights();
-            m_Targets.Clear();
-            m_Preview.Clear();
-            m_Picked.Clear();
-            m_Dragging = false;
-        }
-
-        private void RemoveHighlights()
-        {
-            foreach (Entity entity in m_Highlighted)
-            {
-                if (EntityManager.Exists(entity) && EntityManager.HasComponent<Highlighted>(entity))
-                {
-                    EntityManager.RemoveComponent<Highlighted>(entity);
-                    Redraw(entity);
-                }
-            }
-
-            m_Highlighted.Clear();
-        }
-
-        private void Redraw(Entity entity)
-        {
-            if (!EntityManager.HasComponent<BatchesUpdated>(entity))
-            {
-                EntityManager.AddComponent<BatchesUpdated>(entity);
-            }
+            ClearGesture();
+            m_Hover = Entity.Null;
+            m_HoverPreview = default;
+            m_HoverRefreshAt = 0f;
         }
 
         public override PrefabBase GetPrefab() => null!;
-
         public override bool TrySetPrefab(PrefabBase prefab) => false;
 
         public override void InitializeRaycast()
@@ -236,13 +239,11 @@ namespace RoadRailSpeeds.Systems
             base.InitializeRaycast();
             m_ToolRaycastSystem.typeMask = TypeMask.Net;
             m_ToolRaycastSystem.netLayerMask = Layer.Road | Layer.PublicTransportRoad;
-            m_ToolRaycastSystem.collisionMask = requireUnderground
-                ? CollisionMask.Underground
-                : (CollisionMask.OnGround | CollisionMask.Overground);
+            m_ToolRaycastSystem.collisionMask = requireUnderground ?
+                CollisionMask.Underground : (CollisionMask.OnGround | CollisionMask.Overground);
         }
 
         public override bool allowUnderground => true;
-
         public override void SetUnderground(bool underground) => requireUnderground = underground;
     }
 }

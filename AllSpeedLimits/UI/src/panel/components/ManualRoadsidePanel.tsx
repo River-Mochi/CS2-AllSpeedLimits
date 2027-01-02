@@ -7,18 +7,16 @@
 // ================= </copyright> ======================
 
 // File: UI/src/panel/components/ManualRoadsidePanel.tsx
-// Purpose: Roadside tab Whole city / Manual switch and the Manual mode controls.
+// Purpose: Native-themed Manual Roadside category selector and mouse instructions.
 
-import { Button } from "../../shared/Button";
-import { brass } from "../../shared/mechanicalTheme";
+import { Button } from "cs2/ui";
+import type { CSSProperties } from "react";
 import {
-    ROADSIDE_ACTION,
+    ROADSIDE_RESET,
     ROADSIDE_CATEGORY,
-    ROADSIDE_JUNCTIONS,
     ROADSIDE_TOOL_ACTIVE,
-    SetRoadsideAction,
     SetRoadsideCategory,
-    SetRoadsideJunctions,
+    SetRoadsideReset,
     SetRoadsideManual
 } from "../../shared/bindings";
 import { useSafeBinding } from "../../shared/useSafeBinding";
@@ -30,7 +28,8 @@ type TipHandlers = {
     onHideTip: () => void;
 };
 
-const segmentStyle = (selected: boolean) => ({
+// Let the vanilla Button theme supply colors and selected styling for EUT compatibility.
+const segmentStyle: CSSProperties = {
     flex: 1,
     minWidth: "0",
     minHeight: "26rem",
@@ -38,28 +37,23 @@ const segmentStyle = (selected: boolean) => ({
     marginRight: "2rem",
     paddingTop: "3rem",
     paddingBottom: "3rem",
-    paddingLeft: "3rem",
-    paddingRight: "3rem",
+    paddingLeft: "5rem",
+    paddingRight: "5rem",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: "1rem",
-    borderStyle: "solid" as const,
-    borderColor: selected ? brass.cyan : "rgba(193,168,121,0.28)",
-    backgroundColor: selected ? "rgba(40,69,79,0.90)" : "rgba(55,77,87,0.55)",
-    color: selected ? "#CFEBEE" : brass.text,
     fontSize: "13.5rem"
-});
+};
 
 export const RoadsideModeSwitch = ({ manual, focusKey, onShowTip, onHideTip }: TipHandlers & { manual: boolean; focusKey: any }) => {
     const TEXT = useText().inCity.panel.manualRoadside;
     return (
         <div style={{ display: "flex", marginBottom: "8rem" }}>
             {([[false, TEXT.wholeCity], [true, TEXT.manual]] as const).map(([value, label]) => (
-                <Button key={label} focusKey={focusKey} variant="neutral" aria-pressed={manual === value}
+                <Button as="button" key={label} focusKey={focusKey} selected={manual === value} aria-pressed={manual === value}
                     onSelect={() => SetRoadsideManual(value)}
                     onMouseEnter={() => onShowTip(value ? "roadsideManual" : "roadsideWholeCity")} onMouseLeave={onHideTip}
-                    style={segmentStyle(manual === value)}>
+                    style={segmentStyle}>
                     {label}
                 </Button>
             ))}
@@ -70,49 +64,42 @@ export const RoadsideModeSwitch = ({ manual, focusKey, onShowTip, onHideTip }: T
 export const ManualRoadsidePanel = ({ icons, focusKey, onShowTip, onHideTip }: TipHandlers & { icons: string[]; focusKey: any }) => {
     const TEXT = useText().inCity.panel;
     const category = useSafeBinding(ROADSIDE_CATEGORY, 0);
-    const action = useSafeBinding(ROADSIDE_ACTION, 1);
-    const junctions = useSafeBinding(ROADSIDE_JUNCTIONS, true);
+    const reset = useSafeBinding(ROADSIDE_RESET, false);
     const toolActive = useSafeBinding(ROADSIDE_TOOL_ACTIVE, false);
     const categories = [TEXT.hideRoadHydrants, TEXT.hideRoadElectricalBoxes, TEXT.hideStreetLamps];
 
     return (
         <div>
             {categories.map((label, index) => (
-                <Button key={label} focusKey={focusKey} variant="neutral" aria-pressed={category === index}
-                    onSelect={() => SetRoadsideCategory(index)}
-                    style={{ ...segmentStyle(category === index), width: "100%", marginLeft: "0", marginRight: "0", marginBottom: "4rem", justifyContent: "flex-start" }}>
+                <Button as="button" key={label} focusKey={focusKey} selected={category === index}
+                    aria-pressed={category === index} onSelect={() => SetRoadsideCategory(index)}
+                    style={{ ...segmentStyle, width: "100%", marginLeft: "0", marginRight: "0", marginBottom: "4rem", justifyContent: "flex-start" }}>
                     <img src={icons[index]} alt="" style={{ width: "26rem", height: "26rem", marginRight: "7rem", flexShrink: 0, pointerEvents: "none" }} />
                     <span style={{ flex: 1, minWidth: "0", textAlign: "left" }}>{label}</span>
                 </Button>
             ))}
 
-            <div style={{ display: "flex", marginTop: "6rem", marginBottom: "7rem" }}>
-                {([
-                    [1, TEXT.manualRoadside.hide, "manualHide"],
-                    [2, TEXT.manualRoadside.show, "manualShow"],
-                    [0, TEXT.manualRoadside.useDefault, "manualDefault"]
-                ] as const).map(([value, label, tip]) => (
-                    <Button key={tip} focusKey={focusKey} variant="neutral" aria-pressed={action === value}
-                        onSelect={() => SetRoadsideAction(value)}
-                        onMouseEnter={() => onShowTip(tip)} onMouseLeave={onHideTip}
-                        style={segmentStyle(action === value)}>
-                        {label}
-                    </Button>
-                ))}
-            </div>
+            {!reset && (
+                <div style={{ marginTop: "6rem", marginBottom: "6rem", fontSize: "13.5rem" }}>
+                    {([[TEXT.manualRoadside.hide, "#F25454"], [TEXT.manualRoadside.show, "#4DC2FF"]] as const).map(([label, color]) => (
+                        <div key={label} style={{ display: "flex", alignItems: "center", marginBottom: "4rem" }}>
+                            <div style={{ width: "10rem", height: "10rem", marginRight: "7rem", backgroundColor: color, flexShrink: 0 }} />
+                            <span>{label}</span>
+                        </div>
+                    ))}
+                </div>
+            )}
 
-            <Button focusKey={focusKey} variant="neutral" aria-pressed={junctions}
-                onSelect={() => SetRoadsideJunctions(!junctions)}
-                onMouseEnter={() => onShowTip("manualJunctions")} onMouseLeave={onHideTip}
-                style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", paddingLeft: "2rem", paddingRight: "0", paddingTop: "2rem", paddingBottom: "2rem", borderWidth: "0", backgroundColor: "transparent" }}>
-                <span style={{ width: "16rem", height: "16rem", flexShrink: 0, marginRight: "7rem", display: "flex", alignItems: "center", justifyContent: "center", borderWidth: "1rem", borderStyle: "solid", borderColor: brass.bright }}>
-                    {junctions && <span style={{ width: "9rem", height: "9rem", backgroundColor: brass.bright }} />}
-                </span>
-                <span style={{ flex: 1, minWidth: "0", textAlign: "left", fontSize: "13.5rem" }}>{TEXT.manualRoadside.includeJunctions}</span>
+            <Button as="button" focusKey={focusKey} selected={reset} aria-pressed={reset}
+                onSelect={() => SetRoadsideReset(!reset)}
+                onMouseEnter={() => onShowTip("manualDefault")} onMouseLeave={onHideTip}
+                style={{ ...segmentStyle, width: "100%", marginLeft: "0", marginRight: "0" }}>
+                {TEXT.manualRoadside.useDefault}
             </Button>
 
-            <div style={{ marginTop: "6rem", fontSize: "13rem", lineHeight: "1.3", color: toolActive ? brass.cyan : "rgba(226,236,241,0.72)" }}>
-                {toolActive ? TEXT.manualRoadside.active : TEXT.manualRoadside.paused}
+            <div style={{ marginTop: "6rem", fontSize: "13rem", lineHeight: "1.3" }}>
+                {!toolActive ? TEXT.manualRoadside.paused :
+                    reset ? TEXT.manualRoadside.resetActive : TEXT.manualRoadside.active}
             </div>
         </div>
     );

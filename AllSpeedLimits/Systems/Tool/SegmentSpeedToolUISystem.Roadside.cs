@@ -9,7 +9,6 @@
 // Purpose: Bindings for the Roadside tab's Manual mode. Choices last for the session only;
 // the overrides themselves are saved with the city.
 
-using RoadRailSpeeds.Components;
 using RoadRailSpeeds.Extensions; // ValueBindingHelper
 
 namespace RoadRailSpeeds.Systems
@@ -19,8 +18,7 @@ namespace RoadRailSpeeds.Systems
         private RoadPropToolSystem m_RoadPropTool = null!;
         private ValueBindingHelper<bool> m_RoadsideManualBinding = null!;
         private ValueBindingHelper<int> m_RoadsideCategoryBinding = null!;
-        private ValueBindingHelper<int> m_RoadsideActionBinding = null!;
-        private ValueBindingHelper<bool> m_RoadsideJunctionsBinding = null!;
+        private ValueBindingHelper<bool> m_RoadsideResetBinding = null!;
         private ValueBindingHelper<bool> m_RoadsideToolActiveBinding = null!;
 
         private void CreateRoadsideToolBindings()
@@ -28,13 +26,11 @@ namespace RoadRailSpeeds.Systems
             m_RoadPropTool = World.GetOrCreateSystemManaged<RoadPropToolSystem>();
             m_RoadsideManualBinding = CreateBinding("ROADSIDE_MANUAL", false);
             m_RoadsideCategoryBinding = CreateBinding("ROADSIDE_CATEGORY", 0);
-            m_RoadsideActionBinding = CreateBinding("ROADSIDE_ACTION", (int)PropVisibility.Hide);
-            m_RoadsideJunctionsBinding = CreateBinding("ROADSIDE_JUNCTIONS", true);
+            m_RoadsideResetBinding = CreateBinding("ROADSIDE_RESET", false);
             m_RoadsideToolActiveBinding = CreateBinding("ROADSIDE_TOOL_ACTIVE", false);
             CreateTrigger<bool>("SET_ROADSIDE_MANUAL", HandleSetRoadsideManual);
             CreateTrigger<int>("SET_ROADSIDE_CATEGORY", HandleSetRoadsideCategory);
-            CreateTrigger<int>("SET_ROADSIDE_ACTION", HandleSetRoadsideAction);
-            CreateTrigger<bool>("SET_ROADSIDE_JUNCTIONS", HandleSetRoadsideJunctions);
+            CreateTrigger<bool>("SET_ROADSIDE_RESET", HandleSetRoadsideReset);
             CreateTrigger<bool>("RELEASE_ROADSIDE_TOOL", _ => m_RoadPropTool.Release());
         }
 
@@ -59,24 +55,14 @@ namespace RoadRailSpeeds.Systems
             }
 
             m_RoadsideCategoryBinding.Value = category;
+            m_RoadsideResetBinding.Value = false;
             UseRoadPropTool();
         }
 
-        private void HandleSetRoadsideAction(int action)
+        private void HandleSetRoadsideReset(bool reset)
         {
-            if (action < (int)PropVisibility.Default || action > (int)PropVisibility.Show)
-            {
-                return;
-            }
-
-            m_RoadsideActionBinding.Value = action;
+            m_RoadsideResetBinding.Value = reset;
             UseRoadPropTool();
-        }
-
-        private void HandleSetRoadsideJunctions(bool include)
-        {
-            m_RoadsideJunctionsBinding.Value = include;
-            m_RoadPropTool.IncludeJunctions = include;
         }
 
         // Only a click in the panel takes the tool; a vanilla tool is never reclaimed otherwise.
@@ -87,15 +73,19 @@ namespace RoadRailSpeeds.Systems
                 return;
             }
 
-            m_RoadPropTool.Category = (PropCategory)(m_RoadsideCategoryBinding.Value + (int)PropCategory.Hydrant);
-            m_RoadPropTool.Action = (PropVisibility)m_RoadsideActionBinding.Value;
-            m_RoadPropTool.IncludeJunctions = m_RoadsideJunctionsBinding.Value;
+            m_RoadPropTool.SetMode((PropCategory)(m_RoadsideCategoryBinding.Value + (int)PropCategory.Hydrant),
+                m_RoadsideResetBinding.Value);
             m_RoadPropTool.Activate();
         }
 
         private void UpdateRoadsideToolBinding()
         {
             bool active = m_RoadPropTool.IsActive;
+            bool reset = active && m_RoadPropTool.ResetMode;
+            if (m_RoadsideResetBinding.Value != reset)
+            {
+                m_RoadsideResetBinding.Value = reset;
+            }
             if (m_RoadsideToolActiveBinding.Value != active)
             {
                 m_RoadsideToolActiveBinding.Value = active;
@@ -103,3 +93,4 @@ namespace RoadRailSpeeds.Systems
         }
     }
 }
+

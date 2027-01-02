@@ -90,10 +90,7 @@ export const RIGHT_TOOLTIP_TOP_OFFSETS: Record<PanelTooltipKind, number> = {
     roadsideCount: 390,
     roadsideWholeCity: 60,
     roadsideManual: 60,
-    manualHide: 190,
-    manualShow: 190,
     manualDefault: 190,
-    manualJunctions: 220,
     bikesTab: 28,
     bicycleTuning: 205,
     bicycleSlider: 235,
@@ -114,3 +111,4 @@ export const ROAD_GROUP_TOOLTIP_KIND: Record<RoadGroupKind, PanelTooltipKind> = 
     large: "roadGroupLarge",
     highway: "roadGroupHighway"
 };
+
