@@ -227,6 +227,12 @@ namespace RoadRailSpeeds
                 },
 
 #if DEBUG || ASL_PERF_TEST
+                { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.PropPlacementDumpToLog)), "Prop Placement Dump" },
+                { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.PropPlacementDumpToLog)),
+                    "<Test builds only.>\n" +
+                    "Select roads with the speed tool, then press once. Logs where their props sit to Logs/AllSpeedLimits.log."
+                },
+
                 { m_Setting.GetOptionLabelLocaleID(nameof(SpeedLimitsSetting.RoadOverrideTest)), "Override Test" },
                 { m_Setting.GetOptionDescLocaleID(nameof(SpeedLimitsSetting.RoadOverrideTest)),
                     "<Test builds only.>\n" +

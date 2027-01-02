@@ -334,7 +334,8 @@ namespace RoadRailSpeeds.Systems
             m_SelectedEntity = Entity.Null;
             m_LastCheckedEntity = Entity.Null;
             m_SelectedEdges.Clear();
-            m_DebugLastSelectedEdges.Clear();
+            // Keep m_DebugLastSelectedEdges: the game calls Reset when a vanilla info panel updates,
+            // and the Options Debug buttons need the selection. A city load clears it.
             m_RoadsideManualBinding.Value = false;
             m_MainPanelOpenBinding.Value = false;
             m_OpenAllPathsBinding.Value = false;

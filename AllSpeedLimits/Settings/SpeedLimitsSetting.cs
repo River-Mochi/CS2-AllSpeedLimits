@@ -582,6 +582,20 @@ namespace RoadRailSpeeds
         [SettingsUIButtonGroup(kAboutDebugRow)]
         [SettingsUIButton]
         [SettingsUISection(kAboutTab, kAboutDebugGroup)]
+        public bool PropPlacementDumpToLog
+        {
+            set
+            {
+                if (value)
+                {
+                    RunRoadsideReport(static system => system.LogPlacementDump());
+                }
+            }
+        }
+
+        [SettingsUIButtonGroup(kAboutDebugRow)]
+        [SettingsUIButton]
+        [SettingsUISection(kAboutTab, kAboutDebugGroup)]
         public bool RoadOverrideTest
         {
             set
