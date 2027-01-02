@@ -118,10 +118,13 @@ tags: water speed, seaway traffic, track speed, tracks, ship, boat, ferry, invis
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Added whole city hide: Hydrants, Electric boxes, Street Lamps (see Roadside tab).
-    - Added Manual mode to hide/show single road sections or drag multiple to customize a whole road.
-- Improved Options instructions icon readability and updated Unlimited icons to match the Warm Brass theme.
-- Simplified bicycle icon and archived unused artwork.
+- Added whole City Hide for vanilla hydrant and electrical box.
+- Street lamp visibility, including illumination.
+- Street lamp controls by road type.
+- Added Manual mode to hide/show single road sections or drag multiple to customize a whole road.
+- Persistent Manual roadside controls.
+- Independent Roadside and Bikes panels during vanilla tool use.
+- Simplified icons and UI, consistent Warm Brass theme.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
